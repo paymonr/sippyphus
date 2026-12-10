@@ -126,6 +126,64 @@ class AppSettings {
   final List<int> quickAddMl;
   final ReminderConfig reminders;
 
+  static const minAmountMl = 1, maxAmountMl = 5000;
+  static const minQuickAdd = 1, maxQuickAdd = 4;
+  static const minIntervalHours = 1, maxIntervalHours = 6;
+
+  /// Throws [ArgumentError] when any value is outside the allowed bounds.
+  void validate() {
+    if (quickAddMl.length < minQuickAdd || quickAddMl.length > maxQuickAdd) {
+      throw ArgumentError('Between 1 and 4 quick-add buttons');
+    }
+    for (final a in quickAddMl) {
+      if (a < minAmountMl || a > maxAmountMl) {
+        throw ArgumentError('Quick-add amount out of range: $a');
+      }
+    }
+    final r = reminders;
+    if (r.intervalHours < minIntervalHours || r.intervalHours > maxIntervalHours) {
+      throw ArgumentError('Reminder interval out of range');
+    }
+    for (final m in [r.startMinutes, r.endMinutes]) {
+      if (m < 0 || m >= 24 * 60) throw ArgumentError('Reminder time out of range');
+    }
+  }
+
+  Map<String, Object?> toJson() => {
+        'unit': unit.storageName,
+        'quickAddMl': quickAddMl,
+        'reminders': {
+          'enabled': reminders.enabled,
+          'intervalHours': reminders.intervalHours,
+          'start': _hhmm(reminders.startMinutes),
+          'end': _hhmm(reminders.endMinutes),
+        },
+      };
+
+  /// Throws [FormatException] on missing, mistyped or out-of-range values.
+  factory AppSettings.fromJson(Object? json) {
+    try {
+      final m = json as Map<String, dynamic>;
+      final r = m['reminders'] as Map<String, dynamic>;
+      final s = AppSettings(
+        unit: VolumeUnit.fromStorageName(m['unit'] as String),
+        quickAddMl: [for (final a in m['quickAddMl'] as List) a as int],
+        reminders: ReminderConfig(
+          enabled: r['enabled'] as bool,
+          intervalHours: r['intervalHours'] as int,
+          startMinutes: _parseHhmm(r['start'] as String),
+          endMinutes: _parseHhmm(r['end'] as String),
+        ),
+      );
+      s.validate();
+      return s;
+    } on FormatException {
+      rethrow;
+    } catch (e) {
+      throw FormatException('Invalid settings: $e');
+    }
+  }
+
   AppSettings copyWith(
           {VolumeUnit? unit, List<int>? quickAddMl, ReminderConfig? reminders}) =>
       AppSettings(
@@ -145,4 +203,15 @@ class AppSettings {
 
   @override
   int get hashCode => Object.hash(unit, reminders, Object.hashAll(quickAddMl));
+}
+
+String _hhmm(int minutes) =>
+    '${(minutes ~/ 60).toString().padLeft(2, '0')}:${(minutes % 60).toString().padLeft(2, '0')}';
+
+int _parseHhmm(String s) {
+  final m = RegExp(r'^(\d{2}):(\d{2})$').firstMatch(s);
+  if (m == null) throw FormatException('Bad time', s);
+  final h = int.parse(m[1]!), mi = int.parse(m[2]!);
+  if (h > 23 || mi > 59) throw FormatException('Bad time', s);
+  return h * 60 + mi;
 }
