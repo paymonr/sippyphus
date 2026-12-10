@@ -163,4 +163,22 @@ void main() {
     expect(h.state.settings.quickAddMl.length, 1);
     expect(find.byTooltip('Remove button'), findsNothing);
   });
+
+  testWidgets('restoring a backup with reminders on a phone that refuses notifications says so',
+      (tester) async {
+    final h = await Harness.create();
+    h.sched.grant = false;
+    h.files.toPick = encodeBackup(BackupData(
+        entries: [],
+        goals: [GoalChange(LocalDate(2026, 11, 1), 2000)],
+        settings: AppSettings.defaults().copyWith(reminders: const ReminderConfig(enabled: true)),
+        exportedAtUtc: DateTime.utc(2026, 12, 9)));
+    await pumpApp(tester, h);
+    await openSettings(tester);
+    await tapText(tester, 'Import backup');
+    await tester.tap(find.text('Replace'));
+    await tester.pumpAndSettle();
+    expect(find.text('Backup restored. Reminders are off until you allow notifications.'),
+        findsOneWidget);
+  });
 }

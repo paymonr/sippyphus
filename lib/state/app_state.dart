@@ -9,6 +9,13 @@ import '../domain/stats.dart';
 import '../reminders/reminder_planner.dart';
 import '../reminders/reminder_scheduler.dart';
 
+class RestoreResult {
+  const RestoreResult({required this.remindersTurnedOff});
+
+  /// The backup had reminders on but notification permission was refused.
+  final bool remindersTurnedOff;
+}
+
 class AppState extends ChangeNotifier {
   AppState({
     required this._repo,
@@ -141,12 +148,24 @@ class AppState extends ChangeNotifier {
         exportedAtUtc: _clock().toUtc(),
       );
 
-  Future<void> restore(BackupData d) async {
-    await _repo.replaceAll(d.entries, d.goals, d.settings);
+  /// Replaces all data with [d]. If the backup has reminders on (e.g. a new
+  /// phone), asks for notification permission first and turns them off if
+  /// it is refused, so the switch never claims reminders that can't show.
+  Future<RestoreResult> restore(BackupData d) async {
+    var settings = d.settings;
+    var turnedOff = false;
+    if (settings.reminders.enabled && !await _reminders.requestPermission()) {
+      settings = settings.copyWith(
+          reminders: settings.reminders.copyWith(enabled: false));
+      turnedOff = true;
+    }
+    await _repo.replaceAll(d.entries, d.goals, settings);
     await load();
+    return RestoreResult(remindersTurnedOff: turnedOff);
   }
 
   Future<void> _afterChange() async {
+    _today = LocalDate.fromDateTime(_clock());
     await _reminders.apply(planReminders(_settings.reminders,
         nowLocal: _clock(), goalMetToday: todayTotalMl >= todayGoalMl));
     notifyListeners();

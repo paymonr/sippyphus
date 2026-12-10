@@ -184,4 +184,36 @@ void main() {
     expect(state.stats.currentStreak, 1);
     expect(state.firstDay, dec10);
   });
+
+  test('drink logged after midnight without resume moves Today to the new day', () async {
+    await state.addDrink(500);
+    clock.now = DateTime(2026, 12, 11, 0, 30);
+    await state.addDrink(250);
+    expect(state.today, LocalDate(2026, 12, 11));
+    expect(state.todayTotalMl, 250);
+  });
+
+  BackupData withReminders() => BackupData(
+      entries: [],
+      goals: [GoalChange(dec10, 2000)],
+      settings: AppSettings.defaults().copyWith(
+          reminders: const ReminderConfig(enabled: true)),
+      exportedAtUtc: DateTime.utc(2026));
+
+  test('restore with reminders on asks for permission; denied turns them off', () async {
+    sched.grant = false;
+    final result = await state.restore(withReminders());
+    expect(sched.permissionRequests, 1);
+    expect(state.settings.reminders.enabled, isFalse);
+    expect(repo.settings.reminders.enabled, isFalse);
+    expect(sched.lastPlan, isEmpty);
+    expect(result.remindersTurnedOff, isTrue);
+  });
+
+  test('restore with reminders on and permission granted keeps them', () async {
+    final result = await state.restore(withReminders());
+    expect(state.settings.reminders.enabled, isTrue);
+    expect(sched.lastPlan, isNotEmpty);
+    expect(result.remindersTurnedOff, isFalse);
+  });
 }

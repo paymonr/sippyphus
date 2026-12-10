@@ -120,10 +120,12 @@ class SettingsScreen extends StatelessWidget {
     );
     if (confirm != true) return;
     try {
-      await state.restore(data);
+      final result = await state.restore(data);
       if (context.mounted) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(const SnackBar(content: Text('Backup restored')));
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+            content: Text(result.remindersTurnedOff
+                ? 'Backup restored. Reminders are off until you allow notifications.'
+                : 'Backup restored')));
       }
     } catch (_) {
       if (context.mounted) {
