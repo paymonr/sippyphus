@@ -96,13 +96,19 @@ class SettingsScreen extends StatelessWidget {
   }
 
   Future<void> _import(BuildContext context) async {
-    final bytes = await files.pick();
-    if (bytes == null || !context.mounted) return;
     final BackupData data;
     try {
+      final bytes = await files.pick();
+      if (bytes == null || !context.mounted) return;
       data = decodeBackup(bytes);
     } on BackupFormatException catch (e) {
-      await _message(context, "Can't restore", e.userMessage);
+      if (context.mounted) await _message(context, "Can't restore", e.userMessage);
+      return;
+    } catch (_) {
+      if (context.mounted) {
+        await _message(context, "Can't restore",
+            "Couldn't open that file. Try again, or pick another file.");
+      }
       return;
     }
     if (!context.mounted) return;
@@ -127,10 +133,14 @@ class SettingsScreen extends StatelessWidget {
                 ? 'Backup restored. Reminders are off until you allow notifications.'
                 : 'Backup restored')));
       }
-    } catch (_) {
+    } on RestoreException catch (e) {
       if (context.mounted) {
-        await _message(context, "Can't restore",
-            "Something went wrong restoring the backup. Your data hasn't changed.");
+        await _message(
+            context,
+            "Can't restore",
+            e.dataReplaced
+                ? "The backup was restored, but Sippyphus couldn't load it. Close and reopen the app."
+                : "Something went wrong restoring the backup. Your data hasn't changed.");
       }
     }
   }

@@ -9,6 +9,18 @@ import '../domain/stats.dart';
 import '../reminders/reminder_planner.dart';
 import '../reminders/reminder_scheduler.dart';
 
+/// A restore failed. [dataReplaced] says whether the backup had already been
+/// saved over the old data when it failed.
+class RestoreException implements Exception {
+  const RestoreException({required this.dataReplaced, required this.cause});
+
+  final bool dataReplaced;
+  final Object cause;
+
+  @override
+  String toString() => 'RestoreException(dataReplaced: $dataReplaced, $cause)';
+}
+
 class RestoreResult {
   const RestoreResult({required this.remindersTurnedOff});
 
@@ -76,13 +88,10 @@ class AppState extends ChangeNotifier {
   }
 
   /// Re-reads the clock; call when the app resumes.
-  Future<void> refresh() async {
-    final t = LocalDate.fromDateTime(_clock());
-    if (t != _today) {
-      _today = t;
-      await _afterChange();
-    }
-  }
+  /// Called when the app comes back to the foreground: moves Today to the
+  /// current date and re-plans reminders, which also picks up a new time
+  /// zone if the phone travelled.
+  Future<void> refresh() => _afterChange();
 
   void _checkAmount(int ml) {
     if (ml < AppSettings.minAmountMl || ml > AppSettings.maxAmountMl) {
@@ -161,13 +170,21 @@ class AppState extends ChangeNotifier {
   Future<RestoreResult> restore(BackupData d) async {
     var settings = d.settings;
     var turnedOff = false;
-    if (settings.reminders.enabled && !await _reminders.requestPermission()) {
-      settings = settings.copyWith(
-          reminders: settings.reminders.copyWith(enabled: false));
-      turnedOff = true;
+    try {
+      if (settings.reminders.enabled && !await _reminders.requestPermission()) {
+        settings = settings.copyWith(
+            reminders: settings.reminders.copyWith(enabled: false));
+        turnedOff = true;
+      }
+      await _repo.replaceAll(d.entries, d.goals, settings);
+    } catch (e) {
+      throw RestoreException(dataReplaced: false, cause: e);
     }
-    await _repo.replaceAll(d.entries, d.goals, settings);
-    await load();
+    try {
+      await load();
+    } catch (e) {
+      throw RestoreException(dataReplaced: true, cause: e);
+    }
     return RestoreResult(remindersTurnedOff: turnedOff);
   }
 

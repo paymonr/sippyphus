@@ -4,6 +4,7 @@ import 'package:timezone/data/latest_all.dart' as tzdata;
 import 'package:timezone/timezone.dart' as tz;
 
 import 'reminder_planner.dart';
+import 'time_zone.dart';
 
 abstract class ReminderScheduler {
   /// Asks the OS for notification permission; true if granted.
@@ -42,12 +43,6 @@ class LocalNotificationsScheduler implements ReminderScheduler {
 
   static Future<LocalNotificationsScheduler> init() async {
     tzdata.initializeTimeZones();
-    try {
-      final info = await FlutterTimezone.getLocalTimezone();
-      tz.setLocalLocation(tz.getLocation(info.identifier));
-    } catch (_) {
-      // Unknown zone: fall back to UTC; reminders may be offset.
-    }
     final plugin = FlutterLocalNotificationsPlugin();
     await plugin.initialize(
       settings: const InitializationSettings(
@@ -76,6 +71,9 @@ class LocalNotificationsScheduler implements ReminderScheduler {
 
   @override
   Future<void> apply(List<PlannedReminder> plan) async {
+    await syncLocalTimeZone(
+        () async => (await FlutterTimezone.getLocalTimezone()).identifier,
+        currentOffset: DateTime.now().timeZoneOffset);
     await _plugin.cancelAll();
     for (final r in plan) {
       await _plugin.zonedSchedule(

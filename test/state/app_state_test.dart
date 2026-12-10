@@ -175,8 +175,45 @@ void main() {
             goals: [GoalChange(dec10, 2000)],
             settings: AppSettings.defaults(),
             exportedAtUtc: DateTime.utc(2026))),
-        throwsA(anything));
+        throwsA(isA<RestoreException>()
+            .having((e) => e.dataReplaced, 'dataReplaced', isFalse)));
     expect(state.todayTotalMl, 700);
+  });
+
+  test('restore that fails after saving says the data was replaced', () async {
+    repo.failReadsAfterReplace = true;
+    await expectLater(
+        state.restore(BackupData(
+            entries: [],
+            goals: [GoalChange(dec10, 2000)],
+            settings: AppSettings.defaults(),
+            exportedAtUtc: DateTime.utc(2026))),
+        throwsA(isA<RestoreException>()
+            .having((e) => e.dataReplaced, 'dataReplaced', isTrue)));
+  });
+
+  test('restore whose permission request fails leaves data unchanged', () async {
+    await state.addDrink(700);
+    sched.failPermission = true;
+    await expectLater(
+        state.restore(BackupData(
+            entries: [],
+            goals: [GoalChange(dec10, 2000)],
+            settings: AppSettings.defaults().copyWith(
+                reminders: AppSettings.defaults().reminders.copyWith(enabled: true)),
+            exportedAtUtc: DateTime.utc(2026))),
+        throwsA(isA<RestoreException>()
+            .having((e) => e.dataReplaced, 'dataReplaced', isFalse)));
+    expect(state.todayTotalMl, 700);
+  });
+
+  test('refresh on the same day still reschedules reminders', () async {
+    // After the phone's time zone changes, reminders must be re-planned on
+    // resume even though the date is unchanged.
+    final before = sched.applyCount;
+    clock.now = DateTime(2026, 12, 10, 15);
+    await state.refresh();
+    expect(sched.applyCount, before + 1);
   });
 
   test('stats reflect entries', () async {

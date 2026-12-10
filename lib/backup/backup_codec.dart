@@ -16,6 +16,8 @@ class BackupFormatException implements Exception {
       BackupFormatException("This file isn't a Sippyphus backup.");
   static final newer = BackupFormatException(
       'This backup was made by a newer version of Sippyphus. Update the app and try again.');
+  static final tooLarge =
+      BackupFormatException('This file is too big to be a Sippyphus backup.');
   static final damaged =
       BackupFormatException("This backup file is damaged and can't be restored.");
 

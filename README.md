@@ -58,7 +58,9 @@ trying it out but can't update an installed official build.
 1. Bump `version:` in `pubspec.yaml` (e.g. `1.0.1+2`) and commit.
 2. `tool/release.sh "What changed"` — runs the tests, builds and signs the APK, tags the commit,
    and creates a GitHub Release with `sippyphus-vX.Y.Z.apk` and a `sha256:` line the in-app
-   updater verifies.
+   updater verifies. The release stays a draft until the APK has uploaded, so the app never
+   sees a release without one. If it fails partway, fix the cause and run it again: it reuses
+   the tag and replaces the leftover draft.
 
 The release key lives outside the repo (`~/.android-keys/`). **Keep a backup of it**: without it,
 no future version can be installed over an existing one.

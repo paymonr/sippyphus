@@ -19,9 +19,15 @@ class FakeRepository implements WaterRepository {
   var _nextId = 1;
   bool failReplace = false;
 
+  /// After a successful replaceAll, reading entries back fails.
+  bool failReadsAfterReplace = false;
+  bool _replaced = false;
+
   @override
-  Future<List<Entry>> allEntries() async =>
-      [...entries]..sort((a, b) => a.loggedAtUtc.compareTo(b.loggedAtUtc));
+  Future<List<Entry>> allEntries() async {
+    if (failReadsAfterReplace && _replaced) throw StateError('read failed');
+    return [...entries]..sort((a, b) => a.loggedAtUtc.compareTo(b.loggedAtUtc));
+  }
 
   @override
   Future<Entry> addEntry(Entry e) async {
@@ -60,6 +66,7 @@ class FakeRepository implements WaterRepository {
   @override
   Future<void> replaceAll(List<Entry> e, List<GoalChange> g, AppSettings s) async {
     if (failReplace) throw StateError('replace failed');
+    _replaced = true;
     entries.clear();
     goals.clear();
     for (final x in e) {
@@ -80,6 +87,7 @@ class FakeRepository implements WaterRepository {
 
 class FakeScheduler implements ReminderScheduler {
   bool grant = true;
+  bool failPermission = false;
   int permissionRequests = 0;
   List<PlannedReminder>? lastPlan;
   int applyCount = 0;
@@ -87,6 +95,7 @@ class FakeScheduler implements ReminderScheduler {
   @override
   Future<bool> requestPermission() async {
     permissionRequests++;
+    if (failPermission) throw StateError('permission failed');
     return grant;
   }
 
@@ -108,6 +117,7 @@ class FakeBackupFiles implements BackupFiles {
   String? savedName;
   bool saveResult = true;
   Uint8List? toPick;
+  Object? pickError;
 
   @override
   Future<bool> save(Uint8List bytes, String fileName) async {
@@ -117,7 +127,10 @@ class FakeBackupFiles implements BackupFiles {
   }
 
   @override
-  Future<Uint8List?> pick() async => toPick;
+  Future<Uint8List?> pick() async {
+    if (pickError != null) throw pickError!;
+    return toPick;
+  }
 }
 
 class FakeReleaseSource implements ReleaseSource {

@@ -82,6 +82,43 @@ void main() {
     expect(h.state.todayTotalMl, 700);
   });
 
+  testWidgets('restore that fails after saving tells the user to reopen', (tester) async {
+    final h = await Harness.create();
+    h.files.toPick = validBackup();
+    await pumpApp(tester, h);
+    await openSettings(tester);
+    h.repo.failReadsAfterReplace = true;
+    await tapText(tester, 'Import backup');
+    await tester.tap(find.text('Replace'));
+    await tester.pumpAndSettle();
+    expect(
+        find.text(
+            "The backup was restored, but Sippyphus couldn't load it. Close and reopen the app."),
+        findsOneWidget);
+    expect(find.textContaining("Your data hasn't changed"), findsNothing);
+  });
+
+  testWidgets('file that fails to open shows an error', (tester) async {
+    final h = await Harness.create();
+    await h.state.addDrink(700);
+    h.files.pickError = Exception('cloud provider offline');
+    await pumpApp(tester, h);
+    await openSettings(tester);
+    await tapText(tester, 'Import backup');
+    expect(find.text("Couldn't open that file. Try again, or pick another file."),
+        findsOneWidget);
+    expect(h.state.todayTotalMl, 700);
+  });
+
+  testWidgets('file too big to be a backup shows why', (tester) async {
+    final h = await Harness.create();
+    h.files.pickError = BackupFormatException.tooLarge;
+    await pumpApp(tester, h);
+    await openSettings(tester);
+    await tapText(tester, 'Import backup');
+    expect(find.text('This file is too big to be a Sippyphus backup.'), findsOneWidget);
+  });
+
   testWidgets('reminders denied stays off with a message', (tester) async {
     final h = await Harness.create();
     h.sched.grant = false;

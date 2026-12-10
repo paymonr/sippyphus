@@ -77,6 +77,11 @@ void main() {
     expect(d.entries.single.id, isNull);
   });
 
+  test('a file saved with a UTF-8 byte-order mark still decodes', () {
+    final bytes = Uint8List.fromList([0xEF, 0xBB, 0xBF, ...bytesOf(validJson())]);
+    expect(decodeBackup(bytes).goals, isNotEmpty);
+  });
+
   test('backupFileName', () {
     expect(backupFileName(DateTime(2026, 12, 10, 9)), 'sippyphus-backup-2026-12-10.json');
   });
