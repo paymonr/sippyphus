@@ -109,11 +109,12 @@ class AppState extends ChangeNotifier {
   Future<Entry> addDrink(int amountMl, {DateTime? atLocal}) async {
     _checkAmount(amountMl);
     final saved = await _repo.addEntry(Entry.at(atLocal ?? _clock(), amountMl));
+    // Right after saving, before rescheduling reminders, so the sound keeps
+    // up with the tap. Not awaited: logging never waits on the speaker.
+    final sound = _settings.drinkSound;
+    if (sound != null) unawaited(previewSound(sound));
     _entries = await _repo.allEntries();
     await _afterChange();
-    final sound = _settings.drinkSound;
-    // Not awaited: logging the drink never waits on the speaker.
-    if (sound != null) unawaited(previewSound(sound));
     return saved;
   }
 

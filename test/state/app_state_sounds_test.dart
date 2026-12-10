@@ -79,4 +79,11 @@ void main() {
     expect(sched.applyCount, before + 1);
     expect(sched.lastSound, AppSound.drip);
   });
+
+  test('the drink sound starts before reminders are rescheduled', () async {
+    sched.failApply = true;
+    await expectLater(state.addDrink(250), throwsStateError);
+    expect(repo.entries.single.amountMl, 250);
+    expect(sounds.played, [AppSound.plip]);
+  });
 }

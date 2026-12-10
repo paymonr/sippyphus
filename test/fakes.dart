@@ -103,8 +103,11 @@ class FakeScheduler implements ReminderScheduler {
 
   AppSound? lastSound;
 
+  bool failApply = false;
+
   @override
   Future<void> apply(List<PlannedReminder> plan, {AppSound? sound}) async {
+    if (failApply) throw StateError('scheduling failed');
     applyCount++;
     lastPlan = plan;
     lastSound = sound;
