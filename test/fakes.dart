@@ -1,6 +1,10 @@
 import 'dart:typed_data';
 
 import 'package:sippyphus/backup/backup_files.dart';
+import 'package:sippyphus/update/release_info.dart';
+import 'package:sippyphus/update/update_checker.dart';
+import 'package:sippyphus/update/update_controller.dart';
+import 'package:sippyphus/update/version.dart';
 import 'package:sippyphus/data/water_repository.dart';
 import 'package:sippyphus/domain/local_date.dart';
 import 'package:sippyphus/domain/models.dart';
@@ -115,3 +119,31 @@ class FakeBackupFiles implements BackupFiles {
   @override
   Future<Uint8List?> pick() async => toPick;
 }
+
+class FakeReleaseSource implements ReleaseSource {
+  ReleaseInfo? result;
+  bool fail = false;
+  int calls = 0;
+
+  @override
+  Future<ReleaseInfo?> check() async {
+    calls++;
+    if (fail) throw UpdateCheckException('offline');
+    return result;
+  }
+}
+
+class FakeInstaller implements UpdateInstaller {
+  ReleaseInfo? installed;
+  UpdateInstallException? error;
+
+  @override
+  Future<void> downloadAndInstall(ReleaseInfo r, {void Function(double)? onProgress}) async {
+    onProgress?.call(0.5);
+    if (error != null) throw error!;
+    installed = r;
+  }
+}
+
+ReleaseInfo fakeRelease([String v = '1.2.0']) => ReleaseInfo(AppVersion.tryParse(v)!,
+    'Better streaks.', Uri.parse('https://github.com/paymonr/sippyphus/releases/download/v$v/sippyphus-v$v.apk'), null);

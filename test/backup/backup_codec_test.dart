@@ -117,4 +117,14 @@ void main() {
     });
     test('entries missing', () => expect(() => decodeBackup(bytesOf(validJson()..remove('entries'))), throwsBackup(damaged)));
   });
+
+  test('autoUpdateCheck defaults to true when absent and round-trips', () {
+    expect(decodeBackup(bytesOf(validJson())).settings.autoUpdateCheck, isTrue);
+    final j = validJson();
+    (j['settings'] as Map)['autoUpdateCheck'] = false;
+    expect(decodeBackup(bytesOf(j)).settings.autoUpdateCheck, isFalse);
+    final s = AppSettings.defaults().copyWith(autoUpdateCheck: false);
+    expect(AppSettings.fromJson(s.toJson()).autoUpdateCheck, isFalse);
+    expect(AppSettings.defaults().autoUpdateCheck, isTrue);
+  });
 }

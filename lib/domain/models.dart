@@ -114,6 +114,7 @@ class AppSettings {
     required this.unit,
     required this.quickAddMl,
     required this.reminders,
+    this.autoUpdateCheck = true,
   });
 
   factory AppSettings.defaults() => const AppSettings(
@@ -125,6 +126,9 @@ class AppSettings {
   final VolumeUnit unit;
   final List<int> quickAddMl;
   final ReminderConfig reminders;
+
+  /// Check GitHub for a newer version at most once a day.
+  final bool autoUpdateCheck;
 
   static const minAmountMl = 1, maxAmountMl = 5000;
   static const minQuickAdd = 1, maxQuickAdd = 4;
@@ -158,6 +162,7 @@ class AppSettings {
           'start': _hhmm(reminders.startMinutes),
           'end': _hhmm(reminders.endMinutes),
         },
+        'autoUpdateCheck': autoUpdateCheck,
       };
 
   /// Throws [FormatException] on missing, mistyped or out-of-range values.
@@ -174,6 +179,7 @@ class AppSettings {
           startMinutes: _parseHhmm(r['start'] as String),
           endMinutes: _parseHhmm(r['end'] as String),
         ),
+        autoUpdateCheck: (m['autoUpdateCheck'] as bool?) ?? true,
       );
       s.validate();
       return s;
@@ -185,11 +191,15 @@ class AppSettings {
   }
 
   AppSettings copyWith(
-          {VolumeUnit? unit, List<int>? quickAddMl, ReminderConfig? reminders}) =>
+          {VolumeUnit? unit,
+          List<int>? quickAddMl,
+          ReminderConfig? reminders,
+          bool? autoUpdateCheck}) =>
       AppSettings(
         unit: unit ?? this.unit,
         quickAddMl: quickAddMl ?? this.quickAddMl,
         reminders: reminders ?? this.reminders,
+        autoUpdateCheck: autoUpdateCheck ?? this.autoUpdateCheck,
       );
 
   @override
@@ -197,12 +207,14 @@ class AppSettings {
       other is AppSettings &&
       other.unit == unit &&
       other.reminders == reminders &&
+      other.autoUpdateCheck == autoUpdateCheck &&
       other.quickAddMl.length == quickAddMl.length &&
       Iterable.generate(quickAddMl.length)
           .every((i) => other.quickAddMl[i] == quickAddMl[i]);
 
   @override
-  int get hashCode => Object.hash(unit, reminders, Object.hashAll(quickAddMl));
+  int get hashCode =>
+      Object.hash(unit, reminders, autoUpdateCheck, Object.hashAll(quickAddMl));
 }
 
 String _hhmm(int minutes) =>

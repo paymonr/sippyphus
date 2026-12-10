@@ -6,8 +6,25 @@ void main() {
   final manifest =
       File('android/app/src/main/AndroidManifest.xml').readAsStringSync();
 
-  test('main manifest does not request INTERNET', () {
-    expect(manifest.contains('android.permission.INTERNET'), isFalse);
+  test('updater permissions are declared', () {
+    expect(manifest, contains('android.permission.INTERNET'));
+    expect(manifest, contains('android.permission.REQUEST_INSTALL_PACKAGES'));
+    expect(manifest, contains('sk.fourq.otaupdate.OtaUpdateFileProvider'));
+  });
+
+  test('permissions the updater plugin declares but we never use are removed', () {
+    for (final p in [
+      'INSTALL_PACKAGES',
+      'WRITE_EXTERNAL_STORAGE',
+      'ACCESS_WIFI_STATE',
+      'ACCESS_NETWORK_STATE',
+      'READ_EXTERNAL_STORAGE',
+    ]) {
+      expect(
+          RegExp('android.permission.$p"\\s+tools:node="remove"').hasMatch(manifest),
+          isTrue,
+          reason: p);
+    }
   });
 
   test('reminders survive reboot', () {

@@ -2,13 +2,21 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sippyphus/app.dart';
 import 'package:sippyphus/state/app_state.dart';
+import 'package:sippyphus/update/update_controller.dart';
+import 'package:sippyphus/update/version.dart';
 
 import '../fakes.dart';
 
 class Harness {
-  Harness._(this.repo, this.sched, this.clock, this.state);
+  Harness._(this.repo, this.sched, this.clock, this.state) {
+    updates = UpdateController(
+        source: releases, installer: installer, state: state, current: AppVersion(1, 0, 0));
+  }
 
   final files = FakeBackupFiles();
+  final releases = FakeReleaseSource();
+  final installer = FakeInstaller();
+  late final UpdateController updates;
 
   final FakeRepository repo;
   final FakeScheduler sched;
@@ -26,6 +34,6 @@ class Harness {
 }
 
 Future<void> pumpApp(WidgetTester tester, Harness h, {Widget Function(Harness)? build}) async {
-  await tester.pumpWidget(build?.call(h) ?? SippyphusApp(state: h.state, backupFiles: h.files));
+  await tester.pumpWidget(build?.call(h) ?? SippyphusApp(state: h.state, backupFiles: h.files, updates: h.updates));
   await tester.pumpAndSettle();
 }

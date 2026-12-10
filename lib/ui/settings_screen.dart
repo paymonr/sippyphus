@@ -6,14 +6,32 @@ import '../backup/backup_files.dart';
 import '../domain/models.dart';
 import '../domain/units.dart';
 import '../state/app_state.dart';
+import '../update/update_controller.dart';
 import 'format.dart';
 import 'widgets/amount_dialog.dart';
 
 class SettingsScreen extends StatelessWidget {
-  const SettingsScreen({super.key, required this.state, required this.files});
+  const SettingsScreen(
+      {super.key, required this.state, required this.files, required this.updates});
 
   final AppState state;
   final BackupFiles files;
+  final UpdateController updates;
+
+  Future<void> _checkUpdates(BuildContext context) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final result = await updates.checkNow();
+    switch (result) {
+      case ManualCheckResult.upToDate:
+        messenger.showSnackBar(
+            SnackBar(content: Text("You're up to date (${updates.current})")));
+      case ManualCheckResult.failed:
+        messenger.showSnackBar(const SnackBar(
+            content: Text("Couldn't check for updates. Try again later.")));
+      case ManualCheckResult.available:
+        break; // The app shows the update dialog.
+    }
+  }
 
   AppSettings get _s => state.settings;
 
@@ -234,11 +252,24 @@ class SettingsScreen extends StatelessWidget {
             subtitle: const Text('Replaces all current data'),
             onTap: () => _import(context),
           ),
+          header('Updates'),
+          SwitchListTile(
+            secondary: const Icon(Icons.system_update_outlined),
+            title: const Text('Check for updates automatically'),
+            subtitle: const Text('Once a day, from GitHub'),
+            value: s.autoUpdateCheck,
+            onChanged: (v) => state.updateSettings(s.copyWith(autoUpdateCheck: v)),
+          ),
+          ListTile(
+            leading: const Icon(Icons.refresh),
+            title: const Text('Check for updates'),
+            onTap: () => _checkUpdates(context),
+          ),
           header('About'),
-          const ListTile(
-            leading: Icon(Icons.info_outline),
-            title: Text('Sippyphus'),
-            subtitle: SelectableText(
+          ListTile(
+            leading: const Icon(Icons.info_outline),
+            title: Text('Version ${updates.current}'),
+            subtitle: const SelectableText(
                 'Free software under the GNU GPL v3.0 or later.\n$sourceUrl'),
           ),
         ],
