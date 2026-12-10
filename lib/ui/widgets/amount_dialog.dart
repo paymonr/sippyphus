@@ -16,7 +16,11 @@ String _initialText(int? ml, VolumeUnit unit) {
   return formatVolume(ml, unit).replaceAll(' fl oz', '');
 }
 
+const String pastTimeMessage = 'Pick a time that has already passed';
+
 /// Asks for an amount (and optionally a time). Returns null if cancelled.
+/// With [withDate] false only the time of day can change. With [now], a time
+/// later than now is refused.
 Future<AmountResult?> showAmountDialog(
   BuildContext context, {
   required VolumeUnit unit,
@@ -24,6 +28,8 @@ Future<AmountResult?> showAmountDialog(
   int? initialMl,
   DateTime? initialTime,
   bool withTime = false,
+  bool withDate = true,
+  DateTime Function()? now,
   int minMl = AppSettings.minAmountMl,
   int maxMl = AppSettings.maxAmountMl,
   String? rangeMessage,
@@ -36,6 +42,8 @@ Future<AmountResult?> showAmountDialog(
       initialMl: initialMl,
       initialTime: initialTime,
       withTime: withTime,
+      withDate: withDate,
+      now: now,
       minMl: minMl,
       maxMl: maxMl,
       rangeMessage: rangeMessage ?? amountRangeMessage(unit),
@@ -50,6 +58,8 @@ class _AmountDialog extends StatefulWidget {
     required this.initialMl,
     required this.initialTime,
     required this.withTime,
+    required this.withDate,
+    required this.now,
     required this.minMl,
     required this.maxMl,
     required this.rangeMessage,
@@ -60,6 +70,8 @@ class _AmountDialog extends StatefulWidget {
   final int? initialMl;
   final DateTime? initialTime;
   final bool withTime;
+  final bool withDate;
+  final DateTime Function()? now;
   final int minMl, maxMl;
   final String rangeMessage;
 
@@ -72,6 +84,7 @@ class _AmountDialogState extends State<_AmountDialog> {
       TextEditingController(text: _initialText(widget.initialMl, widget.unit));
   late DateTime? _time = widget.initialTime;
   String? _error;
+  String? _timeError;
 
   @override
   void dispose() {
@@ -84,6 +97,14 @@ class _AmountDialogState extends State<_AmountDialog> {
         minMl: widget.minMl, maxMl: widget.maxMl);
     if (ml == null) {
       setState(() => _error = widget.rangeMessage);
+      return;
+    }
+    final now = widget.now;
+    if (now != null && _time != null && _time!.isAfter(now())) {
+      setState(() {
+        _error = null;
+        _timeError = pastTimeMessage;
+      });
       return;
     }
     Navigator.of(context).pop((ml: ml, time: _time));
@@ -108,8 +129,10 @@ class _AmountDialogState extends State<_AmountDialog> {
     final picked = await showTimePicker(
         context: context, initialTime: TimeOfDay.fromDateTime(t));
     if (picked != null) {
-      setState(() =>
-          _time = DateTime(t.year, t.month, t.day, picked.hour, picked.minute));
+      setState(() {
+        _time = DateTime(t.year, t.month, t.day, picked.hour, picked.minute);
+        _timeError = null;
+      });
     }
   }
 
@@ -138,12 +161,13 @@ class _AmountDialogState extends State<_AmountDialog> {
               spacing: 8,
               runSpacing: 8,
               children: [
-                OutlinedButton.icon(
-                  key: const ValueKey('pick-date'),
-                  onPressed: _pickDate,
-                  icon: const Icon(Icons.calendar_today),
-                  label: Text(MaterialLocalizations.of(context).formatShortDate(_time!)),
-                ),
+                if (widget.withDate)
+                  OutlinedButton.icon(
+                    key: const ValueKey('pick-date'),
+                    onPressed: _pickDate,
+                    icon: const Icon(Icons.calendar_today),
+                    label: Text(MaterialLocalizations.of(context).formatShortDate(_time!)),
+                  ),
                 OutlinedButton.icon(
                   key: const ValueKey('pick-time'),
                   onPressed: _pickTime,
@@ -152,6 +176,12 @@ class _AmountDialogState extends State<_AmountDialog> {
                 ),
               ],
             ),
+            if (_timeError != null)
+              Padding(
+                padding: const EdgeInsets.only(top: 8),
+                child: Text(_timeError!,
+                    style: TextStyle(color: Theme.of(context).colorScheme.error)),
+              ),
           ],
         ],
       ),

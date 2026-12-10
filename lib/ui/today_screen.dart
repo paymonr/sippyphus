@@ -11,9 +11,9 @@ class TodayScreen extends StatelessWidget {
 
   final AppState state;
 
-  Future<void> _add(BuildContext context, int ml) async {
+  Future<void> _add(BuildContext context, int ml, {DateTime? atLocal}) async {
     final messenger = ScaffoldMessenger.of(context);
-    final entry = await state.addDrink(ml);
+    final entry = await state.addDrink(ml, atLocal: atLocal);
     messenger
       ..hideCurrentSnackBar()
       ..showSnackBar(SnackBar(
@@ -23,8 +23,16 @@ class TodayScreen extends StatelessWidget {
   }
 
   Future<void> _custom(BuildContext context) async {
-    final r = await showAmountDialog(context, unit: state.settings.unit);
-    if (r != null && context.mounted) await _add(context, r.ml);
+    // Starts at now; the time of day can be moved back to log a drink from earlier today.
+    final r = await showAmountDialog(context,
+        unit: state.settings.unit,
+        initialTime: state.now(),
+        withTime: true,
+        withDate: false,
+        now: state.now);
+    if (r != null && context.mounted) {
+      await _add(context, r.ml, atLocal: r.time);
+    }
   }
 
   @override
