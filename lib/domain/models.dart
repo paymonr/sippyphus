@@ -45,13 +45,13 @@ class Entry {
       );
 
   @override
-  bool operator ==(Object o) =>
-      o is Entry &&
-      o.id == id &&
-      o.loggedAtUtc == loggedAtUtc &&
-      o.localDate == localDate &&
-      o.utcOffsetMinutes == utcOffsetMinutes &&
-      o.amountMl == amountMl;
+  bool operator ==(Object other) =>
+      other is Entry &&
+      other.id == id &&
+      other.loggedAtUtc == loggedAtUtc &&
+      other.localDate == localDate &&
+      other.utcOffsetMinutes == utcOffsetMinutes &&
+      other.amountMl == amountMl;
 
   @override
   int get hashCode =>
@@ -68,8 +68,8 @@ class GoalChange {
   final int goalMl;
 
   @override
-  bool operator ==(Object o) =>
-      o is GoalChange && o.effectiveDate == effectiveDate && o.goalMl == goalMl;
+  bool operator ==(Object other) =>
+      other is GoalChange && other.effectiveDate == effectiveDate && other.goalMl == goalMl;
 
   @override
   int get hashCode => Object.hash(effectiveDate, goalMl);
@@ -98,12 +98,12 @@ class ReminderConfig {
       );
 
   @override
-  bool operator ==(Object o) =>
-      o is ReminderConfig &&
-      o.enabled == enabled &&
-      o.intervalHours == intervalHours &&
-      o.startMinutes == startMinutes &&
-      o.endMinutes == endMinutes;
+  bool operator ==(Object other) =>
+      other is ReminderConfig &&
+      other.enabled == enabled &&
+      other.intervalHours == intervalHours &&
+      other.startMinutes == startMinutes &&
+      other.endMinutes == endMinutes;
 
   @override
   int get hashCode => Object.hash(enabled, intervalHours, startMinutes, endMinutes);
@@ -193,13 +193,13 @@ class AppSettings {
       );
 
   @override
-  bool operator ==(Object o) =>
-      o is AppSettings &&
-      o.unit == unit &&
-      o.reminders == reminders &&
-      o.quickAddMl.length == quickAddMl.length &&
+  bool operator ==(Object other) =>
+      other is AppSettings &&
+      other.unit == unit &&
+      other.reminders == reminders &&
+      other.quickAddMl.length == quickAddMl.length &&
       Iterable.generate(quickAddMl.length)
-          .every((i) => o.quickAddMl[i] == quickAddMl[i]);
+          .every((i) => other.quickAddMl[i] == quickAddMl[i]);
 
   @override
   int get hashCode => Object.hash(unit, reminders, Object.hashAll(quickAddMl));

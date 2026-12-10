@@ -28,14 +28,14 @@ class OverallStats {
   final int daysTracked;
 
   @override
-  bool operator ==(Object o) =>
-      o is OverallStats &&
-      o.totalMl == totalMl &&
-      o.dailyAverageMl == dailyAverageMl &&
-      o.goalMetFraction == goalMetFraction &&
-      o.currentStreak == currentStreak &&
-      o.bestStreak == bestStreak &&
-      o.daysTracked == daysTracked;
+  bool operator ==(Object other) =>
+      other is OverallStats &&
+      other.totalMl == totalMl &&
+      other.dailyAverageMl == dailyAverageMl &&
+      other.goalMetFraction == goalMetFraction &&
+      other.currentStreak == currentStreak &&
+      other.bestStreak == bestStreak &&
+      other.daysTracked == daysTracked;
 
   @override
   int get hashCode => Object.hash(totalMl, dailyAverageMl, goalMetFraction,

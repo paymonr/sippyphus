@@ -11,12 +11,10 @@ import '../reminders/reminder_scheduler.dart';
 
 class AppState extends ChangeNotifier {
   AppState({
-    required WaterRepository repo,
-    required ReminderScheduler reminders,
+    required this._repo,
+    required this._reminders,
     DateTime Function()? clock,
-  })  : _repo = repo,
-        _reminders = reminders,
-        _clock = clock ?? DateTime.now;
+  }) : _clock = clock ?? DateTime.now;
 
   static const defaultGoalMl = 2500;
   static const minGoalMl = 250, maxGoalMl = 10000;

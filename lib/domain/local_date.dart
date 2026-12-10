@@ -42,8 +42,8 @@ class LocalDate implements Comparable<LocalDate> {
   int compareTo(LocalDate o) => _utc.compareTo(o._utc);
 
   @override
-  bool operator ==(Object o) =>
-      o is LocalDate && o.year == year && o.month == month && o.day == day;
+  bool operator ==(Object other) =>
+      other is LocalDate && other.year == year && other.month == month && other.day == day;
 
   @override
   int get hashCode => Object.hash(year, month, day);
