@@ -75,4 +75,35 @@ void main() {
       expect(find.text(t), findsWidgets);
     }
   });
+
+  testWidgets('deleting can be undone', (tester) async {
+    final h = await Harness.create();
+    await h.state.addDrink(500, atLocal: DateTime(2026, 12, 10, 9, 15));
+    await pumpApp(tester, h);
+    await tester.tap(find.byTooltip('Delete'));
+    await tester.pumpAndSettle();
+    expect(find.text('Deleted 500 ml'), findsOneWidget);
+    await tester.tap(find.text('Undo'));
+    await tester.pumpAndSettle();
+    expect(find.text('500 ml / 2.5 L'), findsOneWidget);
+    expect(h.state.todayEntries.single.localTime, DateTime(2026, 12, 10, 9, 15));
+  });
+
+  testWidgets('editing a drink can move it to another day', (tester) async {
+    final h = await Harness.create();
+    await h.state.addDrink(300, atLocal: DateTime(2026, 12, 10, 0, 10));
+    await pumpApp(tester, h);
+    await tester.tap(find.byKey(const ValueKey('entry-1')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('pick-date')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('9'));
+    await tester.tap(find.text('OK'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+    expect(find.text('0 ml / 2.5 L'), findsOneWidget);
+    final moved = h.state.entriesOn(h.state.today.addDays(-1)).single;
+    expect(moved.localTime, DateTime(2026, 12, 9, 0, 10));
+  });
 }

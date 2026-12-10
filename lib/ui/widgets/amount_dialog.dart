@@ -89,6 +89,20 @@ class _AmountDialogState extends State<_AmountDialog> {
     Navigator.of(context).pop((ml: ml, time: _time));
   }
 
+  Future<void> _pickDate() async {
+    final t = _time!;
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: t,
+      firstDate: DateTime(2000),
+      lastDate: DateTime(2100),
+    );
+    if (picked != null) {
+      setState(() =>
+          _time = DateTime(picked.year, picked.month, picked.day, t.hour, t.minute));
+    }
+  }
+
   Future<void> _pickTime() async {
     final t = _time ?? DateTime.now();
     final picked = await showTimePicker(
@@ -120,10 +134,23 @@ class _AmountDialogState extends State<_AmountDialog> {
           ),
           if (widget.withTime && _time != null) ...[
             const SizedBox(height: 12),
-            OutlinedButton.icon(
-              onPressed: _pickTime,
-              icon: const Icon(Icons.schedule),
-              label: Text(formatTime(context, _time!)),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                OutlinedButton.icon(
+                  key: const ValueKey('pick-date'),
+                  onPressed: _pickDate,
+                  icon: const Icon(Icons.calendar_today),
+                  label: Text(MaterialLocalizations.of(context).formatShortDate(_time!)),
+                ),
+                OutlinedButton.icon(
+                  key: const ValueKey('pick-time'),
+                  onPressed: _pickTime,
+                  icon: const Icon(Icons.schedule),
+                  label: Text(formatTime(context, _time!)),
+                ),
+              ],
             ),
           ],
         ],

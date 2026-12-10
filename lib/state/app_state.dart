@@ -100,6 +100,13 @@ class AppState extends ChangeNotifier {
 
   Future<void> undo(Entry e) => deleteEntry(e);
 
+  /// Puts back a deleted entry exactly as it was (undo for delete).
+  Future<void> reinsert(Entry e) async {
+    await _repo.addEntry(e);
+    _entries = await _repo.allEntries();
+    await _afterChange();
+  }
+
   Future<void> editEntry(Entry e, {int? amountMl, DateTime? atLocal}) async {
     if (amountMl != null) _checkAmount(amountMl);
     final updated = atLocal == null

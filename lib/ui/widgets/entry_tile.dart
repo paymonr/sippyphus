@@ -25,6 +25,17 @@ class EntryTile extends StatelessWidget {
         amountMl: r.ml, atLocal: r.time == entry.localTime ? null : r.time);
   }
 
+  Future<void> _delete(BuildContext context) async {
+    final messenger = ScaffoldMessenger.of(context);
+    await state.deleteEntry(entry);
+    messenger
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(
+        content: Text('Deleted ${formatVolume(entry.amountMl, state.settings.unit)}'),
+        action: SnackBarAction(label: 'Undo', onPressed: () => state.reinsert(entry)),
+      ));
+  }
+
   @override
   Widget build(BuildContext context) {
     return ListTile(
@@ -36,7 +47,7 @@ class EntryTile extends StatelessWidget {
       trailing: IconButton(
         tooltip: 'Delete',
         icon: const Icon(Icons.delete_outline),
-        onPressed: () => state.deleteEntry(entry),
+        onPressed: () => _delete(context),
       ),
     );
   }
