@@ -208,7 +208,8 @@ class AppState extends ChangeNotifier {
   Future<void> _afterChange() async {
     _today = LocalDate.fromDateTime(_clock());
     await _reminders.apply(planReminders(_settings.reminders,
-        nowLocal: _clock(), goalMetToday: todayTotalMl >= todayGoalMl));
+        nowLocal: _clock(), goalMetToday: todayTotalMl >= todayGoalMl),
+        sound: _settings.reminderSound);
     notifyListeners();
   }
 }

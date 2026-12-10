@@ -101,10 +101,13 @@ class FakeScheduler implements ReminderScheduler {
     return grant;
   }
 
+  AppSound? lastSound;
+
   @override
-  Future<void> apply(List<PlannedReminder> plan) async {
+  Future<void> apply(List<PlannedReminder> plan, {AppSound? sound}) async {
     applyCount++;
     lastPlan = plan;
+    lastSound = sound;
   }
 }
 

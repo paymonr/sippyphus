@@ -7,14 +7,16 @@ import '../fakes.dart';
 void main() {
   late FakeRepository repo;
   late FakeSoundPlayer sounds;
+  late FakeScheduler sched;
   late AppState state;
 
   setUp(() async {
     repo = FakeRepository();
     sounds = FakeSoundPlayer();
+    sched = FakeScheduler();
     state = AppState(
         repo: repo,
-        reminders: FakeScheduler(),
+        reminders: sched,
         sounds: sounds,
         clock: FakeClock(DateTime(2026, 12, 10, 13)).call);
     await state.load();
@@ -64,5 +66,17 @@ void main() {
   test('a preview that fails to play is ignored', () async {
     sounds.fail = true;
     await state.previewSound(AppSound.pop);
+  });
+
+  test('reminders are scheduled with the phone default sound by default', () {
+    expect(sched.applyCount, greaterThan(0));
+    expect(sched.lastSound, isNull);
+  });
+
+  test('changing the reminder sound reschedules reminders with it', () async {
+    final before = sched.applyCount;
+    await state.updateSettings(state.settings.copyWith(reminderSound: AppSound.drip));
+    expect(sched.applyCount, before + 1);
+    expect(sched.lastSound, AppSound.drip);
   });
 }
