@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:sippyphus/backup/backup_codec.dart';
 import 'package:sippyphus/domain/local_date.dart';
 import 'package:sippyphus/domain/models.dart';
+import 'package:sippyphus/domain/sounds.dart';
 import 'package:sippyphus/domain/units.dart';
 
 const notBackup = "This file isn't a Sippyphus backup.";
@@ -70,6 +71,12 @@ void main() {
     expect(d.entries.single.amountMl, 250);
     expect(d.entries.single.localDate, LocalDate(2026, 12, 10));
     expect(d.goals.single, GoalChange(LocalDate(2026, 12, 1), 2500));
+  });
+
+  test('a backup from v1.0, which has no sound settings, restores with the default sounds', () {
+    final d = decodeBackup(bytesOf(validJson()));
+    expect(d.settings.drinkSound, AppSound.plip);
+    expect(d.settings.reminderSound, isNull);
   });
 
   test('entry ids are not carried in backups', () {

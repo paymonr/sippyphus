@@ -1,4 +1,5 @@
 import 'local_date.dart';
+import 'sounds.dart';
 import 'units.dart';
 
 /// One logged drink. [localDate] is the calendar day where and when it was
@@ -115,6 +116,8 @@ class AppSettings {
     required this.quickAddMl,
     required this.reminders,
     this.autoUpdateCheck = true,
+    this.drinkSound = AppSound.plip,
+    this.reminderSound,
   });
 
   factory AppSettings.defaults() => const AppSettings(
@@ -129,6 +132,12 @@ class AppSettings {
 
   /// Check GitHub for a newer version at most once a day.
   final bool autoUpdateCheck;
+
+  /// Played when a drink is logged; null means off.
+  final AppSound? drinkSound;
+
+  /// Used for reminder notifications; null means the phone's default sound.
+  final AppSound? reminderSound;
 
   static const minAmountMl = 1, maxAmountMl = 5000;
   static const minQuickAdd = 1, maxQuickAdd = 4;
@@ -163,6 +172,8 @@ class AppSettings {
           'end': _hhmm(reminders.endMinutes),
         },
         'autoUpdateCheck': autoUpdateCheck,
+        'drinkSound': drinkSound?.storageName ?? 'off',
+        'reminderSound': reminderSound?.storageName ?? 'default',
       };
 
   /// Throws [FormatException] on missing, mistyped or out-of-range values.
@@ -180,6 +191,8 @@ class AppSettings {
           endMinutes: _parseHhmm(r['end'] as String),
         ),
         autoUpdateCheck: (m['autoUpdateCheck'] as bool?) ?? true,
+        drinkSound: _drinkSoundFromJson(m['drinkSound']),
+        reminderSound: AppSound.fromStorageName(_string(m['reminderSound'])),
       );
       s.validate();
       return s;
@@ -194,12 +207,19 @@ class AppSettings {
           {VolumeUnit? unit,
           List<int>? quickAddMl,
           ReminderConfig? reminders,
-          bool? autoUpdateCheck}) =>
+          bool? autoUpdateCheck,
+          AppSound? drinkSound,
+          bool clearDrinkSound = false,
+          AppSound? reminderSound,
+          bool clearReminderSound = false}) =>
       AppSettings(
         unit: unit ?? this.unit,
         quickAddMl: quickAddMl ?? this.quickAddMl,
         reminders: reminders ?? this.reminders,
         autoUpdateCheck: autoUpdateCheck ?? this.autoUpdateCheck,
+        drinkSound: clearDrinkSound ? null : drinkSound ?? this.drinkSound,
+        reminderSound:
+            clearReminderSound ? null : reminderSound ?? this.reminderSound,
       );
 
   @override
@@ -208,14 +228,23 @@ class AppSettings {
       other.unit == unit &&
       other.reminders == reminders &&
       other.autoUpdateCheck == autoUpdateCheck &&
+      other.drinkSound == drinkSound &&
+      other.reminderSound == reminderSound &&
       other.quickAddMl.length == quickAddMl.length &&
       Iterable.generate(quickAddMl.length)
           .every((i) => other.quickAddMl[i] == quickAddMl[i]);
 
   @override
   int get hashCode =>
-      Object.hash(unit, reminders, autoUpdateCheck, Object.hashAll(quickAddMl));
+      Object.hash(unit, reminders, autoUpdateCheck, drinkSound, reminderSound,
+          Object.hashAll(quickAddMl));
 }
+
+String? _string(Object? v) => v is String ? v : null;
+
+/// 'off' turns the drink sound off; a missing or unknown value means Plip.
+AppSound? _drinkSoundFromJson(Object? v) =>
+    v == 'off' ? null : AppSound.fromStorageName(_string(v)) ?? AppSound.plip;
 
 String _hhmm(int minutes) =>
     '${(minutes ~/ 60).toString().padLeft(2, '0')}:${(minutes % 60).toString().padLeft(2, '0')}';
