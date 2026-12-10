@@ -1,10 +1,18 @@
 import 'dart:convert';
 import 'dart:typed_data';
 
+import 'package:archive/archive.dart';
+
 import '../domain/local_date.dart';
 import '../domain/models.dart';
 
 const int backupFormatVersion = 1;
+
+/// Largest backup import will read, compressed or unpacked. Ten years of
+/// heavy logging is ~16 MB of readable JSON.
+const int maxBackupBytes = 32 * 1024 * 1024;
+
+const String backupMimeType = 'application/gzip';
 const String _formatTag = 'sippyphus-backup';
 
 class BackupFormatException implements Exception {
@@ -40,7 +48,7 @@ class BackupData {
 }
 
 String backupFileName(DateTime now) =>
-    'sippyphus-backup-${LocalDate.fromDateTime(now).toIso()}.json';
+    'sippyphus-backup-${LocalDate.fromDateTime(now).toIso()}.json.gz';
 
 Uint8List encodeBackup(BackupData d) {
   final json = {
@@ -62,14 +70,33 @@ Uint8List encodeBackup(BackupData d) {
     ],
     'settings': d.settings.toJson(),
   };
-  return Uint8List.fromList(
-      utf8.encode(const JsonEncoder.withIndent('  ').convert(json)));
+  // Readable JSON inside gzip: compression makes the indentation nearly free,
+  // and any unzip tool turns the file back into text you can read.
+  return const GZipEncoder().encodeBytes(
+      utf8.encode(const JsonEncoder.withIndent('  ').convert(json)),
+      level: 9);
 }
 
+bool _isGzip(Uint8List b) => b.length >= 2 && b[0] == 0x1f && b[1] == 0x8b;
+
+/// Unpacks a gzip backup, refusing one that would grow past [maxBackupBytes].
+Uint8List _gunzip(Uint8List bytes) {
+  try {
+    return const GZipDecoder()
+        .decodeBytes(bytes, verify: true, maxOutputSize: maxBackupBytes);
+  } on ArchiveLimitException {
+    throw BackupFormatException.tooLarge;
+  } catch (_) {
+    throw BackupFormatException.damaged;
+  }
+}
+
+/// Reads a backup: gzip (v1.2 on) or the plain JSON earlier versions saved.
 BackupData decodeBackup(Uint8List bytes) {
+  final json = _isGzip(bytes) ? _gunzip(bytes) : bytes;
   final Object? root;
   try {
-    root = jsonDecode(utf8.decode(bytes));
+    root = jsonDecode(utf8.decode(json));
   } catch (_) {
     throw BackupFormatException.notBackup;
   }

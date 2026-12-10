@@ -14,7 +14,7 @@ A private, open-source water tracker for Android (iOS later), built with Flutter
 - **Stats**: all-time total, daily average, percentage of days you hit your goal, current and best streak.
 - **Reminders** every few hours inside a window you choose. They stop for the day once you hit your goal.
 - **Sounds**: Bloop, Drip, Glug, Gulp, Plip or Pop when you log a drink and for reminders, picked separately in Settings. The drink sound follows your phone's silent mode. All six are synthesised by `tool/make_sounds.dart`, so they are as open as the code.
-- **Backups** as a plain JSON file saved wherever you like through Android's file picker (a folder, Google Drive, Nextcloud...). Restore replaces all data after confirming.
+- **Backups** saved wherever you like through Android's file picker (a folder, Google Drive, Nextcloud...). A backup is readable JSON, gzip-compressed to about 30 KB for two years of drinks: unzip the `.json.gz` to read it. Restore also accepts the plain `.json` backups older versions saved, and replaces all data after confirming.
 - **Updates itself** from this repo's GitHub Releases.
 
 ## Privacy
@@ -70,7 +70,7 @@ no future version can be installed over an existing one.
 
 All open source: `sqflite` (BSD-2), `flutter_local_notifications` (BSD), `timezone` (BSD),
 `flutter_timezone` (Apache-2.0), `file_picker` (MIT), `fl_chart` (MIT), `material_ui` (BSD),
-`http` (BSD), `package_info_plus` (BSD), `ota_update` (MIT), `path` (BSD), `audioplayers` (MIT).
+`http` (BSD), `package_info_plus` (BSD), `ota_update` (MIT), `path` (BSD), `audioplayers` (MIT), `archive` (MIT).
 
 ## License
 

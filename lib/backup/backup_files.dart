@@ -4,8 +4,7 @@ import 'package:file_picker/file_picker.dart';
 
 import 'backup_codec.dart';
 
-/// Largest file import will read. Ten years of heavy logging is ~10 MB.
-const int maxBackupBytes = 32 * 1024 * 1024;
+export 'backup_codec.dart' show maxBackupBytes;
 
 /// Saving and opening backup files through the system file picker, so the
 /// user chooses where they go (a folder, Google Drive, Nextcloud, ...).
@@ -40,7 +39,7 @@ class FilePickerBackupFiles implements BackupFiles {
     final uri = await FilePicker.saveFile(
       fileName: fileName,
       bytes: bytes,
-      mimeType: 'application/json',
+      mimeType: backupMimeType,
     );
     return uri != null;
   }

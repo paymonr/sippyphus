@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:typed_data';
 
+import 'package:archive/archive.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sippyphus/backup/backup_codec.dart';
 import 'package:sippyphus/domain/local_date.dart';
@@ -90,7 +91,42 @@ void main() {
   });
 
   test('backupFileName', () {
-    expect(backupFileName(DateTime(2026, 12, 10, 9)), 'sippyphus-backup-2026-12-10.json');
+    expect(backupFileName(DateTime(2026, 12, 10, 9)), 'sippyphus-backup-2026-12-10.json.gz');
+  });
+
+  group('compressed backups', () {
+    BackupData sample() => BackupData(
+          entries: [Entry.at(DateTime(2026, 12, 10, 9), 250)],
+          goals: [GoalChange(LocalDate(2026, 12, 1), 2500)],
+          settings: AppSettings.defaults(),
+          exportedAtUtc: DateTime.utc(2026, 12, 10, 17),
+        );
+
+    test('a backup is saved as gzip with readable, indented JSON inside', () {
+      final bytes = encodeBackup(sample());
+      expect(bytes.sublist(0, 2), [0x1f, 0x8b]);
+      final text = utf8.decode(const GZipDecoder().decodeBytes(bytes));
+      expect(text, contains('\n  "format": "sippyphus-backup",\n'));
+    });
+
+    test('the file type is gzip', () {
+      expect(backupMimeType, 'application/gzip');
+    });
+
+    test('a plain JSON backup from before compression still restores', () {
+      expect(decodeBackup(bytesOf(validJson())).entries.single.amountMl, 250);
+    });
+
+    test('a cut-off compressed backup is refused as damaged', () {
+      final b = encodeBackup(sample());
+      expect(() => decodeBackup(Uint8List.fromList(b.sublist(0, b.length ~/ 2))), throwsBackup(damaged));
+    });
+
+    test('a compressed file that unpacks past the size limit is refused as too big', () {
+      final bomb = const GZipEncoder().encodeBytes(Uint8List(maxBackupBytes + 1));
+      expect(bomb.length, lessThan(1024 * 1024));
+      expect(() => decodeBackup(bomb), throwsA(same(BackupFormatException.tooLarge)));
+    });
   });
 
   group('not a backup', () {

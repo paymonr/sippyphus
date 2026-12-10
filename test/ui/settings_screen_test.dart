@@ -39,7 +39,7 @@ void main() {
     await pumpApp(tester, h);
     await openSettings(tester);
     await tapText(tester, 'Export backup');
-    expect(h.files.savedName, 'sippyphus-backup-2026-12-10.json');
+    expect(h.files.savedName, 'sippyphus-backup-2026-12-10.json.gz');
     expect(decodeBackup(h.files.saved!).entries.single.amountMl, 700);
     expect(find.text('Backup saved'), findsOneWidget);
   });
