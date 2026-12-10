@@ -1,0 +1,156 @@
+import 'package:flutter/foundation.dart';
+
+import '../backup/backup_codec.dart';
+import '../data/water_repository.dart';
+import '../domain/daily.dart';
+import '../domain/local_date.dart';
+import '../domain/models.dart';
+import '../domain/stats.dart';
+import '../reminders/reminder_planner.dart';
+import '../reminders/reminder_scheduler.dart';
+
+class AppState extends ChangeNotifier {
+  AppState({
+    required WaterRepository repo,
+    required ReminderScheduler reminders,
+    DateTime Function()? clock,
+  })  : _repo = repo,
+        _reminders = reminders,
+        _clock = clock ?? DateTime.now;
+
+  static const defaultGoalMl = 2500;
+  static const minGoalMl = 250, maxGoalMl = 10000;
+
+  final WaterRepository _repo;
+  final ReminderScheduler _reminders;
+  final DateTime Function() _clock;
+
+  List<Entry> _entries = [];
+  List<GoalChange> _goals = [];
+  AppSettings _settings = AppSettings.defaults();
+  late LocalDate _today;
+
+  WaterRepository get repository => _repo;
+  DateTime now() => _clock();
+
+  LocalDate get today => _today;
+  AppSettings get settings => _settings;
+  List<GoalChange> get goals => List.unmodifiable(_goals);
+
+  List<Entry> get todayEntries =>
+      entriesOn(_today).reversed.toList(growable: false);
+  int get todayTotalMl =>
+      entriesOn(_today).fold(0, (s, e) => s + e.amountMl);
+  int get todayGoalMl => goalForDay(_today, _goals);
+  int get currentGoalMl => todayGoalMl;
+
+  LocalDate? get firstDay => _entries.isEmpty
+      ? null
+      : _entries.map((e) => e.localDate).reduce((a, b) => a < b ? a : b);
+
+  /// Entries on [day], oldest first.
+  List<Entry> entriesOn(LocalDate day) =>
+      _entries.where((e) => e.localDate == day).toList()
+        ..sort((a, b) => a.loggedAtUtc.compareTo(b.loggedAtUtc));
+
+  List<DaySummary> summaries(LocalDate from, LocalDate to) =>
+      dailySummaries(_entries, _goals, from, to);
+
+  OverallStats get stats => computeOverallStats(_entries, _goals, _today);
+
+  Future<void> load() async {
+    _today = LocalDate.fromDateTime(_clock());
+    _goals = await _repo.goalChanges();
+    if (_goals.isEmpty) {
+      await _repo.setGoal(_today, defaultGoalMl);
+      _goals = await _repo.goalChanges();
+    }
+    _entries = await _repo.allEntries();
+    _settings = await _repo.loadSettings();
+    await _afterChange();
+  }
+
+  /// Re-reads the clock; call when the app resumes.
+  Future<void> refresh() async {
+    final t = LocalDate.fromDateTime(_clock());
+    if (t != _today) {
+      _today = t;
+      await _afterChange();
+    }
+  }
+
+  void _checkAmount(int ml) {
+    if (ml < AppSettings.minAmountMl || ml > AppSettings.maxAmountMl) {
+      throw ArgumentError.value(ml, 'amountMl', 'out of range');
+    }
+  }
+
+  Future<Entry> addDrink(int amountMl, {DateTime? atLocal}) async {
+    _checkAmount(amountMl);
+    final saved = await _repo.addEntry(Entry.at(atLocal ?? _clock(), amountMl));
+    _entries = await _repo.allEntries();
+    await _afterChange();
+    return saved;
+  }
+
+  Future<void> undo(Entry e) => deleteEntry(e);
+
+  Future<void> editEntry(Entry e, {int? amountMl, DateTime? atLocal}) async {
+    if (amountMl != null) _checkAmount(amountMl);
+    final updated = atLocal == null
+        ? e.copyWith(amountMl: amountMl)
+        : Entry.at(atLocal, amountMl ?? e.amountMl, id: e.id);
+    await _repo.updateEntry(updated);
+    _entries = await _repo.allEntries();
+    await _afterChange();
+  }
+
+  Future<void> deleteEntry(Entry e) async {
+    await _repo.deleteEntry(e.id!);
+    _entries = await _repo.allEntries();
+    await _afterChange();
+  }
+
+  Future<void> setGoal(int goalMl) async {
+    if (goalMl < minGoalMl || goalMl > maxGoalMl) {
+      throw ArgumentError.value(goalMl, 'goalMl', 'out of range');
+    }
+    await _repo.setGoal(_today, goalMl);
+    _goals = await _repo.goalChanges();
+    await _afterChange();
+  }
+
+  Future<void> updateSettings(AppSettings s) async {
+    s.validate();
+    await _repo.saveSettings(s);
+    _settings = s;
+    await _afterChange();
+  }
+
+  /// Turning on asks for notification permission first; returns false
+  /// (and leaves reminders off) if it is denied.
+  Future<bool> setRemindersEnabled(bool on) async {
+    if (on && !await _reminders.requestPermission()) return false;
+    await updateSettings(
+        _settings.copyWith(reminders: _settings.reminders.copyWith(enabled: on)));
+    return true;
+  }
+
+  BackupData exportData() => BackupData(
+        entries: List.of(_entries),
+        goals: List.of(_goals),
+        settings: _settings,
+        exportedAtUtc: _clock().toUtc(),
+      );
+
+  Future<void> restore(BackupData d) async {
+    await _repo.replaceAll(d.entries, d.goals, d.settings);
+    await load();
+  }
+
+  Future<void> _afterChange() async {
+    await _reminders.apply(planReminders(_settings.reminders,
+        nowLocal: _clock(), goalMetToday: todayTotalMl >= todayGoalMl));
+    notifyListeners();
+  }
+}

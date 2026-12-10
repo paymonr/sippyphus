@@ -1,0 +1,97 @@
+import 'package:sippyphus/data/water_repository.dart';
+import 'package:sippyphus/domain/local_date.dart';
+import 'package:sippyphus/domain/models.dart';
+import 'package:sippyphus/reminders/reminder_planner.dart';
+import 'package:sippyphus/reminders/reminder_scheduler.dart';
+
+class FakeRepository implements WaterRepository {
+  final entries = <Entry>[];
+  final goals = <LocalDate, int>{};
+  AppSettings settings = AppSettings.defaults();
+  final meta = <String, String>{};
+  var _nextId = 1;
+  bool failReplace = false;
+
+  @override
+  Future<List<Entry>> allEntries() async =>
+      [...entries]..sort((a, b) => a.loggedAtUtc.compareTo(b.loggedAtUtc));
+
+  @override
+  Future<Entry> addEntry(Entry e) async {
+    final saved = Entry(
+        id: _nextId++,
+        loggedAtUtc: e.loggedAtUtc,
+        localDate: e.localDate,
+        utcOffsetMinutes: e.utcOffsetMinutes,
+        amountMl: e.amountMl);
+    entries.add(saved);
+    return saved;
+  }
+
+  @override
+  Future<void> updateEntry(Entry e) async {
+    final i = entries.indexWhere((x) => x.id == e.id);
+    entries[i] = e;
+  }
+
+  @override
+  Future<void> deleteEntry(int id) async => entries.removeWhere((e) => e.id == id);
+
+  @override
+  Future<List<GoalChange>> goalChanges() async =>
+      [for (final g in goals.entries) GoalChange(g.key, g.value)];
+
+  @override
+  Future<void> setGoal(LocalDate effective, int goalMl) async => goals[effective] = goalMl;
+
+  @override
+  Future<AppSettings> loadSettings() async => settings;
+
+  @override
+  Future<void> saveSettings(AppSettings s) async => settings = s;
+
+  @override
+  Future<void> replaceAll(List<Entry> e, List<GoalChange> g, AppSettings s) async {
+    if (failReplace) throw StateError('replace failed');
+    entries.clear();
+    goals.clear();
+    for (final x in e) {
+      await addEntry(x);
+    }
+    for (final x in g) {
+      goals[x.effectiveDate] = x.goalMl;
+    }
+    settings = s;
+  }
+
+  @override
+  Future<String?> getMeta(String key) async => meta[key];
+
+  @override
+  Future<void> setMeta(String key, String value) async => meta[key] = value;
+}
+
+class FakeScheduler implements ReminderScheduler {
+  bool grant = true;
+  int permissionRequests = 0;
+  List<PlannedReminder>? lastPlan;
+  int applyCount = 0;
+
+  @override
+  Future<bool> requestPermission() async {
+    permissionRequests++;
+    return grant;
+  }
+
+  @override
+  Future<void> apply(List<PlannedReminder> plan) async {
+    applyCount++;
+    lastPlan = plan;
+  }
+}
+
+class FakeClock {
+  FakeClock(this.now);
+  DateTime now;
+  DateTime call() => now;
+}
