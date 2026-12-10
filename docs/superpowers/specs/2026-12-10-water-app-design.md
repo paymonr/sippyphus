@@ -3,7 +3,7 @@
 Name: **Sippyphus** — drinking water is a never-ending task.
 
 Date: 2026-12-10
-Status: Approved 2026-12-10
+Status: Approved 2026-12-10; self-update section added 2026-12-10, awaiting approval
 
 ## Intent and why
 
@@ -30,10 +30,12 @@ The owner is building their own instead of using an existing app because they wa
 
 ## Anti-goals (failure even if it works)
 
-- Any network access. The app must not request the `INTERNET` permission.
+- Any network access other than the update check below. The only hosts the app may contact are
+  GitHub's (`api.github.com` for the release info, and the release asset download URL it returns).
 - Any analytics, crash reporting, ads, Firebase, or Google Play Services dependency.
 - Any proprietary / closed-source dependency (would block F-Droid later).
-- Data leaving the phone without an explicit user action (export).
+- Data leaving the phone without an explicit user action (export). The update check sends nothing
+  but a standard HTTPS request (GitHub sees the IP address and a generic `Sippyphus/<version>` User-Agent).
 
 ## Constraints
 
@@ -99,6 +101,26 @@ A PWA was dismissed: Android limits its reminder notifications.
 - Request notification permission (Android 13+) when the user turns reminders on,
   not at first launch.
 
+### Self-update from GitHub (owner decision, 2026-12-10)
+The owner chose a built-in updater over Obtainium, accepting the trade-offs: the app needs
+`INTERNET` and `REQUEST_INSTALL_PACKAGES`, GitHub sees each check, and F-Droid would flag or reject
+a self-updating build.
+- Source of truth: GitHub Releases of `paymonr/sippyphus`, tag `vX.Y.Z`, one asset
+  `sippyphus-vX.Y.Z.apk` signed with the release key.
+- Check: at most once per 24 h on app start/resume, plus a manual "Check for updates" button in
+  Settings. Setting "Check for updates automatically" — **on by default** (the owner asked for
+  auto-updating); turning it off means the app makes no network requests unless the button is tapped.
+- If a newer version exists: a non-blocking banner/dialog "Sippyphus X.Y.Z is available" with release
+  notes and **Update** / **Later**. Update downloads the APK and hands it to Android's installer;
+  Android asks the user to confirm (sideloaded apps cannot install silently) and, the first time,
+  to allow "Install unknown apps" for Sippyphus.
+- Integrity: Android refuses an update not signed with the same key, which is the main protection.
+  Builder's call: also verify the APK's SHA-256 against a `sha256:` line in the release notes.
+- Failures (offline, rate-limited, no asset) are silent for automatic checks and shown as a
+  short message for manual checks. User data is untouched by updates.
+- Builder's call: no build flavors yet. Keep updater code isolated (`lib/update/`) so an F-Droid
+  build without it can be added later as a flavor.
+
 ### Backup
 - Export writes one JSON file via the system file picker (Storage Access Framework),
   so the user can choose a local folder, Google Drive, Nextcloud, etc. The app has no
@@ -132,5 +154,7 @@ A PWA was dismissed: Android limits its reminder notifications.
 ## Done means
 
 - A signed release APK that installs and runs on the owner's Android phone.
-- Manifest has no `INTERNET` permission; dependency tree has no Play Services.
+- Manifest permissions limited to: INTERNET, REQUEST_INSTALL_PACKAGES, POST_NOTIFICATIONS,
+  RECEIVE_BOOT_COMPLETED (+ plugin-required VIBRATE/WAKE_LOCK); dependency tree has no Play Services.
+- v1.0.0 published as a GitHub Release; installing a later v1.0.1 through the in-app updater works.
 - Public-ready repo with README (build instructions, privacy statement) and LICENSE.
