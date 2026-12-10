@@ -1,3 +1,6 @@
+import 'dart:typed_data';
+
+import 'package:sippyphus/backup/backup_files.dart';
 import 'package:sippyphus/data/water_repository.dart';
 import 'package:sippyphus/domain/local_date.dart';
 import 'package:sippyphus/domain/models.dart';
@@ -94,4 +97,21 @@ class FakeClock {
   FakeClock(this.now);
   DateTime now;
   DateTime call() => now;
+}
+
+class FakeBackupFiles implements BackupFiles {
+  Uint8List? saved;
+  String? savedName;
+  bool saveResult = true;
+  Uint8List? toPick;
+
+  @override
+  Future<bool> save(Uint8List bytes, String fileName) async {
+    saved = bytes;
+    savedName = fileName;
+    return saveResult;
+  }
+
+  @override
+  Future<Uint8List?> pick() async => toPick;
 }

@@ -8,6 +8,8 @@ import '../fakes.dart';
 class Harness {
   Harness._(this.repo, this.sched, this.clock, this.state);
 
+  final files = FakeBackupFiles();
+
   final FakeRepository repo;
   final FakeScheduler sched;
   final FakeClock clock;
@@ -24,6 +26,6 @@ class Harness {
 }
 
 Future<void> pumpApp(WidgetTester tester, Harness h, {Widget Function(Harness)? build}) async {
-  await tester.pumpWidget(build?.call(h) ?? SippyphusApp(state: h.state));
+  await tester.pumpWidget(build?.call(h) ?? SippyphusApp(state: h.state, backupFiles: h.files));
   await tester.pumpAndSettle();
 }

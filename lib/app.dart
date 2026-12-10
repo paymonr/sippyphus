@@ -1,7 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'backup/backup_files.dart';
 import 'state/app_state.dart';
 import 'ui/history_screen.dart';
+import 'ui/settings_screen.dart';
 import 'ui/stats_screen.dart';
 import 'ui/today_screen.dart';
 
@@ -9,9 +11,10 @@ const sourceUrl = 'https://github.com/paymonr/sippyphus';
 const seedColor = Color(0xFF1E88E5);
 
 class SippyphusApp extends StatefulWidget {
-  const SippyphusApp({super.key, required this.state});
+  const SippyphusApp({super.key, required this.state, required this.backupFiles});
 
   final AppState state;
+  final BackupFiles backupFiles;
 
   @override
   State<SippyphusApp> createState() => _SippyphusAppState();
@@ -54,7 +57,7 @@ class _SippyphusAppState extends State<SippyphusApp> with WidgetsBindingObserver
             TodayScreen(state: widget.state),
             HistoryScreen(state: widget.state),
             StatsScreen(state: widget.state),
-            const Center(child: Text('Settings')),
+            SettingsScreen(state: widget.state, files: widget.backupFiles),
           ];
           return Scaffold(
             body: pages[_tab],
