@@ -42,7 +42,7 @@ The owner is building their own instead of using an existing app because they wa
 - Source: public repo `github.com/paymonr/sippyphus`. Application id `io.github.paymonr.sippyphus`.
 - All dependencies must be open source and must not pull Play Services transitively.
   Check `flutter pub deps` / the Android dependency tree when adding packages.
-- Target device: owner's Google Pixel 11 Pro (stock, current Android). No OEM battery-killer
+- Target device: owner's Google Pixel phone (stock, current Android). No OEM battery-killer
   workarounds needed for v1. Builder's call: minSdk can stay at Flutter's default.
 - Device testing via **wireless adb** (Android wireless debugging) from WSL2. Builder's call;
   owner didn't object. Fallback: hand over APK files.
