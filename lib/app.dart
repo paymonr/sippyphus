@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'state/app_state.dart';
 import 'ui/history_screen.dart';
+import 'ui/stats_screen.dart';
 import 'ui/today_screen.dart';
 
 const sourceUrl = 'https://github.com/paymonr/sippyphus';
@@ -52,7 +53,7 @@ class _SippyphusAppState extends State<SippyphusApp> with WidgetsBindingObserver
           final pages = [
             TodayScreen(state: widget.state),
             HistoryScreen(state: widget.state),
-            const Center(child: Text('Stats')),
+            StatsScreen(state: widget.state),
             const Center(child: Text('Settings')),
           ];
           return Scaffold(
