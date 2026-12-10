@@ -9,6 +9,7 @@ import '../state/app_state.dart';
 import '../update/update_controller.dart';
 import 'format.dart';
 import 'widgets/amount_dialog.dart';
+import 'widgets/sound_picker.dart';
 
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen(
@@ -66,6 +67,34 @@ class SettingsScreen extends StatelessWidget {
   Future<void> _removeQuick(int index) async {
     final list = [..._s.quickAddMl]..removeAt(index);
     await state.updateSettings(_s.copyWith(quickAddMl: list));
+  }
+
+  Future<void> _pickDrinkSound(BuildContext context) async {
+    final choice = await showSoundPicker(context,
+        title: 'Drink sound',
+        noneLabel: 'Off',
+        current: _s.drinkSound,
+        onPlay: state.previewSound);
+    if (choice == null) return;
+    final sound = choice.sound;
+    await state.updateSettings(sound == null
+        ? _s.copyWith(clearDrinkSound: true)
+        : _s.copyWith(drinkSound: sound));
+    if (sound != null) await state.previewSound(sound);
+  }
+
+  Future<void> _pickReminderSound(BuildContext context) async {
+    final choice = await showSoundPicker(context,
+        title: 'Reminder sound',
+        noneLabel: 'Phone default',
+        current: _s.reminderSound,
+        onPlay: state.previewSound);
+    if (choice == null) return;
+    final sound = choice.sound;
+    await state.updateSettings(sound == null
+        ? _s.copyWith(clearReminderSound: true)
+        : _s.copyWith(reminderSound: sound));
+    if (sound != null) await state.previewSound(sound);
   }
 
   Future<void> _toggleReminders(BuildContext context, bool on) async {
@@ -251,6 +280,19 @@ class SettingsScreen extends StatelessWidget {
               onTap: () => _pickTime(context, false),
             ),
           ],
+          header('Sounds'),
+          ListTile(
+            leading: const Icon(Icons.local_drink_outlined),
+            title: const Text('Drink sound'),
+            subtitle: Text(s.drinkSound?.displayName ?? 'Off'),
+            onTap: () => _pickDrinkSound(context),
+          ),
+          ListTile(
+            leading: const Icon(Icons.notifications_active_outlined),
+            title: const Text('Reminder sound'),
+            subtitle: Text(s.reminderSound?.displayName ?? 'Phone default'),
+            onTap: () => _pickReminderSound(context),
+          ),
           header('Backup'),
           ListTile(
             leading: const Icon(Icons.upload_file),

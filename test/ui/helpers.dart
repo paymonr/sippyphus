@@ -8,7 +8,7 @@ import 'package:sippyphus/update/version.dart';
 import '../fakes.dart';
 
 class Harness {
-  Harness._(this.repo, this.sched, this.clock, this.state) {
+  Harness._(this.repo, this.sched, this.clock, this.sounds, this.state) {
     updates = UpdateController(
         source: releases, installer: installer, state: state, current: AppVersion(1, 0, 0));
   }
@@ -21,15 +21,18 @@ class Harness {
   final FakeRepository repo;
   final FakeScheduler sched;
   final FakeClock clock;
+  final FakeSoundPlayer sounds;
   final AppState state;
 
   static Future<Harness> create({DateTime? now}) async {
     final repo = FakeRepository();
     final sched = FakeScheduler();
     final clock = FakeClock(now ?? DateTime(2026, 12, 10, 13));
-    final state = AppState(repo: repo, reminders: sched, clock: clock.call);
+    final sounds = FakeSoundPlayer();
+    final state =
+        AppState(repo: repo, reminders: sched, sounds: sounds, clock: clock.call);
     await state.load();
-    return Harness._(repo, sched, clock, state);
+    return Harness._(repo, sched, clock, sounds, state);
   }
 }
 
