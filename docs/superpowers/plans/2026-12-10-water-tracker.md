@@ -3,7 +3,7 @@
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 > **TDD is mandatory** (owner's global rule): every code change gets a failing test first, watched fail, then minimal code. Exceptions must be named: toolchain/config (Task 1 setup steps), release signing config (Task 13).
 
-**Goal:** A private, offline, GPL-3.0 Flutter water tracker for Android (iOS-ready) with daily goal, quick logging, history, overall stats, local reminders, and file-based backup/restore.
+**Goal:** A private, GPL-3.0 Flutter water tracker for Android (iOS-ready) with daily goal, quick logging, history, overall stats, local reminders, file-based backup/restore, and self-update from GitHub Releases.
 
 **Architecture:** Pure-Dart domain logic (`lib/domain`, `lib/backup/backup_codec.dart`, `lib/reminders/reminder_planner.dart`) holds all rules and is unit tested without Flutter plugins. A SQLite repository persists data. One `AppState` `ChangeNotifier` (no state-management package) owns the in-memory model, takes an injected clock, repository and reminder scheduler, and is what screens listen to. Plugins (sqflite, file_picker, flutter_local_notifications) sit behind thin classes so tests use fakes.
 
@@ -13,8 +13,8 @@
 
 ## Global Constraints
 
-- No `INTERNET` permission in `android/app/src/main/AndroidManifest.xml` (debug/profile manifests may keep Flutter's default for hot reload).
-- No analytics, crash reporting, ads, Firebase, or Google Play Services — including transitively. Every new dependency must be open source.
+- Network: only the updater (Task 13) may make requests, only to `api.github.com` and the release-asset URL GitHub returns. Until Task 13, the main manifest has no `INTERNET`; Task 13 adds `INTERNET` + `REQUEST_INSTALL_PACKAGES` and updates the guard test.
+- No analytics, crash reporting, ads, Firebase, or Google Play Services — including transitively. All networking code lives under `lib/update/`; nothing else imports an HTTP client. Every new dependency must be open source.
 - License: GPL-3.0-or-later (`LICENSE` file, `pubspec.yaml` has no `publish_to` change needed; set `publish_to: none`).
 - Storage is always integer ml. Units are display only. fl oz = US fl oz = 29.5735 ml; oz input rounds to whole ml.
 - A drink belongs to the local calendar date where and when it was logged (stored `localDate`), never re-projected into the current time zone.
@@ -435,7 +435,35 @@ Settings screen: Daily goal (dialog, in current unit), Units (ml / fl oz), Quick
 
 ---
 
-### Task 13: Release build, audits, on-device check, README
+### Task 13: GitHub self-updater
+
+**Files:** Create `lib/update/version.dart`, `lib/update/release_info.dart`, `lib/update/update_checker.dart`, `lib/update/update_installer.dart`, `lib/ui/update_prompt.dart`; Modify `lib/state/app_state.dart` (or a separate `UpdateController` ChangeNotifier — builder's call), `lib/ui/settings_screen.dart`, `lib/domain/models.dart` (`AppSettings.autoUpdateCheck`, default true; `lastUpdateCheckUtc` stored in the settings table but **not** in backups), `android/app/src/main/AndroidManifest.xml`, `test/manifest_test.dart`; Tests under `test/update/`.
+Check current docs (Context7) for the chosen packages before use: `http`, `package_info_plus`, and an open-source APK install plugin (`ota_update`, or `open_filex` with a FileProvider). Confirm none pulls Play Services.
+
+**Interfaces — Produces:**
+- `class AppVersion implements Comparable<AppVersion>` — `static AppVersion? tryParse(String)` accepts `1.2.3` and `v1.2.3`, rejects anything else (pre-release tags → null, so they're ignored).
+- `class ReleaseInfo { final AppVersion version; final String notes; final Uri apkUrl; final String? sha256; }`
+- `ReleaseInfo? parseLatestRelease(Map<String, dynamic> json)` — from GitHub `GET /repos/paymonr/sippyphus/releases/latest`: `tag_name`, `body`, `draft`/`prerelease` (skip if true), asset whose `name` == `sippyphus-v<version>.apk` → `browser_download_url`; `sha256` from a body line matching `^sha256:\s*([0-9a-f]{64})$` (case-insensitive, multiline). Null if anything required is missing.
+- `class UpdateChecker { UpdateChecker({required http.Client client, required AppVersion current}); Future<ReleaseInfo?> check(); }` — returns the release only if newer; sends `User-Agent: Sippyphus/<current>` and `Accept: application/vnd.github+json`; throws `UpdateCheckException` on network/HTTP errors (non-200, incl. 403 rate limit).
+- `bool shouldAutoCheck({required bool enabled, required DateTime? lastCheckUtc, required DateTime nowUtc})` — enabled and (never checked or ≥ 24 h ago).
+- `abstract class UpdateInstaller { Future<void> downloadAndInstall(ReleaseInfo r, {void Function(double)? onProgress}); }` — real impl downloads to app cache, verifies SHA-256 if present (mismatch → `UpdateInstallException('The download was corrupted. Try again later.')`, file deleted), then launches the system installer.
+
+Behaviour: on `load()` and on resume, if `shouldAutoCheck` → check in the background, store `lastUpdateCheckUtc` on success, swallow errors. Newer release → dialog `"Sippyphus X.Y.Z is available"` with notes, **Update** / **Later**; "Later" suppresses the prompt for that version until next app start. Settings: switch "Check for updates automatically", button "Check for updates" (shows "You're up to date (X.Y.Z)" / "Couldn't check for updates. Try again later." / the dialog), and current version in About.
+
+- [ ] **Step 1: Failing tests**
+  - `version_test`: `tryParse('v1.2.3') > tryParse('1.2.2')`; `1.10.0 > 1.9.9`; `tryParse('1.2')`, `tryParse('v1.2.3-beta')`, `tryParse('abc')` → null.
+  - `release_info_test` with JSON fixtures in `test/update/fixtures/`: normal release → fields; missing asset → null; prerelease → null; `sha256:` line parsed; no sha line → `sha256 == null`.
+  - `update_checker_test` with `http/testing.dart` `MockClient`: newer → ReleaseInfo; same/older → null; 403 → throws `UpdateCheckException`; request has the User-Agent header and hits exactly `https://api.github.com/repos/paymonr/sippyphus/releases/latest`.
+  - `shouldAutoCheck`: disabled → false; null last → true; 23 h → false; 24 h → true.
+  - Widget test (fake checker/installer): manual check with newer release shows dialog; "Later" closes it; up-to-date shows snackbar; auto-check failure shows nothing.
+  - `manifest_test`: now expects `INTERNET` and `REQUEST_INSTALL_PACKAGES` present; still no exact-alarm permissions.
+  - A test that greps `lib/` and fails if `package:http` is imported outside `lib/update/`.
+- [ ] **Step 2:** FAIL. **Step 3:** Implement (manifest: permissions + FileProvider if the install plugin needs it). **Step 4:** PASS; `flutter analyze` clean.
+- [ ] **Step 5: Commit** `feat: self-update from GitHub releases`
+
+---
+
+### Task 14: Release build, audits, on-device check, README
 
 **Files:** Modify `android/app/build.gradle(.kts)` (release signingConfig from `android/key.properties`), `README.md`; Create app icon (simple water drop, `flutter_launcher_icons` as **dev** dependency or hand-made adaptive icon)
 
@@ -443,8 +471,10 @@ Config/release steps (TDD exception: release config and live device operations).
 
 - [ ] **Step 1:** Generate signing key with `keytool` into `~/.android-keys/sippyphus-release.jks` (outside the repo); `android/key.properties` (gitignored) points to it. Tell the owner where it is and that losing it means users can't upgrade.
 - [ ] **Step 2: Dependency audit.** `cd android && ./gradlew app:dependencies --configuration releaseRuntimeClasspath | grep -iE 'gms|firebase|play-services|crashlytics|analytics'` — Expected: no output. `flutter pub deps --style=compact` reviewed; each direct dependency's license noted in README.
-- [ ] **Step 3: Permission audit.** `flutter build apk --release` then `$ANDROID_HOME/build-tools/<v>/aapt2 dump permissions build/app/outputs/flutter-apk/app-release.apk` — Expected: no `android.permission.INTERNET`; only POST_NOTIFICATIONS, RECEIVE_BOOT_COMPLETED, (VIBRATE / WAKE_LOCK if the plugin adds them).
+- [ ] **Step 3: Permission audit.** `flutter build apk --release` then `$ANDROID_HOME/build-tools/<v>/aapt2 dump permissions build/app/outputs/flutter-apk/app-release.apk` — Expected: only INTERNET, REQUEST_INSTALL_PACKAGES, POST_NOTIFICATIONS, RECEIVE_BOOT_COMPLETED (+ VIBRATE / WAKE_LOCK / plugin-internal permissions if added; list any extra for the owner).
 - [ ] **Step 4: Full test run.** `flutter test` — Expected: all pass. `flutter analyze` — no issues.
-- [ ] **Step 5: On device.** Owner enables Developer options → Wireless debugging on the Pixel; `adb pair <ip:port>` (code) then `adb connect <ip:port>`; `adb install -r build/app/outputs/flutter-apk/app-release.apk`. Manual checklist with the owner: add/undo/edit/delete; history past-day add; stats; reminders (set interval 1 h with window covering now+1h, confirm a notification arrives, reboot, confirm still scheduled via `adb shell dumpsys alarm | grep sippyphus`); export to Drive via picker; import it back; airplane mode changes nothing.
-- [ ] **Step 6: README:** what it is, privacy statement (no network permission, no tracking, data stays on device, backups are plain JSON you control), how stats/streaks are computed, build instructions (toolchain, `flutter build apk --release`, signing), install instructions, license.
-- [ ] **Step 7: Commit** `chore: release signing, icon, README` and tag `v1.0.0`. Push to `origin`. (Publishing a GitHub Release with the APK is outward-facing — ask the owner first.)
+- [ ] **Step 5: On device.** Owner enables Developer options → Wireless debugging on the Pixel; `adb pair <ip:port>` (code) then `adb connect <ip:port>`; `adb install -r build/app/outputs/flutter-apk/app-release.apk`. Manual checklist with the owner: add/undo/edit/delete; history past-day add; stats; reminders (set interval 1 h with window covering now+1h, confirm a notification arrives, reboot, confirm still scheduled via `adb shell dumpsys alarm | grep sippyphus`); export to Drive via picker; import it back; airplane mode changes nothing except the update check.
+- [ ] **Step 6: README:** what it is, privacy statement (no tracking; the only network request is the GitHub update check, which can be turned off; data stays on device; backups are plain JSON you control), how to release (bump version, build, `sha256sum`, `gh release create vX.Y.Z sippyphus-vX.Y.Z.apk --notes '...\nsha256: <hash>'`), how stats/streaks are computed, build instructions (toolchain, `flutter build apk --release`, signing), install instructions, license.
+- [ ] **Step 7: Commit** `chore: release signing, icon, README`; push to `origin`.
+- [ ] **Step 8: Publish v1.0.0** as a GitHub Release (owner approved) with `sippyphus-v1.0.0.apk` and its `sha256:` line; install it on the phone.
+- [ ] **Step 9: Prove the updater:** bump to 1.0.1 (e.g. a small README/About text change), publish the v1.0.1 Release the same way; on the phone, Settings → Check for updates → Update → confirm install → About shows 1.0.1 and all data is still there.

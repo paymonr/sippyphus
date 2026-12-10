@@ -3,7 +3,7 @@
 Name: **Sippyphus** — drinking water is a never-ending task.
 
 Date: 2026-12-10
-Status: Approved 2026-12-10; self-update section added 2026-12-10, awaiting approval
+Status: Approved 2026-12-10; self-update section approved 2026-12-10
 
 ## Intent and why
 
