@@ -1,4 +1,4 @@
-# Water Tracker Implementation Plan
+# Sippyphus Implementation Plan
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 > **TDD is mandatory** (owner's global rule): every code change gets a failing test first, watched fail, then minimal code. Exceptions must be named: toolchain/config (Task 1 setup steps), release signing config (Task 13).
@@ -23,7 +23,7 @@
 - Reminders: local only, `AndroidScheduleMode.inexactAllowWhileIdle`, no `SCHEDULE_EXACT_ALARM`, survive reboot, permission requested only when the user turns reminders on; skip today's remaining reminders once today's goal is met.
 - Backup import replaces all data after confirmation, atomically; files with unknown or newer `version` are rejected with a clear message.
 - Input bounds (my call, see Review Focus): drink amount 1–5000 ml; goal 250–10000 ml; quick-add amounts 1–5000 ml, 1–4 buttons; reminder interval 1–6 h.
-- App name: "Water". Application id: `online.paymerica.water` — **builder's call, owner may change before first release** (changing it later breaks upgrades).
+- App name: **Sippyphus** (owner's choice). Dart package `sippyphus`. Application id: `io.github.paymonr.sippyphus` (never change after first release). Repo: public `github.com/paymonr/sippyphus`.
 
 ## Review Focus
 
@@ -76,7 +76,7 @@ test/  (mirrors lib/)  + test/fakes.dart, test/manifest_test.dart
 - Create: Flutter project in repo root, `LICENSE`, `README.md` (stub), `test/manifest_test.dart`
 - Modify: `pubspec.yaml`, `.gitignore`
 
-**Interfaces:** Produces: a building Flutter project with package name `water`.
+**Interfaces:** Produces: a building Flutter project with package name `sippyphus`.
 
 Setup steps are toolchain/config (TDD exception: pure config).
 
@@ -85,7 +85,7 @@ Setup steps are toolchain/config (TDD exception: pure config).
   - Add `JAVA_HOME`, `ANDROID_HOME`, and PATH entries to `~/.bashrc`.
   - `flutter config --no-analytics` and `dart --disable-analytics` (consistent with the project's ethos).
   - Run: `flutter doctor` — Expected: Flutter and Android toolchain ✓ (Chrome/Linux desktop missing is fine).
-- [ ] **Step 2: Scaffold** — `flutter create --org online.paymerica --project-name water --platforms android,ios .` ; set `publish_to: none`, description; add GPL-3.0 `LICENSE` text; `.gitignore` adds `android/key.properties`, `*.jks`, `*.keystore`.
+- [ ] **Step 2: Scaffold** — `flutter create --org io.github.paymonr --project-name sippyphus --platforms android,ios .` ; set `publish_to: none`, description; add GPL-3.0 `LICENSE` text; `.gitignore` adds `android/key.properties`, `*.jks`, `*.keystore`.
 - [ ] **Step 3: Write the guard test** `test/manifest_test.dart`:
 
 ```dart
@@ -263,12 +263,12 @@ Schema v1: `entries(id INTEGER PK, logged_at_utc INTEGER ms, local_date TEXT, ut
 - `class BackupData { final List<Entry> entries; final List<GoalChange> goals; final AppSettings settings; final DateTime exportedAtUtc; }`
 - `Uint8List encodeBackup(BackupData d)` (UTF-8 JSON, pretty-printed)
 - `BackupData decodeBackup(Uint8List bytes)` — throws `BackupFormatException(String userMessage)`
-- `const int backupFormatVersion = 1;` `String backupFileName(DateTime now)` → `water-backup-2026-12-10.json`
+- `const int backupFormatVersion = 1;` `String backupFileName(DateTime now)` → `sippyphus-backup-2026-12-10.json`
 
 Format v1 (exact keys):
 
 ```json
-{"format":"water-tracker-backup","version":1,"exportedAt":"2026-12-10T17:00:00.000Z",
+{"format":"sippyphus-backup","version":1,"exportedAt":"2026-12-10T17:00:00.000Z",
  "entries":[{"loggedAtUtc":"2026-12-10T17:00:00.000Z","localDate":"2026-12-10","utcOffsetMinutes":-480,"amountMl":250}],
  "goalChanges":[{"effectiveDate":"2026-12-01","goalMl":2500}],
  "settings":{"unit":"ml","quickAddMl":[250,500],
@@ -278,8 +278,8 @@ Format v1 (exact keys):
 - [ ] **Step 1: Failing tests**
   - round-trip: `decodeBackup(encodeBackup(x))` equals `x` field-by-field;
   - error messages (exact copy):
-    - non-UTF-8 / not JSON / JSON not an object / `format` missing or different → `"This file isn't a Water backup."`
-    - `version` > 1 → `"This backup was made by a newer version of Water. Update the app and try again."`
+    - non-UTF-8 / not JSON / JSON not an object / `format` missing or different → `"This file isn't a Sippyphus backup."`
+    - `version` > 1 → `"This backup was made by a newer version of Sippyphus. Update the app and try again."`
     - missing/invalid fields, `amountMl <= 0`, empty `goalChanges`, bad dates → `"This backup file is damaged and can't be restored."`
   - Settings out of bounds in the file (e.g. 7 quick-add buttons) → damaged.
 - [ ] **Step 2:** FAIL. **Step 3:** Implement; reuse `AppSettings.toJson/fromJson` from `models.dart` (single source of truth, also used by the repository), with bounds validation in `fromJson` throwing `FormatException`. **Step 4:** PASS.
@@ -421,12 +421,12 @@ class LocalNotificationsScheduler implements ReminderScheduler {
 `apply`: `cancelAll()` then per `PlannedReminder` → `zonedSchedule(id:, scheduledDate: TZDateTime.from(firstFireLocal, tz.local), androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle, matchDateTimeComponents: DateTimeComponents.time, title: 'Time for some water', body: '<remaining> to go today')` — body computed at schedule time is stale later, so use a static body: `"Tap + to log a drink."`. `requestPermission`: `resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>()?.requestNotificationsPermission()`.
 Manifest: `RECEIVE_BOOT_COMPLETED` permission, `POST_NOTIFICATIONS`, and the two plugin receivers (`ScheduledNotificationReceiver`, `ScheduledNotificationBootReceiver` with BOOT_COMPLETED / MY_PACKAGE_REPLACED / QUICKBOOT_POWERON). **No** exact-alarm permission. Inject `BackupFiles` into `SettingsScreen`.
 
-Settings screen: Daily goal (dialog, in current unit), Units (ml / fl oz), Quick-add buttons (edit list 1–4), Reminders switch + interval (1–6 h) + start/end time pickers (disabled when off; snackbar "Notifications are blocked — allow them in Android settings" if permission denied), Export backup, Import backup (confirm dialog: "Replace all data with this backup? Your current data will be lost." → on `BackupFormatException` show its message in a dialog), About (version, "GPL-3.0", source URL placeholder from a const in `lib/app.dart`).
+Settings screen: Daily goal (dialog, in current unit), Units (ml / fl oz), Quick-add buttons (edit list 1–4), Reminders switch + interval (1–6 h) + start/end time pickers (disabled when off; snackbar "Notifications are blocked — allow them in Android settings" if permission denied), Export backup, Import backup (confirm dialog: "Replace all data with this backup? Your current data will be lost." → on `BackupFormatException` show its message in a dialog), About (version, "GPL-3.0", source URL `https://github.com/paymonr/sippyphus` as a const in `lib/app.dart`).
 
 - [ ] **Step 1: Failing widget tests** (fake `BackupFiles`, fake scheduler):
-  - Export → `BackupFiles.save` called with bytes that `decodeBackup` accepts and filename `water-backup-2026-12-10.json`;
+  - Export → `BackupFiles.save` called with bytes that `decodeBackup` accepts and filename `sippyphus-backup-2026-12-10.json`;
   - Import valid bytes → confirm → data replaced; Cancel → unchanged;
-  - Import garbage → error dialog `"This file isn't a Water backup."`, data unchanged;
+  - Import garbage → error dialog `"This file isn't a Sippyphus backup."`, data unchanged;
   - Reminders switch with permission denied → switch stays off, snackbar shown;
   - change unit to fl oz → Today shows `fl oz`.
   - `test/manifest_test.dart`: add assertions — contains `RECEIVE_BOOT_COMPLETED` and `ScheduledNotificationBootReceiver`; does **not** contain `SCHEDULE_EXACT_ALARM`, `USE_EXACT_ALARM`, `INTERNET`.
@@ -441,10 +441,10 @@ Settings screen: Daily goal (dialog, in current unit), Units (ml / fl oz), Quick
 
 Config/release steps (TDD exception: release config and live device operations).
 
-- [ ] **Step 1:** Generate signing key with `keytool` into `~/.android-keys/water-release.jks` (outside the repo); `android/key.properties` (gitignored) points to it. Tell the owner where it is and that losing it means users can't upgrade.
+- [ ] **Step 1:** Generate signing key with `keytool` into `~/.android-keys/sippyphus-release.jks` (outside the repo); `android/key.properties` (gitignored) points to it. Tell the owner where it is and that losing it means users can't upgrade.
 - [ ] **Step 2: Dependency audit.** `cd android && ./gradlew app:dependencies --configuration releaseRuntimeClasspath | grep -iE 'gms|firebase|play-services|crashlytics|analytics'` — Expected: no output. `flutter pub deps --style=compact` reviewed; each direct dependency's license noted in README.
 - [ ] **Step 3: Permission audit.** `flutter build apk --release` then `$ANDROID_HOME/build-tools/<v>/aapt2 dump permissions build/app/outputs/flutter-apk/app-release.apk` — Expected: no `android.permission.INTERNET`; only POST_NOTIFICATIONS, RECEIVE_BOOT_COMPLETED, (VIBRATE / WAKE_LOCK if the plugin adds them).
 - [ ] **Step 4: Full test run.** `flutter test` — Expected: all pass. `flutter analyze` — no issues.
-- [ ] **Step 5: On device.** Owner enables Developer options → Wireless debugging on the Pixel; `adb pair <ip:port>` (code) then `adb connect <ip:port>`; `adb install -r build/app/outputs/flutter-apk/app-release.apk`. Manual checklist with the owner: add/undo/edit/delete; history past-day add; stats; reminders (set interval 1 h with window covering now+1h, confirm a notification arrives, reboot, confirm still scheduled via `adb shell dumpsys alarm | grep water`); export to Drive via picker; import it back; airplane mode changes nothing.
+- [ ] **Step 5: On device.** Owner enables Developer options → Wireless debugging on the Pixel; `adb pair <ip:port>` (code) then `adb connect <ip:port>`; `adb install -r build/app/outputs/flutter-apk/app-release.apk`. Manual checklist with the owner: add/undo/edit/delete; history past-day add; stats; reminders (set interval 1 h with window covering now+1h, confirm a notification arrives, reboot, confirm still scheduled via `adb shell dumpsys alarm | grep sippyphus`); export to Drive via picker; import it back; airplane mode changes nothing.
 - [ ] **Step 6: README:** what it is, privacy statement (no network permission, no tracking, data stays on device, backups are plain JSON you control), how stats/streaks are computed, build instructions (toolchain, `flutter build apk --release`, signing), install instructions, license.
-- [ ] **Step 7: Commit** `chore: release signing, icon, README` and tag `v1.0.0`. (Creating the GitHub repo and publishing a Release is outward-facing — ask the owner first.)
+- [ ] **Step 7: Commit** `chore: release signing, icon, README` and tag `v1.0.0`. Push to `origin`. (Publishing a GitHub Release with the APK is outward-facing — ask the owner first.)

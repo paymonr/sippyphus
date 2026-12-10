@@ -1,7 +1,9 @@
-# Water Tracker — Design
+# Sippyphus — Design
+
+Name: **Sippyphus** — drinking water is a never-ending task.
 
 Date: 2026-12-10
-Status: Draft, awaiting approval (builder check done)
+Status: Approved 2026-12-10
 
 ## Intent and why
 
@@ -36,8 +38,8 @@ The owner is building their own instead of using an existing app because they wa
 ## Constraints
 
 - Framework: **Flutter** (Dart). Chosen by the owner.
-- License: an OSI-approved open-source license. **Builder's call: GPL-3.0-or-later**
-  (common for F-Droid privacy apps; keeps forks open). Owner may override.
+- License: **GPL-3.0-or-later** (keeps forks open; common for F-Droid privacy apps).
+- Source: public repo `github.com/paymonr/sippyphus`. Application id `io.github.paymonr.sippyphus`.
 - All dependencies must be open source and must not pull Play Services transitively.
   Check `flutter pub deps` / the Android dependency tree when adding packages.
 - Target device: owner's Google Pixel 11 Pro (stock, current Android). No OEM battery-killer
