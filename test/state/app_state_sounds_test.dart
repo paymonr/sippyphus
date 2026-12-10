@@ -1,0 +1,68 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:sippyphus/domain/sounds.dart';
+import 'package:sippyphus/state/app_state.dart';
+
+import '../fakes.dart';
+
+void main() {
+  late FakeRepository repo;
+  late FakeSoundPlayer sounds;
+  late AppState state;
+
+  setUp(() async {
+    repo = FakeRepository();
+    sounds = FakeSoundPlayer();
+    state = AppState(
+        repo: repo,
+        reminders: FakeScheduler(),
+        sounds: sounds,
+        clock: FakeClock(DateTime(2026, 12, 10, 13)).call);
+    await state.load();
+  });
+
+  test('logging a drink plays the drink sound, Plip by default', () async {
+    await state.addDrink(250);
+    expect(sounds.played, [AppSound.plip]);
+  });
+
+  test('logging a drink plays the chosen drink sound', () async {
+    await state.updateSettings(state.settings.copyWith(drinkSound: AppSound.glug));
+    await state.addDrink(250);
+    expect(sounds.played, [AppSound.glug]);
+  });
+
+  test('with the drink sound off, logging a drink is silent', () async {
+    await state.updateSettings(state.settings.copyWith(clearDrinkSound: true));
+    await state.addDrink(250);
+    expect(sounds.played, isEmpty);
+  });
+
+  test('a sound that fails to play does not stop the drink being logged', () async {
+    sounds.fail = true;
+    final e = await state.addDrink(250);
+    expect(e.amountMl, 250);
+    expect(state.todayTotalMl, 250);
+  });
+
+  test('editing, deleting and undoing are silent', () async {
+    final e = await state.addDrink(250);
+    sounds.played.clear();
+    final edited = repo.entries.single;
+    await state.editEntry(edited, amountMl: 300);
+    await state.deleteEntry(repo.entries.single);
+    await state.reinsert(e);
+    await state.undo(repo.entries.single);
+    expect(sounds.played, isEmpty);
+  });
+
+  test('previewSound plays the sound without logging anything', () async {
+    await state.previewSound(AppSound.pop);
+    expect(sounds.played, [AppSound.pop]);
+    expect(state.todayTotalMl, 0);
+  });
+
+  test('a preview that fails to play is ignored', () async {
+    sounds.fail = true;
+    await state.previewSound(AppSound.pop);
+  });
+}

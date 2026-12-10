@@ -10,6 +10,8 @@ import 'package:sippyphus/domain/local_date.dart';
 import 'package:sippyphus/domain/models.dart';
 import 'package:sippyphus/reminders/reminder_planner.dart';
 import 'package:sippyphus/reminders/reminder_scheduler.dart';
+import 'package:sippyphus/domain/sounds.dart';
+import 'package:sippyphus/sounds/sound_player.dart';
 
 class FakeRepository implements WaterRepository {
   final entries = <Entry>[];
@@ -160,3 +162,14 @@ class FakeInstaller implements UpdateInstaller {
 
 ReleaseInfo fakeRelease([String v = '1.2.0']) => ReleaseInfo(AppVersion.tryParse(v)!,
     'Better streaks.', Uri.parse('https://github.com/paymonr/sippyphus/releases/download/v$v/sippyphus-v$v.apk'), 'ab' * 32);
+
+class FakeSoundPlayer implements SoundPlayer {
+  final played = <AppSound>[];
+  bool fail = false;
+
+  @override
+  Future<void> play(AppSound sound) async {
+    if (fail) throw StateError('audio failed');
+    played.add(sound);
+  }
+}

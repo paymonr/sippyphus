@@ -5,6 +5,7 @@ import 'app.dart';
 import 'backup/backup_files.dart';
 import 'data/sqlite_water_repository.dart';
 import 'reminders/reminder_scheduler.dart';
+import 'sounds/sound_player.dart';
 import 'state/app_state.dart';
 import 'update/update_controller.dart';
 import 'update/update_wiring.dart';
@@ -14,7 +15,8 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   final repo = await SqliteWaterRepository.open();
   final reminders = await LocalNotificationsScheduler.init();
-  final state = AppState(repo: repo, reminders: reminders);
+  final state = AppState(
+      repo: repo, reminders: reminders, sounds: AudioplayersSoundPlayer());
   await state.load();
   final info = await PackageInfo.fromPlatform();
   final current = AppVersion.tryParse(info.version) ?? AppVersion(0, 0, 0);

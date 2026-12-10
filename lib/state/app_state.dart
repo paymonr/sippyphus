@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 
 import '../backup/backup_codec.dart';
@@ -5,9 +7,11 @@ import '../data/water_repository.dart';
 import '../domain/daily.dart';
 import '../domain/local_date.dart';
 import '../domain/models.dart';
+import '../domain/sounds.dart';
 import '../domain/stats.dart';
 import '../reminders/reminder_planner.dart';
 import '../reminders/reminder_scheduler.dart';
+import '../sounds/sound_player.dart';
 
 /// A restore failed. [dataReplaced] says whether the backup had already been
 /// saved over the old data when it failed.
@@ -32,14 +36,17 @@ class AppState extends ChangeNotifier {
   AppState({
     required this._repo,
     required this._reminders,
+    SoundPlayer? sounds,
     DateTime Function()? clock,
-  }) : _clock = clock ?? DateTime.now;
+  })  : _sounds = sounds ?? NoopSoundPlayer(),
+        _clock = clock ?? DateTime.now;
 
   static const defaultGoalMl = 2500;
   static const minGoalMl = 250, maxGoalMl = 10000;
 
   final WaterRepository _repo;
   final ReminderScheduler _reminders;
+  final SoundPlayer _sounds;
   final DateTime Function() _clock;
 
   List<Entry> _entries = [];
@@ -104,7 +111,17 @@ class AppState extends ChangeNotifier {
     final saved = await _repo.addEntry(Entry.at(atLocal ?? _clock(), amountMl));
     _entries = await _repo.allEntries();
     await _afterChange();
+    final sound = _settings.drinkSound;
+    // Not awaited: logging the drink never waits on the speaker.
+    if (sound != null) unawaited(previewSound(sound));
     return saved;
+  }
+
+  /// Plays [sound]. Best effort: a sound that fails to play is ignored.
+  Future<void> previewSound(AppSound sound) async {
+    try {
+      await _sounds.play(sound);
+    } catch (_) {}
   }
 
   Future<void> undo(Entry e) => deleteEntry(e);
