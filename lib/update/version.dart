@@ -5,7 +5,9 @@ class AppVersion implements Comparable<AppVersion> {
   static AppVersion? tryParse(String s) {
     final m = RegExp(r'^v?(\d+)\.(\d+)\.(\d+)$').firstMatch(s.trim());
     if (m == null) return null;
-    return AppVersion(int.parse(m[1]!), int.parse(m[2]!), int.parse(m[3]!));
+    final parts = [for (var i = 1; i <= 3; i++) int.tryParse(m[i]!)];
+    if (parts.any((p) => p == null || p > 1 << 31)) return null;
+    return AppVersion(parts[0]!, parts[1]!, parts[2]!);
   }
 
   final int major, minor, patch;

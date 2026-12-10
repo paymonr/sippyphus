@@ -6,13 +6,15 @@ class ReleaseInfo {
   final AppVersion version;
   final String notes;
   final Uri apkUrl;
-  final String? sha256;
+  /// Lower-case hex SHA-256 of the APK; always present.
+  final String sha256;
 }
 
 final _shaLine = RegExp(r'^sha256:\s*([0-9a-f]{64})\s*$', caseSensitive: false, multiLine: true);
 
 /// Parses GitHub's `releases/latest` JSON. Null when it's a draft or
-/// pre-release, the tag isn't `vX.Y.Z`, or the matching APK asset is missing.
+/// pre-release, the tag isn't `vX.Y.Z`, the matching APK asset is missing,
+/// or the notes carry no `sha256:` line (an unverifiable release).
 ReleaseInfo? parseLatestRelease(Map<String, dynamic> json) {
   if (json['draft'] == true || json['prerelease'] == true) return null;
   final tag = json['tag_name'];
@@ -28,6 +30,7 @@ ReleaseInfo? parseLatestRelease(Map<String, dynamic> json) {
   if (url == null || url.scheme != 'https' || url.host != 'github.com') return null;
   final body = (json['body'] as String?)?.replaceAll('\r\n', '\n') ?? '';
   final sha = _shaLine.firstMatch(body)?.group(1)?.toLowerCase();
+  if (sha == null) return null;
   final notes = body.replaceAll(_shaLine, '').trim();
   return ReleaseInfo(version, notes, url, sha);
 }

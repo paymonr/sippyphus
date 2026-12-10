@@ -42,6 +42,11 @@ void main() {
     expect(checker('1.0.0', body: '<html>').check(), throwsA(isA<UpdateCheckException>()));
   });
 
+  test('mistyped release JSON throws UpdateCheckException', () async {
+    expect(checker('1.0.0', body: '{"tag_name":"v2.0.0","assets":"nope","body":5}').check(),
+        throwsA(isA<UpdateCheckException>()));
+  });
+
   test('network failure throws', () async {
     final c = UpdateChecker(
         client: MockClient((_) async => throw const SocketException('offline')),

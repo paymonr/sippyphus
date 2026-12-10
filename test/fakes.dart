@@ -146,4 +146,4 @@ class FakeInstaller implements UpdateInstaller {
 }
 
 ReleaseInfo fakeRelease([String v = '1.2.0']) => ReleaseInfo(AppVersion.tryParse(v)!,
-    'Better streaks.', Uri.parse('https://github.com/paymonr/sippyphus/releases/download/v$v/sippyphus-v$v.apk'), null);
+    'Better streaks.', Uri.parse('https://github.com/paymonr/sippyphus/releases/download/v$v/sippyphus-v$v.apk'), 'ab' * 32);

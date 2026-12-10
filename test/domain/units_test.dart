@@ -22,7 +22,7 @@ void main() {
     test('comma decimal and whitespace accepted', () {
       expect(parseAmountInput(' 2,5 ', VolumeUnit.flOz, minMl: 1, maxMl: 5000), 74);
     });
-    for (final bad in ['', 'abc', '0', '-5', '99999', '1e3x']) {
+    for (final bad in ['', 'abc', '0', '-5', '99999', '1e3x', '9' * 400]) {
       test('rejects "$bad"', () {
         expect(parseAmountInput(bad, VolumeUnit.ml, minMl: 1, maxMl: 5000), isNull);
       });

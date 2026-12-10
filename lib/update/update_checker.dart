@@ -47,7 +47,12 @@ class UpdateChecker implements ReleaseSource {
       throw UpdateCheckException('bad response');
     }
     if (json is! Map<String, dynamic>) throw UpdateCheckException('bad response');
-    final r = parseLatestRelease(json);
+    final ReleaseInfo? r;
+    try {
+      r = parseLatestRelease(json);
+    } catch (e) {
+      throw UpdateCheckException('bad release: $e');
+    }
     return (r != null && r.version > current) ? r : null;
   }
 }

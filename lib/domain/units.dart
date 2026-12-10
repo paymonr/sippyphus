@@ -40,6 +40,7 @@ int? parseAmountInput(String text, VolumeUnit unit,
   final cleaned = text.trim().replaceAll(',', '.');
   if (!RegExp(r'^\d+(\.\d+)?$').hasMatch(cleaned)) return null;
   final value = double.parse(cleaned);
+  if (!value.isFinite || value > 1e9) return null;
   final ml = switch (unit) {
     VolumeUnit.ml => value.round(),
     VolumeUnit.flOz => (value * mlPerFlOz).round(),

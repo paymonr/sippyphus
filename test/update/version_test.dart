@@ -13,7 +13,7 @@ void main() {
     expect(AppVersion.tryParse('1.0.0') == AppVersion.tryParse('v1.0.0'), isTrue);
   });
   test('rejects anything else', () {
-    for (final s in ['1.2', 'v1.2.3-beta', 'abc', '', '1.2.3.4']) {
+    for (final s in ['1.2', 'v1.2.3-beta', 'abc', '', '1.2.3.4', '1.0.99999999999999999999']) {
       expect(AppVersion.tryParse(s), isNull, reason: s);
     }
   });

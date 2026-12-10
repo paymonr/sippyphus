@@ -28,10 +28,8 @@ void main() {
   test('bad tag → null', () {
     expect(parseLatestRelease(fixture()..['tag_name'] = 'latest'), isNull);
   });
-  test('no sha line → sha256 null', () {
-    final r = parseLatestRelease(fixture()..['body'] = 'Just notes')!;
-    expect(r.sha256, isNull);
-    expect(r.notes, 'Just notes');
+  test('no sha line → null (unverifiable releases are never offered)', () {
+    expect(parseLatestRelease(fixture()..['body'] = 'Just notes'), isNull);
   });
   test('uppercase sha accepted and lowercased', () {
     final r = parseLatestRelease(fixture()
@@ -42,5 +40,9 @@ void main() {
     final j = fixture();
     (j['assets'] as List)[1]['browser_download_url'] = 'http://evil.example/sippyphus-v1.2.0.apk';
     expect(parseLatestRelease(j), isNull);
+  });
+
+  test('oversized version number → null, not a crash', () {
+    expect(parseLatestRelease(fixture()..['tag_name'] = 'v1.0.99999999999999999999'), isNull);
   });
 }
