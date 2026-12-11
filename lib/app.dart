@@ -1,16 +1,19 @@
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'backup/backup_files.dart';
+import 'domain/appearance.dart';
 import 'state/app_state.dart';
 import 'update/update_controller.dart';
 import 'ui/history_screen.dart';
 import 'ui/settings_screen.dart';
 import 'ui/stats_screen.dart';
 import 'ui/today_screen.dart';
+import 'ui/theme/sip_theme.dart';
 import 'ui/update_prompt.dart';
+import 'ui/widgets/sip_nav_bar.dart';
 
 const sourceUrl = 'https://github.com/paymonr/sippyphus';
-const seedColor = Color(0xFF1E88E5);
 
 class SippyphusApp extends StatefulWidget {
   const SippyphusApp(
@@ -64,18 +67,21 @@ class _SippyphusAppState extends State<SippyphusApp> with WidgetsBindingObserver
 
   @override
   Widget build(BuildContext context) {
-    ThemeData theme(Brightness b) => ThemeData(
-          colorScheme: ColorScheme.fromSeed(seedColor: seedColor, brightness: b),
-          useMaterial3: true,
-        );
-    return MaterialApp(
-      navigatorKey: _navigator,
-      title: 'Sippyphus',
-      theme: theme(Brightness.light),
-      darkTheme: theme(Brightness.dark),
-      home: ListenableBuilder(
-        listenable: widget.state,
-        builder: (context, _) {
+    return ListenableBuilder(
+      listenable: widget.state,
+      builder: (context, _) {
+        final s = widget.state.settings;
+        return MaterialApp(
+          navigatorKey: _navigator,
+          title: 'Sippyphus',
+          theme: SipTheme.resolve(s.look, Brightness.light).toThemeData(),
+          darkTheme: SipTheme.resolve(s.look, Brightness.dark).toThemeData(),
+          themeMode: switch (s.brightness) {
+            BrightnessPref.system => ThemeMode.system,
+            BrightnessPref.light => ThemeMode.light,
+            BrightnessPref.dark => ThemeMode.dark,
+          },
+          home: Builder(builder: (context) {
           final pages = [
             TodayScreen(state: widget.state),
             HistoryScreen(state: widget.state),
@@ -83,21 +89,17 @@ class _SippyphusAppState extends State<SippyphusApp> with WidgetsBindingObserver
             SettingsScreen(
                 state: widget.state, files: widget.backupFiles, updates: widget.updates),
           ];
-          return Scaffold(
-            body: pages[_tab],
-            bottomNavigationBar: NavigationBar(
-              selectedIndex: _tab,
-              onDestinationSelected: (i) => setState(() => _tab = i),
-              destinations: const [
-                NavigationDestination(icon: Icon(Icons.water_drop_outlined), selectedIcon: Icon(Icons.water_drop), label: 'Today'),
-                NavigationDestination(icon: Icon(Icons.calendar_month_outlined), selectedIcon: Icon(Icons.calendar_month), label: 'History'),
-                NavigationDestination(icon: Icon(Icons.insights_outlined), selectedIcon: Icon(Icons.insights), label: 'Stats'),
-                NavigationDestination(icon: Icon(Icons.settings_outlined), selectedIcon: Icon(Icons.settings), label: 'Settings'),
-              ],
+          final dark = SipTheme.of(context).isDark;
+          return AnnotatedRegion<SystemUiOverlayStyle>(
+            value: dark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark,
+            child: Scaffold(
+              body: pages[_tab],
+              bottomNavigationBar: SipNavBar(selected: _tab, onSelected: (i) => setState(() => _tab = i)),
             ),
           );
-        },
-      ),
+        }),
+        );
+      },
     );
   }
 }
