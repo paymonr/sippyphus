@@ -8,12 +8,15 @@ A private, open-source water tracker for Android (iOS later), built with Flutter
 
 ## Features
 
-- **One-tap logging** with up to four quick-add buttons (amounts are yours to set) plus custom amounts; undo, edit or delete any drink.
+- **Four looks**: Deep water, The Hill, Clear day and Pool, each with its own scene, colours, fonts and charts. Each comes **light or dark**, or follows your phone.
+- **Water that moves**: pick what happens when you log a drink (Tide, Ripple, Bubbles, Splash or Still), and how many tiny swimmers and floaters (0 to 8 each) keep you company. With your phone's *Remove animations* setting on, everything holds still.
+- **String lights** along the top of the screen, Colourful or Warm yellow (or Off): they glow in dark mode; in light mode the bulbs are off.
+- **One-tap logging** with up to four quick-add buttons (amounts are yours to set) plus custom amounts at the time you actually drank them; undo, edit or delete any drink.
 - **Daily goal** in ml or US fl oz. Changing your goal never rewrites the past: each day is judged against the goal you had that day.
-- **History** chart (7 or 30 days) and a day-by-day list; add a drink you forgot to log yesterday.
-- **Stats**: all-time total, daily average, percentage of days you hit your goal, current and best streak.
+- **History** chart (7 or 30 days) drawn in your look's style, with your daily average and how often you met your goal, and a day-by-day list; add a drink you forgot to log yesterday.
+- **Stats**: current and best streak, all-time total, daily average (and over the last 30 days), percentage of days you hit your goal, best day, days tracked and drinks logged.
 - **Reminders** every few hours inside a window you choose. They stop for the day once you hit your goal.
-- **Sounds**: Bloop, Drip, Glug, Gulp, Plip or Pop when you log a drink and for reminders, picked separately in Settings. The drink sound follows your phone's silent mode. All six are synthesised by `tool/make_sounds.dart`, so they are as open as the code.
+- **Sounds**: Bloop, Drip, Glug, Gulp, Plip or Pop when you log a drink and for reminders, picked separately in *Settings → Sound & effects*. The drink sound follows your phone's silent mode. All six are synthesised by `tool/make_sounds.dart`, so they are as open as the code.
 - **Backups** saved wherever you like through Android's file picker (a folder, Google Drive, Nextcloud...). A backup is readable JSON, gzip-compressed to about 30 KB for two years of drinks: unzip the `.json.gz` to read it. Restore also accepts the plain `.json` backups older versions saved, and replaces all data after confirming.
 - **Updates itself** from this repo's GitHub Releases.
 
@@ -69,8 +72,12 @@ no future version can be installed over an existing one.
 ## Dependencies
 
 All open source: `sqflite` (BSD-2), `flutter_local_notifications` (BSD), `timezone` (BSD),
-`flutter_timezone` (Apache-2.0), `file_picker` (MIT), `fl_chart` (MIT), `material_ui` (BSD),
+`flutter_timezone` (Apache-2.0), `file_picker` (MIT), `material_ui` (BSD),
 `http` (BSD), `package_info_plus` (BSD), `ota_update` (MIT), `path` (BSD), `audioplayers` (MIT), `archive` (MIT).
+
+Fonts, bundled in `assets/fonts/` with their licences and listed in the app's licence page:
+Inter, Space Grotesk, Fraunces, Plus Jakarta Sans and Bricolage Grotesque, all under the
+SIL Open Font License 1.1.
 
 ## License
 
