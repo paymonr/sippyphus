@@ -1,3 +1,4 @@
+import 'appearance.dart';
 import 'local_date.dart';
 import 'sounds.dart';
 import 'units.dart';
@@ -118,6 +119,12 @@ class AppSettings {
     this.autoUpdateCheck = true,
     this.drinkSound = AppSound.plip,
     this.reminderSound,
+    this.look = Look.deep,
+    this.brightness = BrightnessPref.system,
+    this.waterEffect = WaterEffect.ripple,
+    this.swimmers = defaultPeople,
+    this.floaters = defaultPeople,
+    this.stringLights = StringLights.colourful,
   });
 
   factory AppSettings.defaults() => const AppSettings(
@@ -139,9 +146,18 @@ class AppSettings {
   /// Used for reminder notifications; null means the phone's default sound.
   final AppSound? reminderSound;
 
+  final Look look;
+  final BrightnessPref brightness;
+  final WaterEffect waterEffect;
+
+  /// How many people swim laps and float in the water, [minPeople] to [maxPeople].
+  final int swimmers, floaters;
+  final StringLights stringLights;
+
   static const minAmountMl = 1, maxAmountMl = 5000;
   static const minQuickAdd = 1, maxQuickAdd = 4;
   static const minIntervalHours = 1, maxIntervalHours = 6;
+  static const minPeople = 0, maxPeople = 8, defaultPeople = 3;
 
   /// Throws [ArgumentError] when any value is outside the allowed bounds.
   void validate() {
@@ -160,6 +176,9 @@ class AppSettings {
     for (final m in [r.startMinutes, r.endMinutes]) {
       if (m < 0 || m >= 24 * 60) throw ArgumentError('Reminder time out of range');
     }
+    for (final n in [swimmers, floaters]) {
+      if (n < minPeople || n > maxPeople) throw ArgumentError('People count out of range: $n');
+    }
   }
 
   Map<String, Object?> toJson() => {
@@ -174,6 +193,12 @@ class AppSettings {
         'autoUpdateCheck': autoUpdateCheck,
         'drinkSound': drinkSound?.storageName ?? 'off',
         'reminderSound': reminderSound?.storageName ?? 'default',
+        'theme': look.storageName,
+        'brightness': brightness.storageName,
+        'waterEffect': waterEffect.storageName,
+        'swimmers': swimmers,
+        'floaters': floaters,
+        'stringLights': stringLights.storageName,
       };
 
   /// Throws [FormatException] on missing, mistyped or out-of-range values.
@@ -193,6 +218,13 @@ class AppSettings {
         autoUpdateCheck: (m['autoUpdateCheck'] as bool?) ?? true,
         drinkSound: _drinkSoundFromJson(m['drinkSound']),
         reminderSound: AppSound.fromStorageName(_string(m['reminderSound'])),
+        // Appearance never fails a restore: anything missing or unknown is the default.
+        look: Look.fromStorageName(m['theme'], Look.deep),
+        brightness: BrightnessPref.fromStorageName(m['brightness'], BrightnessPref.system),
+        waterEffect: WaterEffect.fromStorageName(m['waterEffect'], WaterEffect.ripple),
+        swimmers: _people(m['swimmers']),
+        floaters: _people(m['floaters']),
+        stringLights: StringLights.fromStorageName(m['stringLights'], StringLights.colourful),
       );
       s.validate();
       return s;
@@ -211,7 +243,13 @@ class AppSettings {
           AppSound? drinkSound,
           bool clearDrinkSound = false,
           AppSound? reminderSound,
-          bool clearReminderSound = false}) =>
+          bool clearReminderSound = false,
+          Look? look,
+          BrightnessPref? brightness,
+          WaterEffect? waterEffect,
+          int? swimmers,
+          int? floaters,
+          StringLights? stringLights}) =>
       AppSettings(
         unit: unit ?? this.unit,
         quickAddMl: quickAddMl ?? this.quickAddMl,
@@ -220,6 +258,12 @@ class AppSettings {
         drinkSound: clearDrinkSound ? null : drinkSound ?? this.drinkSound,
         reminderSound:
             clearReminderSound ? null : reminderSound ?? this.reminderSound,
+        look: look ?? this.look,
+        brightness: brightness ?? this.brightness,
+        waterEffect: waterEffect ?? this.waterEffect,
+        swimmers: swimmers ?? this.swimmers,
+        floaters: floaters ?? this.floaters,
+        stringLights: stringLights ?? this.stringLights,
       );
 
   @override
@@ -230,6 +274,12 @@ class AppSettings {
       other.autoUpdateCheck == autoUpdateCheck &&
       other.drinkSound == drinkSound &&
       other.reminderSound == reminderSound &&
+      other.look == look &&
+      other.brightness == brightness &&
+      other.waterEffect == waterEffect &&
+      other.swimmers == swimmers &&
+      other.floaters == floaters &&
+      other.stringLights == stringLights &&
       other.quickAddMl.length == quickAddMl.length &&
       Iterable.generate(quickAddMl.length)
           .every((i) => other.quickAddMl[i] == quickAddMl[i]);
@@ -237,10 +287,14 @@ class AppSettings {
   @override
   int get hashCode =>
       Object.hash(unit, reminders, autoUpdateCheck, drinkSound, reminderSound,
-          Object.hashAll(quickAddMl));
+          Object.hashAll(quickAddMl), look, brightness, waterEffect, swimmers, floaters, stringLights);
 }
 
 String? _string(Object? v) => v is String ? v : null;
+
+int _people(Object? v) => v is int && v >= AppSettings.minPeople && v <= AppSettings.maxPeople
+    ? v
+    : AppSettings.defaultPeople;
 
 /// 'off' turns the drink sound off; a missing or unknown value means Plip.
 AppSound? _drinkSoundFromJson(Object? v) =>
