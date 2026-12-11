@@ -84,7 +84,7 @@ void main() {
   });
 
   test('display names', () {
-    expect(Look.values.map((l) => l.displayName), ['Deep water', 'The Hill', 'Clear day', 'Pool']);
+    expect(Look.values.map((l) => l.displayName), ['Deep', 'Hill', 'Clear day', 'Pool']);
     expect(BrightnessPref.values.map((b) => b.displayName), ['Follow phone', 'Light', 'Dark']);
     expect(StringLights.values.map((s) => s.displayName), ['Colourful', 'Warm yellow', 'Off']);
     expect(WaterEffect.values.map((e) => e.displayName), ['Tide', 'Ripple', 'Bubbles', 'Splash', 'Still']);

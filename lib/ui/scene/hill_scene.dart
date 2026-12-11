@@ -10,7 +10,7 @@ import 'people.dart';
 import 'scene_clock.dart';
 import 'waves.dart';
 
-/// The Hill: a boulder rolls up a slope toward a flag that reads the goal.
+/// Hill: a boulder rolls up a slope toward a flag that reads the goal.
 /// A lake sits at the foot with the swimmers in it. Drawn on the mockup's
 /// 390 × 242 design, stretched across the real width.
 class HillScene extends StatelessWidget {

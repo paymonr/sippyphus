@@ -1,7 +1,7 @@
 /// The four looks the app can wear.
 enum Look {
-  deep('deep', 'Deep water'),
-  hill('hill', 'The Hill'),
+  deep('deep', 'Deep'),
+  hill('hill', 'Hill'),
   clear('clear', 'Clear day'),
   pool('pool', 'Pool');
 

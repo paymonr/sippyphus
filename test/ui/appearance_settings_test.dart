@@ -35,7 +35,7 @@ IconButton buttonOf(WidgetTester tester, Finder tooltip) =>
 void main() {
   setUp(() => WidgetController.hitTestWarningShouldBeFatal = true);
 
-  testWidgets('picking The Hill changes the look', (tester) async {
+  testWidgets('picking Hill changes the look', (tester) async {
     final h = await Harness.create();
     await pumpApp(tester, h);
     await openSettings(tester);
@@ -159,5 +159,17 @@ void main() {
     await tester.pumpAndSettle();
     expect(h.state.settings.floaters, 5);
     expect(h.repo.settings.floaters, 5);
+  });
+
+  testWidgets('the theme swatches show the short names', (tester) async {
+    final h = await Harness.create();
+    await pumpApp(tester, h);
+    await openSettings(tester);
+    await tester.scrollUntilVisible(find.byKey(const ValueKey('look-deep')), 100, scrollable: find.byType(Scrollable).first);
+    for (final look in Look.values) {
+      expect(tester.getSemantics(find.byKey(ValueKey('look-${look.name}'))).label, look.displayName);
+    }
+    expect(find.text('Deep'), findsOneWidget);
+    expect(find.text('Hill'), findsOneWidget);
   });
 }

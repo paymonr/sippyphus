@@ -6,7 +6,7 @@ import 'people.dart';
 import 'scene_clock.dart';
 import 'waves.dart';
 
-/// Deep water: a rounded glass tank that fills from the bottom, with marks at 25, 50 and 75%.
+/// Deep: a rounded glass tank that fills from the bottom, with marks at 25, 50 and 75%.
 class DeepScene extends StatelessWidget {
   const DeepScene({super.key, required this.fraction, required this.people, required this.effect, required this.burstCount});
   final double fraction;
