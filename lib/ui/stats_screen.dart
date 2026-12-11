@@ -64,7 +64,7 @@ class StatsScreen extends StatelessWidget {
           ),
         SipCard(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(statsQuote, style: t.display(20, weight: FontWeight.w600).copyWith(fontStyle: FontStyle.italic)),
+            Text(statsQuote, style: t.display(20, weight: FontWeight.w600)),
             const SizedBox(height: 6),
             Text('Not quite Camus', style: t.body(12, color: t.muted)),
           ]),

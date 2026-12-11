@@ -90,6 +90,8 @@ flutter:
           weight: 600
         - asset: assets/fonts/Inter/Inter-700.ttf
           weight: 700
+        - asset: assets/fonts/Inter/Inter-800.ttf
+          weight: 800
     - family: SpaceGrotesk
       fonts:
         - asset: assets/fonts/SpaceGrotesk/SpaceGrotesk-500.ttf
