@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Sippyphus Stats, light</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+@keyframes sipTwinkle{0%,100%{opacity:1}40%{opacity:.55}52%{opacity:.95}70%{opacity:.8}}
+body{margin:0}
+a{color:#0A7593}a:hover{color:#013339}
+a:focus-visible{outline:2px solid #0A7593;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; position: relative; overflow: hidden; background: radial-gradient(circle at 75% 18%, rgba(185,119,14,0.11) 0%, rgba(10,117,147,0.06) 36%, transparent 70%), linear-gradient(180deg, #EAF3F9 0%, #F2F8FC 55%, #E8F2F8 100%); color: #0B2236; font-family: Inter, system-ui, sans-serif; display: flex; flex-direction: column">
+  <sc-if value="{{lightsOn}}" hint-placeholder-val="{{ true }}">
+  <div aria-hidden="true" style="flex: none; position: relative; z-index: 6; height: 24px; pointer-events: none">
+    <svg width="390" height="24" viewBox="0 0 390 24" style="position: absolute; left: 0; top: 0; overflow: visible"><path d="M -10 1 Q 60 30 130 1 Q 195 30 260 1 Q 330 30 400 1" fill="none" stroke="{{wire}}" stroke-width="1.3" stroke-linecap="round"></path></svg>
+    <sc-for list="{{bulbs}}" as="b" hint-placeholder-count="15">
+      <div style="position: absolute; left: {{b.x}}; top: {{b.y}}; width: 0; height: 0">
+        <div style="position: absolute; left: -2.5px; top: -1px; width: 5px; height: 4px; border-radius: 1px; background: {{b.socket}}"></div>
+        <div style="position: absolute; left: -3.5px; top: 2.5px; width: 7px; height: 10px; border-radius: 50% 50% 50% 50% / 40% 40% 60% 60%; background: radial-gradient(circle at 42% 34%, {{b.hi}} 0 16%, {{b.c}} 58%); box-shadow: 0 0 5px 1px {{b.glow}}, 0 2px 18px 6px {{b.halo}}; animation: sipTwinkle {{b.dur}} ease-in-out {{b.delay}} infinite"></div>
+      </div>
+    </sc-for>
+  </div>
+  </sc-if>
+  <div style="flex: 1 1 auto; min-height: 0; padding: 14px 20px 10px; display: flex; flex-direction: column; gap: 14px">
+    <div style="display: flex; justify-content: space-between; align-items: center; min-height: 48px">
+      <h1 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 28px; letter-spacing: -0.02em">Stats</h1>
+      <span style="padding: 6px 12px; border-radius: 999px; border: 1px solid rgba(10,117,147,0.2); background: rgba(235,244,255,0.85); font-size: 12px; font-weight: 600; color: #4A6478">All time</span>
+    </div>
+
+    <div style="position: relative; border-radius: 22px; border: 1px solid rgba(185,119,14,0.38); background: linear-gradient(135deg, #F9F2E0 0%, #EBF0F1 65%, #E6F2FF 100%); box-shadow: inset 0 1px 0 rgba(185,119,14,0.16), 0 12px 28px rgba(16,42,64,0.14); padding: 18px 18px 18px 20px; display: flex; justify-content: space-between; align-items: center; overflow: hidden">
+      <div style="display: flex; flex-direction: column; gap: 6px; position: relative; z-index: 1">
+        <span style="font-size: 11px; font-weight: 600; letter-spacing: .09em; text-transform: uppercase; color: #4C3B0A">Current streak</span>
+        <span style="font-family: 'Space Grotesk', sans-serif; font-size: 44px; font-weight: 700; line-height: 1; letter-spacing: -0.03em; color: #B9770E; font-variant-numeric: tabular-nums">6 days</span>
+        <span style="align-self: flex-start; padding: 4px 10px; border-radius: 999px; background: rgba(185,119,14,0.14); border: 1px solid rgba(185,119,14,0.28); font-size: 12px; font-weight: 600; color: #4C3B0A; font-variant-numeric: tabular-nums">Best: 21 days</span>
+      </div>
+      <svg aria-hidden="true" width="128" height="92" viewBox="0 0 128 92" fill="none" style="flex: none; margin-right: -4px">
+        <circle cx="90" cy="24" r="22" fill="rgba(185,119,14,0.12)"></circle>
+        <path d="M6 88 L124 24 V92 H6 Z" fill="rgba(185,119,14,0.11)"></path>
+        <path d="M26 88 L124 35" stroke="rgba(185,119,14,0.22)" stroke-width="1.5" stroke-dasharray="4 4"></path>
+        <path d="M6 88 L124 24" stroke="#B9770E" stroke-width="2.6" stroke-linecap="round"></path>
+        <path d="M90 6c5.4 7 9.2 11.7 9.2 16.6a9.2 9.2 0 0 1-18.4 0C80.8 17.7 84.6 13 90 6z" fill="#B9770E" transform="rotate(-28 90 23)"></path>
+        <path d="M87.5 19c0 3.2 1.2 5.4 3 6.6" stroke="#F9F2E0" stroke-width="1.8" stroke-linecap="round" opacity=".55" transform="rotate(-28 90 23)"></path>
+      </svg>
+    </div>
+
+    <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+      <div style="border-radius: 18px; border: 1px solid rgba(10,117,147,0.18); background: linear-gradient(180deg, rgba(241,248,254,0.88) 0%, rgba(230,242,255,0.94) 100%); box-shadow: inset 0 1px 0 rgba(11,34,54,0.08); padding: 13px 14px; display: flex; flex-direction: column; gap: 4px">
+        <div style="display: flex; justify-content: space-between; align-items: center">
+          <span style="font-size: 12px; font-weight: 500; color: #4A6478">Total</span>
+          <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0A7593" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c3.5 4.5 6 7.6 6 10.8A6 6 0 0 1 6 13.8C6 10.6 8.5 7.5 12 3z"></path></svg>
+        </div>
+        <span style="font-family: 'Space Grotesk', sans-serif; font-size: 26px; font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums">412.5 L</span>
+        <span style="font-size: 12px; color: #4A6478">About 2,750 bottles</span>
+      </div>
+
+      <div style="border-radius: 18px; border: 1px solid rgba(10,117,147,0.18); background: linear-gradient(180deg, rgba(241,248,254,0.88) 0%, rgba(230,242,255,0.94) 100%); box-shadow: inset 0 1px 0 rgba(11,34,54,0.08); padding: 13px 14px; display: flex; flex-direction: column; gap: 4px">
+        <div style="display: flex; justify-content: space-between; align-items: center">
+          <span style="font-size: 12px; font-weight: 500; color: #4A6478">Daily average</span>
+          <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0A7593" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12c2.5-3 5-3 7.5 0s5 3 7.5 0 3-1.5 3-1.5"></path><path d="M3 17c2.5-3 5-3 7.5 0s5 3 7.5 0 3-1.5 3-1.5" opacity=".55"></path></svg>
+        </div>
+        <span style="font-family: 'Space Grotesk', sans-serif; font-size: 26px; font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums">2.27 L</span>
+        <span style="font-size: 12px; color: #4A6478">Last 30 days: 2.36 L</span>
+      </div>
+
+      <div style="border-radius: 18px; border: 1px solid rgba(10,117,147,0.18); background: linear-gradient(180deg, rgba(241,248,254,0.88) 0%, rgba(230,242,255,0.94) 100%); box-shadow: inset 0 1px 0 rgba(11,34,54,0.08); padding: 13px 14px; display: flex; flex-direction: column; gap: 5px">
+        <div style="display: flex; justify-content: space-between; align-items: center">
+          <span style="font-size: 12px; font-weight: 500; color: #4A6478">Goal met</span>
+          <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0A7593" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>
+        </div>
+        <span style="font-family: 'Space Grotesk', sans-serif; font-size: 26px; font-weight: 700; line-height: 1.05; color: #0A7593; font-variant-numeric: tabular-nums">81%</span>
+        <div aria-hidden="true" style="height: 4px; border-radius: 999px; background: #F4F9FF; overflow: hidden">
+          <div style="width: 81%; height: 100%; border-radius: 999px; background: linear-gradient(90deg, #4BC7FA 0%, #0A7593 100%)"></div>
+        </div>
+        <span style="font-size: 12px; color: #4A6478">147 of 181 days</span>
+      </div>
+
+      <div style="border-radius: 18px; border: 1px solid rgba(10,117,147,0.18); background: linear-gradient(180deg, rgba(241,248,254,0.88) 0%, rgba(230,242,255,0.94) 100%); box-shadow: inset 0 1px 0 rgba(11,34,54,0.08); padding: 13px 14px; display: flex; flex-direction: column; gap: 4px">
+        <div style="display: flex; justify-content: space-between; align-items: center">
+          <span style="font-size: 12px; font-weight: 500; color: #4A6478">Best day</span>
+          <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0A7593" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.6 5.3 5.9.8-4.3 4.2 1 5.9L12 16.4 6.8 19.2l1-5.9-4.3-4.2 5.9-.8z"></path></svg>
+        </div>
+        <span style="font-family: 'Space Grotesk', sans-serif; font-size: 26px; font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums">3.9 L</span>
+        <span style="font-size: 12px; color: #4A6478">Sat, Aug 15</span>
+      </div>
+
+      <div style="border-radius: 18px; border: 1px solid rgba(10,117,147,0.18); background: linear-gradient(180deg, rgba(241,248,254,0.88) 0%, rgba(230,242,255,0.94) 100%); box-shadow: inset 0 1px 0 rgba(11,34,54,0.08); padding: 13px 14px; display: flex; flex-direction: column; gap: 4px">
+        <div style="display: flex; justify-content: space-between; align-items: center">
+          <span style="font-size: 12px; font-weight: 500; color: #4A6478">Days tracked</span>
+          <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0A7593" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="3"></rect><path d="M8 3v4M16 3v4M3 10h18"></path></svg>
+        </div>
+        <span style="font-family: 'Space Grotesk', sans-serif; font-size: 26px; font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums">182</span>
+        <span style="font-size: 12px; color: #4A6478">Since Jun 12</span>
+      </div>
+
+      <div style="border-radius: 18px; border: 1px solid rgba(10,117,147,0.18); background: linear-gradient(180deg, rgba(241,248,254,0.88) 0%, rgba(230,242,255,0.94) 100%); box-shadow: inset 0 1px 0 rgba(11,34,54,0.08); padding: 13px 14px; display: flex; flex-direction: column; gap: 4px">
+        <div style="display: flex; justify-content: space-between; align-items: center">
+          <span style="font-size: 12px; font-weight: 500; color: #4A6478">Drinks logged</span>
+          <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0A7593" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h14l-2 16H7z"></path><path d="M6.2 12h11.6"></path></svg>
+        </div>
+        <span style="font-family: 'Space Grotesk', sans-serif; font-size: 26px; font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums">1,204</span>
+        <span style="font-size: 12px; color: #4A6478">Most often 500 ml</span>
+      </div>
+    </div>
+
+    <figure style="margin: 0; border-radius: 18px; background: linear-gradient(135deg, rgba(235,244,255,0.78) 0%, rgba(228,241,255,0.9) 100%); border: 1px solid rgba(10,117,147,0.16); border-left: 3px solid #0A7593; padding: 15px 18px; display: flex; flex-direction: column; gap: 6px">
+      <blockquote style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 17px; font-weight: 500; line-height: 1.35; color: #0B2236">“One must imagine Sisyphus hydrated.”</blockquote>
+      <figcaption style="font-size: 12px; font-weight: 500; color: #4A6478">Not quite Camus</figcaption>
+    </figure>
+  </div>
+
+  <nav aria-label="Main" style="flex: none; height: 68px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 1px solid rgba(10,117,147,0.14); background: rgba(225,239,255,0.96)">
+    <a href="GemLightDeepToday.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; text-decoration: none; color: #4A6478; font-size: 12px; font-weight: 500">
+      <span aria-hidden="true" style="width: 48px; height: 28px; border-radius: 999px; display: flex; align-items: center; justify-content: center">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c3.5 4.5 6 7.6 6 10.8A6 6 0 0 1 6 13.8C6 10.6 8.5 7.5 12 3z"></path></svg>
+      </span>
+      <span>Today</span>
+    </a>
+    <a href="GemLightDeepHistory.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; text-decoration: none; color: #4A6478; font-size: 12px; font-weight: 500">
+      <span aria-hidden="true" style="width: 48px; height: 28px; border-radius: 999px; display: flex; align-items: center; justify-content: center">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 20V11M12 20V5M19 20v-7"></path></svg>
+      </span>
+      <span>History</span>
+    </a>
+    <a href="GemLightDeepStats.dc.html" aria-current="page" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; text-decoration: none; color: #0A7593; font-size: 12px; font-weight: 600">
+      <span aria-hidden="true" style="width: 48px; height: 28px; border-radius: 999px; background: rgba(10,117,147,0.16); display: flex; align-items: center; justify-content: center">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l5-5 4 4 8-9"></path><path d="M15 7h5v5"></path></svg>
+      </span>
+      <span>Stats</span>
+    </a>
+    <a href="GemLightDeepSounds.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; text-decoration: none; color: #4A6478; font-size: 12px; font-weight: 500">
+      <span aria-hidden="true" style="width: 48px; height: 28px; border-radius: 999px; display: flex; align-items: center; justify-content: center">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"></path><circle cx="16" cy="7" r="2"></circle><circle cx="10" cy="17" r="2"></circle></svg>
+      </span>
+      <span>Settings</span>
+    </a>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"lights":{"editor":"enum","options":["Colourful","Warm yellow","Off"],"default":"Colourful","section":"Night"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  static COLOURFUL = [['#FFD25E', 'rgba(255,205,90,.85)', 'rgba(255,190,70,.20)'], ['#FF7A66', 'rgba(255,120,100,.8)', 'rgba(255,100,80,.18)'], ['#7EE6D3', 'rgba(126,230,211,.8)', 'rgba(110,220,200,.18)'], ['#8DB5FF', 'rgba(141,181,255,.8)', 'rgba(120,160,255,.18)'], ['#FF9ACB', 'rgba(255,154,203,.8)', 'rgba(255,140,190,.18)']]; // bulb colours
+  static WARM = [['#FFC94D', 'rgba(255,196,70,.9)', 'rgba(255,176,50,.24)']]; // bulb colours
+  static STRAND = { night: { wire: '#3E444B', socket: '#2A2F35', hi: '#FFFFFF' }, day: { wire: '#8C939B', socket: '#737A82', hi: 'rgba(255,255,255,.95)' } }; // bulb colours
+  static NIGHT = false; // bulb colours
+
+  stringLights() {
+    const mode = this.state.lightsPick || this.props.lights || 'Colourful';
+    if (mode === 'Off') return { lightsOn: false, bulbs: [], wire: '' };
+    // At night the bulbs glow and twinkle; by day the strand stays up with the bulbs off.
+    const lit = Component.NIGHT;
+    const strand = Component.STRAND[lit ? 'night' : 'day'];
+    // [bulb, glow, halo]
+    const COLS = mode === 'Warm yellow' ? Component.WARM : Component.COLOURFUL;
+    const bulbs = [];
+    let i = 0;
+    // Same swags as the wire: three quadratic curves, anchored at the top, sagging to y = 15.5.
+    for (const [a, b] of [[-10, 130], [130, 260], [260, 400]]) {
+      for (const t of [0.14, 0.32, 0.5, 0.68, 0.86]) {
+        const x = (1 - t) * (1 - t) * a + 2 * (1 - t) * t * ((a + b) / 2) + t * t * b;
+        const y = (1 - t) * (1 - t) * 1 + 2 * (1 - t) * t * 30 + t * t * 1;
+        const c = COLS[i % COLS.length];
+        bulbs.push({ x: x.toFixed(1) + 'px', y: y.toFixed(1) + 'px', hi: strand.hi, socket: strand.socket,
+          c: lit ? c[0] : c[0] + '66', glow: lit ? c[1] : 'rgba(40,50,60,.10)', halo: lit ? c[2] : 'transparent',
+          dur: lit ? (2.2 + ((i * 7) % 5) * 0.45).toFixed(2) + 's' : '0s', delay: (-((i * 13) % 17) * 0.23).toFixed(2) + 's' });
+        i++;
+      }
+    }
+    return { lightsOn: true, bulbs, wire: strand.wire };
+  }
+
+  renderVals() { return Object.assign({}, this._baseVals(), this.stringLights()); }
+
+  _baseVals() { return {}; }
+}
+</script>
+</body>
+</html>

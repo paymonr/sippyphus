@@ -1,0 +1,405 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Sippyphus Sound and effects</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+@keyframes sipTwinkle{0%,100%{opacity:1}40%{opacity:.55}52%{opacity:.95}70%{opacity:.8}}
+body{margin:0}
+a{color:#5ED6EC}a:hover{color:#A8EEF9}
+button,input{font:inherit}button{cursor:pointer}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid #5ED6EC;outline-offset:2px}
+@keyframes gds-waveA{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@keyframes gds-ripple{from{transform:translate(-50%,50%) scale(.2);opacity:.95}to{transform:translate(-50%,50%) scale(3);opacity:0}}
+@keyframes gds-rise{0%{transform:translateY(0) scale(.6);opacity:0}15%{opacity:.95}100%{transform:translateY(var(--rise)) scale(1.1);opacity:0}}
+@keyframes gds-drop2{0%{transform:translate(-50%,-26px);opacity:1}30%{transform:translate(-50%,0);opacity:1}31%,100%{opacity:0}}
+@keyframes gds-glow{0%,100%{opacity:0}20%{opacity:.8}60%{opacity:0}}
+@keyframes gds-slidein{from{transform:translateY(-120%);opacity:0}to{transform:translateY(0);opacity:1}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</helmet>
+<div style="width: 390px; min-height: 2100px; box-sizing: border-box; position: relative; overflow: hidden; background: radial-gradient(circle at 50% 8%, rgba(94, 214, 236, 0.12) 0%, rgba(30, 139, 203, 0.04) 30%, transparent 60%), linear-gradient(180deg, #091D33 0%, #061322 45%, #040D18 100%); color: #EAF4FB; font-family: Inter, system-ui, sans-serif; display: flex; flex-direction: column">
+  <sc-if value="{{lightsOn}}" hint-placeholder-val="{{ true }}">
+  <div aria-hidden="true" style="flex: none; position: relative; z-index: 6; height: 24px; pointer-events: none">
+    <svg width="390" height="24" viewBox="0 0 390 24" style="position: absolute; left: 0; top: 0; overflow: visible"><path d="M -10 1 Q 60 30 130 1 Q 195 30 260 1 Q 330 30 400 1" fill="none" stroke="{{wire}}" stroke-width="1.3" stroke-linecap="round"></path></svg>
+    <sc-for list="{{bulbs}}" as="b" hint-placeholder-count="15">
+      <div style="position: absolute; left: {{b.x}}; top: {{b.y}}; width: 0; height: 0">
+        <div style="position: absolute; left: -2.5px; top: -1px; width: 5px; height: 4px; border-radius: 1px; background: {{b.socket}}"></div>
+        <div style="position: absolute; left: -3.5px; top: 2.5px; width: 7px; height: 10px; border-radius: 50% 50% 50% 50% / 40% 40% 60% 60%; background: radial-gradient(circle at 42% 34%, {{b.hi}} 0 16%, {{b.c}} 58%); box-shadow: 0 0 5px 1px {{b.glow}}, 0 2px 18px 6px {{b.halo}}; animation: sipTwinkle {{b.dur}} ease-in-out {{b.delay}} infinite"></div>
+      </div>
+    </sc-for>
+  </div>
+  </sc-if>
+  <div style="padding: 16px 20px 24px; display: flex; flex-direction: column; gap: 24px">
+    <div style="display: flex; align-items: center; gap: 12px; min-height: 52px">
+      <a href="GemDeepToday.dc.html" aria-label="Back" style="width: 44px; height: 44px; border-radius: 999px; border: 1px solid rgba(94, 214, 236, 0.2); background: rgba(14, 35, 56, 0.85); display: flex; align-items: center; justify-content: center; color: #EAF4FB; flex: none; text-decoration: none">
+        <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"></path></svg>
+      </a>
+      <div style="display: flex; flex-direction: column; gap: 2px">
+        <h1 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 26px; line-height: 1.1; letter-spacing: -0.02em">Sound &amp; effects</h1>
+        <span style="font-size: 13px; color: #9BB8D0">Audio feedback &amp; water motion</span>
+      </div>
+    </div>
+
+    <section aria-labelledby="drink-h" style="display: flex; flex-direction: column; gap: 6px">
+      <div style="display: flex; align-items: center; gap: 7px">
+        <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#5ED6EC" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H2v6h4l5 4V5z"></path><path d="M15.5 8.5a5 5 0 0 1 0 7"></path></svg>
+        <h2 id="drink-h" style="margin: 0; font-size: 12px; font-weight: 600; letter-spacing: .09em; text-transform: uppercase; color: #9BB8D0">Drink sound</h2>
+      </div>
+      <p style="margin: 0 0 4px; font-size: 13px; color: #9BB8D0">Plays when you log a drink.</p>
+      <div style="border-radius: 20px; border: 1px solid rgba(94, 214, 236, 0.18); background: linear-gradient(180deg, rgba(16, 40, 64, 0.88) 0%, rgba(11, 28, 46, 0.95) 100%); box-shadow: inset 0 1px 0 rgba(234, 244, 251, 0.07); overflow: hidden">
+        <sc-for list="{{drink}}" as="o" hint-placeholder-count="6">
+          <div style="display: flex; align-items: center; gap: 6px; padding: 0 10px 0 14px; min-height: 60px; background: {{o.rowBg}}; border-left: {{o.accentBar}}; border-bottom: {{o.border}}; box-sizing: border-box">
+            <label style="flex: 1; display: flex; align-items: center; gap: 13px; cursor: pointer; min-height: 60px">
+              <input type="radio" name="drink" checked="{{o.checked}}" onChange="{{o.pick}}" style="width: 20px; height: 20px; margin: 0; accent-color: #5ED6EC; flex: none">
+              <span style="display: flex; flex-direction: column; gap: 2px">
+                <span style="font-size: 15px; font-weight: 600; color: {{o.nameColor}}">{{o.name}}</span>
+                <span style="font-size: 13px; color: #9BB8D0">{{o.desc}}</span>
+              </span>
+            </label>
+            <sc-if value="{{o.playable}}" hint-placeholder-val="{{ true }}">
+              <button type="button" aria-label="{{o.aria}}" onClick="{{o.play}}" style="width: 44px; height: 44px; border-radius: 999px; border: {{o.playBorder}}; background: {{o.playBg}}; color: #5ED6EC; display: flex; align-items: center; justify-content: center; flex: none">
+                <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l12-7z"></path></svg>
+              </button>
+            </sc-if>
+          </div>
+        </sc-for>
+      </div>
+    </section>
+
+    <section aria-labelledby="rem-h" style="display: flex; flex-direction: column; gap: 6px">
+      <div style="display: flex; align-items: center; gap: 7px">
+        <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#5ED6EC" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8"></path><path d="M10.3 20a2 2 0 0 0 3.4 0"></path></svg>
+        <h2 id="rem-h" style="margin: 0; font-size: 12px; font-weight: 600; letter-spacing: .09em; text-transform: uppercase; color: #9BB8D0">Reminder sound</h2>
+      </div>
+      <p style="margin: 0 0 4px; font-size: 13px; color: #9BB8D0">Plays with each drink reminder, at your phone's notification volume.</p>
+      <div style="border-radius: 20px; border: 1px solid rgba(94, 214, 236, 0.18); background: linear-gradient(180deg, rgba(16, 40, 64, 0.88) 0%, rgba(11, 28, 46, 0.95) 100%); box-shadow: inset 0 1px 0 rgba(234, 244, 251, 0.07); overflow: hidden">
+        <sc-for list="{{reminder}}" as="o" hint-placeholder-count="6">
+          <div style="display: flex; align-items: center; gap: 6px; padding: 0 10px 0 14px; min-height: 60px; background: {{o.rowBg}}; border-left: {{o.accentBar}}; border-bottom: {{o.border}}; box-sizing: border-box">
+            <label style="flex: 1; display: flex; align-items: center; gap: 13px; cursor: pointer; min-height: 60px">
+              <input type="radio" name="reminder" checked="{{o.checked}}" onChange="{{o.pick}}" style="width: 20px; height: 20px; margin: 0; accent-color: #5ED6EC; flex: none">
+              <span style="display: flex; flex-direction: column; gap: 2px">
+                <span style="font-size: 15px; font-weight: 600; color: {{o.nameColor}}">{{o.name}}</span>
+                <span style="font-size: 13px; color: #9BB8D0">{{o.desc}}</span>
+              </span>
+            </label>
+            <sc-if value="{{o.playable}}" hint-placeholder-val="{{ true }}">
+              <button type="button" aria-label="{{o.aria}}" onClick="{{o.play}}" style="width: 44px; height: 44px; border-radius: 999px; border: {{o.playBorder}}; background: {{o.playBg}}; color: #5ED6EC; display: flex; align-items: center; justify-content: center; flex: none">
+                <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l12-7z"></path></svg>
+              </button>
+            </sc-if>
+          </div>
+        </sc-for>
+      </div>
+      <button type="button" onClick="{{previewReminder}}" style="margin-top: 8px; height: 50px; border-radius: 999px; border: none; background: linear-gradient(180deg, #74E5F7 0%, #4DCDE4 100%); color: #041B26; font-weight: 700; font-size: 15px; display: flex; align-items: center; justify-content: center; gap: 8px; box-shadow: 0 8px 20px rgba(94, 214, 236, 0.25)">
+        <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8"></path><path d="M10.3 20a2 2 0 0 0 3.4 0"></path></svg>
+        <span>Preview reminder</span>
+      </button>
+    </section>
+
+    <section aria-labelledby="fx-h" style="display: flex; flex-direction: column; gap: 6px">
+      <div style="display: flex; align-items: center; gap: 7px">
+        <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#5ED6EC" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12c2.5-3 5-3 7.5 0s5 3 7.5 0 3.5-2 5-1"></path><path d="M2 17c2.5-3 5-3 7.5 0s5 3 7.5 0 3.5-2 5-1"></path></svg>
+        <h2 id="fx-h" style="margin: 0; font-size: 12px; font-weight: 600; letter-spacing: .09em; text-transform: uppercase; color: #9BB8D0">Water effect</h2>
+      </div>
+      <p style="margin: 0 0 4px; font-size: 13px; color: #9BB8D0">What the water does when you log a drink. Still also turns off the moving waves.</p>
+      <div style="border-radius: 20px; border: 1px solid rgba(94, 214, 236, 0.18); background: linear-gradient(180deg, rgba(16, 40, 64, 0.88) 0%, rgba(11, 28, 46, 0.95) 100%); box-shadow: inset 0 1px 0 rgba(234, 244, 251, 0.07); overflow: hidden">
+        <sc-for list="{{effects}}" as="o" hint-placeholder-count="5">
+          <label style="display: flex; align-items: center; gap: 13px; padding: 0 14px; min-height: 70px; background: {{o.rowBg}}; border-left: {{o.accentBar}}; border-bottom: {{o.border}}; cursor: pointer; box-sizing: border-box">
+            <input type="radio" name="effect" checked="{{o.checked}}" onChange="{{o.pick}}" style="width: 20px; height: 20px; margin: 0; accent-color: #5ED6EC; flex: none">
+            <span style="flex: 1; display: flex; flex-direction: column; gap: 2px">
+              <span style="font-size: 15px; font-weight: 600; color: {{o.nameColor}}">{{o.name}}</span>
+              <span style="font-size: 13px; color: #9BB8D0">{{o.desc}}</span>
+            </span>
+            <span aria-hidden="true" style="position: relative; width: 46px; height: 52px; border-radius: 10px 10px 16px 16px; border: 1.5px solid {{o.glassBorder}}; background: linear-gradient(180deg, #0D233A 0%, #071626 100%); box-shadow: inset 0 1px 4px rgba(168, 238, 249, 0.12); overflow: hidden; flex: none">
+              <span style="position: absolute; left: 0; right: 0; bottom: 0; height: 27px; background: linear-gradient(180deg, #29AEE0 0%, #1567A3 100%)"></span>
+              <span style="position: absolute; left: 0; bottom: 26px; width: 92px; height: 6px; animation: {{o.wave}}">
+                <svg width="92" height="6" viewBox="0 0 92 6" preserveAspectRatio="none"><path d="M0 3 Q 5.75 0 11.5 3 T 23 3 T 34.5 3 T 46 3 T 57.5 3 T 69 3 T 80.5 3 T 92 3 V 6 H 0 Z" fill="#29AEE0"></path></svg>
+              </span>
+              <span style="position: absolute; left: 3px; top: 5px; bottom: 10px; width: 4px; border-radius: 999px; background: linear-gradient(180deg, rgba(234, 244, 251, 0.2) 0%, transparent 100%)"></span>
+              <sc-for list="{{o.parts}}" as="p" hint-placeholder-count="0">
+                <span style="position: absolute; box-sizing: border-box; left: {{p.left}}; bottom: {{p.bottom}}; width: {{p.w}}; height: {{p.h}}; border-radius: {{p.radius}}; border: {{p.border}}; background: {{p.bg}}; animation: {{p.anim}}; --rise: {{p.rise}}"></span>
+              </sc-for>
+            </span>
+          </label>
+        </sc-for>
+      </div>
+    </section>
+    <section aria-labelledby="ppl-h" style="display: flex; flex-direction: column; gap: 6px">
+      <div style="display: flex; align-items: center; gap: 7px">
+        <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#5ED6EC" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="7" r="3"></circle><path d="M2 17c2.5-3 5-3 7.5 0s5 3 7.5 0 3.5-2 5-1"></path></svg>
+        <h2 id="ppl-h" style="margin: 0; font-size: 12px; font-weight: 600; letter-spacing: .09em; text-transform: uppercase; color: #9BB8D0">People in the water</h2>
+      </div>
+      <p style="margin: 0 0 4px; font-size: 13px; color: #9BB8D0">Tiny people keep you company in the water. Everyone gets random colours each time you open the app.</p>
+      <div style="border-radius: 20px; border: 1px solid rgba(94, 214, 236, 0.18); background: linear-gradient(180deg, rgba(16, 40, 64, 0.88) 0%, rgba(11, 28, 46, 0.95) 100%); box-shadow: inset 0 1px 0 rgba(234, 244, 251, 0.07); overflow: hidden">
+        <sc-for list="{{peopleRows}}" as="r" hint-placeholder-count="2">
+          <div role="group" aria-labelledby="{{r.id}}" style="display: flex; align-items: center; gap: 10px; padding: 0 12px 0 16px; min-height: 72px; border-bottom: 1px solid rgba(94, 214, 236, 0.1)">
+            <span style="flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0">
+              <span id="{{r.id}}" style="font-size: 15px; font-weight: 600">{{r.name}}</span>
+              <span style="font-size: 13px; color: #9BB8D0">{{r.desc}}</span>
+            </span>
+            <button type="button" aria-label="{{r.lessLabel}}" disabled="{{r.atMin}}" onClick="{{r.less}}" style="flex: none; width: 44px; height: 44px; border-radius: 999px; border: 1px solid rgba(94, 214, 236, 0.3); background: transparent; color: #EAF4FB; font-size: 22px; line-height: 1; cursor: pointer; opacity: {{r.lessOpacity}}">&#8722;</button>
+            <output aria-live="polite" style="flex: none; min-width: 26px; text-align: center; font-size: 18px; font-weight: 700; font-variant-numeric: tabular-nums">{{r.value}}</output>
+            <button type="button" aria-label="{{r.moreLabel}}" disabled="{{r.atMax}}" onClick="{{r.more}}" style="flex: none; width: 44px; height: 44px; border-radius: 999px; border: 1px solid rgba(94, 214, 236, 0.3); background: transparent; color: #5ED6EC; font-size: 22px; line-height: 1; cursor: pointer; opacity: {{r.moreOpacity}}">+</button>
+          </div>
+        </sc-for>
+      </div>
+    </section>
+
+    <section aria-labelledby="lights-h" style="display: flex; flex-direction: column; gap: 6px">
+      <div style="display: flex; align-items: center; gap: 7px">
+        <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#5ED6EC" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4c5 5 15 5 20 0"></path><path d="M8 7v3"></path><path d="M16 7v3"></path><circle cx="8" cy="13" r="2.5"></circle><circle cx="16" cy="13" r="2.5"></circle></svg>
+        <h2 id="lights-h" style="margin: 0; font-size: 12px; font-weight: 600; letter-spacing: .09em; text-transform: uppercase; color: #9BB8D0">String lights</h2>
+      </div>
+      <p style="margin: 0 0 4px; font-size: 13px; color: #9BB8D0">A strand of little lights along the top of the screen They glow in dark mode; in light mode the bulbs are off.</p>
+      <div role="radiogroup" aria-labelledby="lights-h" style="border-radius: 20px; border: 1px solid rgba(94, 214, 236, 0.18); background: linear-gradient(180deg, rgba(16, 40, 64, 0.88) 0%, rgba(11, 28, 46, 0.95) 100%); box-shadow: inset 0 1px 0 rgba(234, 244, 251, 0.07); overflow: hidden">
+        <sc-for list="{{lightRows}}" as="r" hint-placeholder-count="3">
+          <button type="button" role="radio" aria-checked="{{r.checked}}" onClick="{{r.pick}}" style="width: 100%; display: flex; align-items: center; gap: 12px; padding: 0 16px; min-height: 64px; box-sizing: border-box; border: none; border-bottom: 1px solid rgba(94, 214, 236, 0.1); background: {{r.bg}}; color: #EAF4FB; text-align: left">
+            <span aria-hidden="true" style="flex: none; width: 20px; height: 20px; box-sizing: border-box; border-radius: 50%; border: 2px solid {{r.ring}}; display: flex; align-items: center; justify-content: center"><span style="width: 10px; height: 10px; border-radius: 50%; background: {{r.dot}}"></span></span>
+            <span style="flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0"><span style="font-size: 15px; font-weight: 600">{{r.name}}</span><span style="font-size: 13px; color: #9BB8D0">{{r.desc}}</span></span>
+            <span aria-hidden="true" style="flex: none; display: flex; gap: 6px; padding-right: 2px">
+              <sc-for list="{{r.swatch}}" as="c" hint-placeholder-count="5"><span style="width: 7px; height: 10px; border-radius: 50% 50% 50% 50% / 40% 40% 60% 60%; background: {{c.c}}; box-shadow: 0 0 6px 1px {{c.g}}"></span></sc-for>
+            </span>
+          </button>
+        </sc-for>
+      </div>
+    </section>
+  </div>
+
+  <nav aria-label="Main" style="margin-top: auto; flex: none; height: 68px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 1px solid rgba(94, 214, 236, 0.14); background: rgba(7, 20, 35, 0.96)">
+    <a href="GemDeepToday.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; text-decoration: none; color: #9BB8D0; font-size: 12px; font-weight: 500">
+      <span aria-hidden="true" style="width: 48px; height: 28px; border-radius: 999px; display: flex; align-items: center; justify-content: center">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c3.5 4.5 6 7.6 6 10.8A6 6 0 0 1 6 13.8C6 10.6 8.5 7.5 12 3z"></path></svg>
+      </span>
+      <span>Today</span>
+    </a>
+    <a href="GemDeepHistory.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; text-decoration: none; color: #9BB8D0; font-size: 12px; font-weight: 500">
+      <span aria-hidden="true" style="width: 48px; height: 28px; border-radius: 999px; display: flex; align-items: center; justify-content: center">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 20V11M12 20V5M19 20v-7"></path></svg>
+      </span>
+      <span>History</span>
+    </a>
+    <a href="GemDeepStats.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; text-decoration: none; color: #9BB8D0; font-size: 12px; font-weight: 500">
+      <span aria-hidden="true" style="width: 48px; height: 28px; border-radius: 999px; display: flex; align-items: center; justify-content: center">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l5-5 4 4 8-9"></path><path d="M15 7h5v5"></path></svg>
+      </span>
+      <span>Stats</span>
+    </a>
+    <a href="GemDeepSounds.dc.html" aria-current="page" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; text-decoration: none; color: #5ED6EC; font-size: 12px; font-weight: 600">
+      <span aria-hidden="true" style="width: 48px; height: 28px; border-radius: 999px; background: rgba(94, 214, 236, 0.16); display: flex; align-items: center; justify-content: center">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"></path><circle cx="16" cy="7" r="2"></circle><circle cx="10" cy="17" r="2"></circle></svg>
+      </span>
+      <span>Settings</span>
+    </a>
+  </nav>
+
+  <sc-if value="{{banner}}" hint-placeholder-val="{{ false }}">
+    <div role="status" style="position: absolute; top: 12px; left: 12px; right: 12px; padding: 14px 16px; border-radius: 22px; background: linear-gradient(180deg, #1A3550 0%, #11263B 100%); border: 1px solid rgba(94, 214, 236, 0.35); box-shadow: 0 14px 32px rgba(2, 8, 16, 0.65); display: flex; gap: 12px; align-items: flex-start; animation: gds-slidein .35s cubic-bezier(.2,.8,.2,1) both">
+      <span aria-hidden="true" style="width: 38px; height: 38px; border-radius: 999px; background: linear-gradient(180deg, #32B8E0 0%, #1565C0 100%); flex: none; display: flex; align-items: center; justify-content: center">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="#FFFFFF"><path d="M12 3c3.5 4.5 6 7.6 6 10.8A6 6 0 0 1 6 13.8C6 10.6 8.5 7.5 12 3z"></path></svg>
+      </span>
+      <span style="display: flex; flex-direction: column; gap: 2px; min-width: 0">
+        <span style="font-size: 12px; color: #9BB8D0">Sippyphus · now · {{bannerSound}}</span>
+        <span style="font-size: 15px; font-weight: 600; color: #EAF4FB">Time for some water</span>
+        <span style="font-size: 13px; color: #C9D9E8">Tap + to log a drink.</span>
+      </span>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"lights":{"editor":"enum","options":["Colourful","Warm yellow","Off"],"default":"Colourful","section":"Night"},"$preview":{"width":390,"height":2100}}'>
+class Component extends DCLogic {
+  state = { drink: 'Plip', reminder: 'Droplet chime', effect: 'Ripple', banner: false, swimmers: 3, floaters: 3 };
+
+  ac() {
+    if (!this._ac) { const C = window.AudioContext || window.webkitAudioContext; if (!C) return null; this._ac = new C(); }
+    if (this._ac.state === 'suspended') this._ac.resume();
+    return this._ac;
+  }
+  plip(t, f0, f1, len, vol) {
+    const ac = this._ac, o = ac.createOscillator(), g = ac.createGain();
+    o.type = 'sine';
+    o.frequency.setValueAtTime(f0, t);
+    o.frequency.exponentialRampToValueAtTime(f1, t + len * 0.35);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(vol, t + 0.008);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + len);
+    o.connect(g); g.connect(ac.destination);
+    o.start(t); o.stop(t + len + 0.03);
+  }
+  hiss(t, dur, freq, q, vol, attack) {
+    const ac = this._ac, n = Math.floor(ac.sampleRate * dur), buf = ac.createBuffer(1, n, ac.sampleRate), d = buf.getChannelData(0);
+    for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
+    const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain();
+    s.buffer = buf; f.type = 'bandpass'; f.frequency.value = freq; f.Q.value = q;
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(vol, t + attack);
+    g.gain.linearRampToValueAtTime(vol * 0.7, t + dur * 0.7);
+    g.gain.linearRampToValueAtTime(0.0001, t + dur);
+    s.connect(f); f.connect(g); g.connect(ac.destination);
+    s.start(t); s.stop(t + dur);
+  }
+  bell(t, f, len, vol) {
+    const ac = this._ac;
+    [[1, 1], [2.01, 0.35], [3.02, 0.12]].forEach(([m, a]) => {
+      const o = ac.createOscillator(), g = ac.createGain();
+      o.type = 'sine'; o.frequency.value = f * m;
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(vol * a, t + 0.01);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + len / m);
+      o.connect(g); g.connect(ac.destination);
+      o.start(t); o.stop(t + len + 0.05);
+    });
+  }
+  play(name) {
+    if (!this.ac()) return;
+    const t = this._ac.currentTime + 0.02, r = Math.random;
+    switch (name) {
+      case 'Plip': this.plip(t, 650, 1500, 0.16, 0.4); break;
+      case 'Bloop': this.plip(t, 220, 620, 0.22, 0.45); this.plip(t + 0.09, 380, 900, 0.14, 0.2); break;
+      case 'Pour': this.hiss(t, 1.1, 1400, 0.8, 0.18, 0.12); for (let i = 0; i < 7; i++) { const f = 900 + r() * 600; this.plip(t + 0.1 + r() * 0.9, f, f * 1.8, 0.08, 0.06 + r() * 0.08); } break;
+      case 'Gulp': this.plip(t, 300, 110, 0.16, 0.55); this.plip(t + 0.34, 280, 100, 0.16, 0.5); break;
+      case 'Splash': this.hiss(t, 0.45, 2500, 0.6, 0.35, 0.005); [0.05, 0.12, 0.2, 0.27].forEach((d) => { const f = 1100 + r() * 900; this.plip(t + d, f, f * 1.7, 0.09, 0.12); }); break;
+      case 'Drip': this.plip(t, 900, 1700, 0.15, 0.35); this.plip(t + 0.28, 750, 1450, 0.15, 0.32); this.plip(t + 0.56, 600, 1200, 0.18, 0.3); break;
+      case 'Droplet chime': this.plip(t, 700, 1600, 0.15, 0.35); this.bell(t + 0.14, 1318.5, 1.6, 0.16); this.bell(t + 0.32, 1975.5, 1.3, 0.1); break;
+      case 'Trickle': this.hiss(t, 1.4, 1800, 1.2, 0.07, 0.2); for (let i = 0; i < 12; i++) { const f = 1200 + r() * 1000; this.plip(t + r() * 1.3, f, f * 1.6, 0.06, 0.05 + r() * 0.07); } break;
+      case 'Brook': this.hiss(t, 2, 900, 0.7, 0.13, 0.3); this.hiss(t + 0.2, 1.7, 3000, 1.5, 0.04, 0.3); for (let i = 0; i < 8; i++) { const f = 700 + r() * 700; this.plip(t + 0.2 + r() * 1.6, f, f * 1.9, 0.1, 0.05 + r() * 0.06); } break;
+      case 'Rain on glass': for (let i = 0; i < 28; i++) { const f = 2500 + r() * 1500; this.plip(t + r() * 1.6, f, f * 1.3, 0.04, 0.04 + r() * 0.08); } break;
+    }
+  }
+
+  options(group, list, playable) {
+    return list.map(([name, desc], i) => {
+      const checked = this.state[group] === name;
+      return {
+        name, desc, checked,
+        playable: playable && name !== 'Off' && name !== 'Phone default',
+        aria: 'Play ' + name,
+        rowBg: checked ? 'rgba(94, 214, 236, 0.1)' : 'transparent',
+        accentBar: checked ? '3px solid #5ED6EC' : '3px solid transparent',
+        nameColor: checked ? '#74E5F7' : '#EAF4FB',
+        playBg: checked ? 'rgba(94, 214, 236, 0.18)' : 'rgba(7, 22, 38, 0.85)',
+        playBorder: checked ? '1px solid rgba(94, 214, 236, 0.5)' : '1px solid rgba(94, 214, 236, 0.22)',
+        border: i < list.length - 1 ? '1px solid rgba(94, 214, 236, 0.11)' : 'none',
+        play: () => this.play(name),
+        pick: () => { this.setState({ [group]: name }); if (playable) this.play(name); },
+      };
+    });
+  }
+  fxParts(name) {
+    const base = { left: '50%', bottom: '27px', w: '0px', h: '0px', radius: '50%', border: 'none', bg: 'transparent', anim: 'none', rise: '0px' };
+    const P = [], add = (o) => P.push(Object.assign({}, base, o));
+    const ring = (d, len) => add({ w: '20px', h: '6px', border: '1.5px solid rgba(234,244,251,.8)', anim: 'gds-ripple ' + len + 's ease-out ' + d + 's infinite' });
+    if (name === 'Ripple') { ring(0, 1.6); ring(0.3, 1.6); }
+    if (name === 'Bubbles') [[25, 0], [55, 0.6], [75, 1.1]].forEach(([l, d]) => add({ left: l + '%', bottom: '2px', w: '6px', h: '6px', border: '1px solid rgba(234,244,251,.9)', rise: '-27px', anim: 'gds-rise 1.8s ease-in ' + d + 's infinite' }));
+    if (name === 'Splash') { add({ w: '6px', h: '8px', radius: '50% 50% 50% 50% / 60% 60% 40% 40%', bg: '#A8EEF9', anim: 'gds-drop2 1.6s ease-in infinite' }); ring(0.48, 1.6); }
+    if (name === 'Tide') add({ left: '0', w: '100%', h: '8px', radius: '0', bg: 'rgba(168,238,249,.45)', anim: 'gds-glow 2.4s ease-out infinite' });
+    return P;
+  }
+
+  static COLOURFUL = [['#FFD25E', 'rgba(255,205,90,.85)', 'rgba(255,190,70,.20)'], ['#FF7A66', 'rgba(255,120,100,.8)', 'rgba(255,100,80,.18)'], ['#7EE6D3', 'rgba(126,230,211,.8)', 'rgba(110,220,200,.18)'], ['#8DB5FF', 'rgba(141,181,255,.8)', 'rgba(120,160,255,.18)'], ['#FF9ACB', 'rgba(255,154,203,.8)', 'rgba(255,140,190,.18)']]; // bulb colours
+  static WARM = [['#FFC94D', 'rgba(255,196,70,.9)', 'rgba(255,176,50,.24)']]; // bulb colours
+  static STRAND = { night: { wire: '#3E444B', socket: '#2A2F35', hi: '#FFFFFF' }, day: { wire: '#8C939B', socket: '#737A82', hi: 'rgba(255,255,255,.95)' } }; // bulb colours
+  static NIGHT = true; // bulb colours
+
+  stringLights() {
+    const mode = this.state.lightsPick || this.props.lights || 'Colourful';
+    if (mode === 'Off') return { lightsOn: false, bulbs: [], wire: '' };
+    // At night the bulbs glow and twinkle; by day the strand stays up with the bulbs off.
+    const lit = Component.NIGHT;
+    const strand = Component.STRAND[lit ? 'night' : 'day'];
+    // [bulb, glow, halo]
+    const COLS = mode === 'Warm yellow' ? Component.WARM : Component.COLOURFUL;
+    const bulbs = [];
+    let i = 0;
+    // Same swags as the wire: three quadratic curves, anchored at the top, sagging to y = 15.5.
+    for (const [a, b] of [[-10, 130], [130, 260], [260, 400]]) {
+      for (const t of [0.14, 0.32, 0.5, 0.68, 0.86]) {
+        const x = (1 - t) * (1 - t) * a + 2 * (1 - t) * t * ((a + b) / 2) + t * t * b;
+        const y = (1 - t) * (1 - t) * 1 + 2 * (1 - t) * t * 30 + t * t * 1;
+        const c = COLS[i % COLS.length];
+        bulbs.push({ x: x.toFixed(1) + 'px', y: y.toFixed(1) + 'px', hi: strand.hi, socket: strand.socket,
+          c: lit ? c[0] : c[0] + '66', glow: lit ? c[1] : 'rgba(40,50,60,.10)', halo: lit ? c[2] : 'transparent',
+          dur: lit ? (2.2 + ((i * 7) % 5) * 0.45).toFixed(2) + 's' : '0s', delay: (-((i * 13) % 17) * 0.23).toFixed(2) + 's' });
+        i++;
+      }
+    }
+    return { lightsOn: true, bulbs, wire: strand.wire };
+  }
+
+  renderVals() { return Object.assign({}, this._baseVals(), this.stringLights(), { lightRows: this.lightRows() }); }
+
+  lightRows() {
+    const pick = this.state.lightsPick || this.props.lights || 'Colourful';
+    return [['Colourful', 'Amber, coral, mint, blue and pink', Component.COLOURFUL], ['Warm yellow', 'One cosy golden glow', Component.WARM], ['Off', 'No lights', []]]
+      .map(([name, desc, cols]) => ({
+        name, desc, checked: name === pick ? 'true' : 'false',
+        bg: name === pick ? 'rgba(94, 214, 236, 0.10)' : 'transparent',
+        ring: name === pick ? '#5ED6EC' : '#4A6A85', dot: name === pick ? '#5ED6EC' : 'transparent',
+        swatch: [0, 1, 2, 3, 4].slice(0, cols.length ? 5 : 0).map((i) => ({ c: cols[i % cols.length][0], g: cols[i % cols.length][1] })),
+        pick: () => this.setState({ lightsPick: name }),
+      }));
+  }
+
+  _baseVals() {
+    const s = this.state;
+    const effectList = [
+      ['Tide', 'The waterline rises with a soft glow'],
+      ['Ripple', 'Rings spread across the surface'],
+      ['Bubbles', 'Bubbles rise to the top'],
+      ['Splash', 'A drop falls in and splashes'],
+      ['Still', 'No motion'],
+    ];
+    const effects = effectList.map(([name, desc], i) => {
+      const checked = s.effect === name;
+      return {
+        name, desc, checked,
+        rowBg: checked ? 'rgba(94, 214, 236, 0.1)' : 'transparent',
+        accentBar: checked ? '3px solid #5ED6EC' : '3px solid transparent',
+        nameColor: checked ? '#74E5F7' : '#EAF4FB',
+        glassBorder: checked ? 'rgba(94, 214, 236, 0.6)' : 'rgba(94, 214, 236, 0.28)',
+        border: i < effectList.length - 1 ? '1px solid rgba(94, 214, 236, 0.11)' : 'none',
+        wave: name === 'Still' ? 'none' : 'gds-waveA 4s linear infinite',
+        parts: this.fxParts(name),
+        pick: () => this.setState({ effect: name }),
+      };
+    });
+    return {
+      peopleRows: [['swimmers', 'Swimmers', 'Doing laps along the waterline'], ['floaters', 'Floaters', 'Lounging in tubes, on floats and in arm floaties']].map(([k, name, desc]) => {
+        const v = this.state[k];
+        return { id: 'ppl-' + k, name, desc, value: String(v), atMin: v <= 0, atMax: v >= 8,
+          lessLabel: 'Fewer ' + name.toLowerCase(), moreLabel: 'More ' + name.toLowerCase(),
+          lessOpacity: v <= 0 ? '0.4' : '1', moreOpacity: v >= 8 ? '0.4' : '1',
+          less: () => this.setState({ [k]: Math.max(0, v - 1) }), more: () => this.setState({ [k]: Math.min(8, v + 1) }) };
+      }),
+      drink: this.options('drink', [
+        ['Plip', 'A single drop'], ['Bloop', 'Round and low'], ['Pour', 'Water into a glass'],
+        ['Gulp', 'Two big swallows'], ['Splash', 'Into the deep end'], ['Off', 'Silent'],
+      ], true),
+      reminder: this.options('reminder', [
+        ['Phone default', 'Your notification sound'], ['Drip', 'Three falling drops'], ['Droplet chime', 'A drop, then a bell'],
+        ['Trickle', 'A thin stream'], ['Brook', 'Running water'], ['Rain on glass', 'Light rain'],
+      ], true),
+      effects,
+      banner: s.banner,
+      bannerSound: s.reminder,
+      previewReminder: () => {
+        this.setState({ banner: true });
+        if (s.reminder !== 'Phone default') this.play(s.reminder);
+        clearTimeout(this._bt);
+        this._bt = setTimeout(() => this.setState({ banner: false }), 4000);
+      },
+    };
+  }
+  componentWillUnmount() { clearTimeout(this._bt); }
+}
+</script>
+</body>
+</html>

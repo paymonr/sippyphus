@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Sippyphus History, The Hill</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&amp;family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+@keyframes sipTwinkle{0%,100%{opacity:1}40%{opacity:.55}52%{opacity:.95}70%{opacity:.8}}
+body{margin:0}
+a{color:#A3401E}a:hover{color:#7E2F14}
+button{font:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:2px solid #A3401E;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; position: relative; overflow: hidden; background: #F4EBDD; color: #1F1914; font-family: Inter, system-ui, sans-serif; display: flex; flex-direction: column">
+  <sc-if value="{{lightsOn}}" hint-placeholder-val="{{ true }}">
+  <div aria-hidden="true" style="flex: none; position: relative; z-index: 6; height: 24px; pointer-events: none">
+    <svg width="390" height="24" viewBox="0 0 390 24" style="position: absolute; left: 0; top: 0; overflow: visible"><path d="M -10 1 Q 60 30 130 1 Q 195 30 260 1 Q 330 30 400 1" fill="none" stroke="{{wire}}" stroke-width="1.3" stroke-linecap="round"></path></svg>
+    <sc-for list="{{bulbs}}" as="b" hint-placeholder-count="15">
+      <div style="position: absolute; left: {{b.x}}; top: {{b.y}}; width: 0; height: 0">
+        <div style="position: absolute; left: -2.5px; top: -1px; width: 5px; height: 4px; border-radius: 1px; background: {{b.socket}}"></div>
+        <div style="position: absolute; left: -3.5px; top: 2.5px; width: 7px; height: 10px; border-radius: 50% 50% 50% 50% / 40% 40% 60% 60%; background: radial-gradient(circle at 42% 34%, {{b.hi}} 0 16%, {{b.c}} 58%); box-shadow: 0 0 5px 1px {{b.glow}}, 0 2px 18px 6px {{b.halo}}; animation: sipTwinkle {{b.dur}} ease-in-out {{b.delay}} infinite"></div>
+      </div>
+    </sc-for>
+  </div>
+  </sc-if>
+  <div style="flex: 1 1 auto; min-height: 0; padding: 14px 20px 10px; display: flex; flex-direction: column; gap: 14px">
+    <div style="display: flex; justify-content: space-between; align-items: center; height: 50px">
+      <h1 style="margin: 0; font-family: Fraunces, Georgia, serif; font-weight: 600; font-size: 30px; line-height: 1.08; letter-spacing: -.02em; color: #1F1914">History</h1>
+      <div role="group" aria-label="Range" style="display: flex; padding: 2px; border-radius: 999px; background: #FCF7EF; border: 1px solid #DFCEB6">
+        <button type="button" aria-pressed="{{weekPressed}}" onClick="{{showWeek}}" style="height: 44px; padding: 0 14px; border: none; border-radius: 999px; background: {{weekBg}}; color: {{weekFg}}; font-size: 14px; font-weight: 600; transition: background .2s ease, color .2s ease">7 days</button>
+        <button type="button" aria-pressed="{{monthPressed}}" onClick="{{showMonth}}" style="height: 44px; padding: 0 14px; border: none; border-radius: 999px; background: {{monthBg}}; color: {{monthFg}}; font-size: 14px; font-weight: 600; transition: background .2s ease, color .2s ease">30 days</button>
+      </div>
+    </div>
+
+    <div style="border-radius: 20px; border: 1px solid #E3D3BC; background: #FCF7EF; padding: 16px 16px 14px; display: flex; flex-direction: column; gap: 12px">
+      <div style="display: flex; justify-content: space-between; align-items: flex-end">
+        <div style="display: flex; flex-direction: column; gap: 2px">
+          <span style="font-size: 11px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; color: #5C4E42">Daily average</span>
+          <span style="font-family: Fraunces, Georgia, serif; font-size: 32px; font-weight: 600; line-height: 1.05; font-variant-numeric: tabular-nums; color: #1F1914">{{avgText}}</span>
+        </div>
+        <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 4px">
+          <span style="font-size: 11px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; color: #5C4E42">Goal met</span>
+          <span style="display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 999px; border: 1px solid #DFB29B; background: #F8E5D7; color: #8A3316; font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums">
+            <svg aria-hidden="true" width="12" height="12" viewBox="0 0 16 16" fill="none"><path d="M3 15V2" stroke="#4A3E34" stroke-width="1.8" stroke-linecap="round"></path><path d="M3 2.5l9 3-9 3z" fill="#A3401E"></path></svg>
+            {{metText}}
+          </span>
+        </div>
+      </div>
+
+      <div role="img" aria-label="{{chartLabel}}" style="display: flex; flex-direction: column; gap: 6px">
+        <svg aria-hidden="true" width="318" height="154" viewBox="0 0 318 154" style="display: block">
+          <line x1="22" y1="{{y3L}}" x2="318" y2="{{y3L}}" stroke="#ECE2D2" stroke-width="1"></line>
+          <line x1="22" y1="{{y2L}}" x2="318" y2="{{y2L}}" stroke="#ECE2D2" stroke-width="1"></line>
+          <line x1="22" y1="{{y1L}}" x2="318" y2="{{y1L}}" stroke="#ECE2D2" stroke-width="1"></line>
+          <text x="0" y="{{y3LText}}" font-family="Inter, system-ui, sans-serif" font-size="10" font-weight="600" fill="#5C4E42">3L</text>
+          <text x="0" y="{{y2LText}}" font-family="Inter, system-ui, sans-serif" font-size="10" font-weight="600" fill="#5C4E42">2L</text>
+          <text x="0" y="{{y1LText}}" font-family="Inter, system-ui, sans-serif" font-size="10" font-weight="600" fill="#5C4E42">1L</text>
+          <path d="{{shortD}}" fill="#C8DEF2" stroke="#2B6CB0" stroke-width="1.4" stroke-linejoin="round"></path>
+          <path d="{{metD}}" fill="#2B6CB0" stroke="#1E528A" stroke-width="1" stroke-linejoin="round"></path>
+          <line x1="22" y1="148" x2="318" y2="148" stroke="#CBB596" stroke-width="2" stroke-linecap="round"></line>
+          <path d="{{goalD}}" fill="none" stroke="#1F1914" stroke-width="1.5" stroke-dasharray="3 2"></path>
+          <path d="{{poleD}}" fill="none" stroke="#3F342C" stroke-width="1.5" stroke-linecap="round"></path>
+          <path d="{{flagD}}" fill="#A3401E"></path>
+          <circle cx="{{todayX}}" cy="148" r="3" fill="#A3401E"></circle>
+        </svg>
+
+        <sc-if value="{{showWeekLabels}}" hint-placeholder-val="{{ true }}">
+          <div style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); padding-left: 22px; text-align: center">
+            <sc-for list="{{labels}}" as="l" hint-placeholder-count="7">
+              <span style="font-size: 12px; color: {{l.color}}; font-weight: {{l.weight}}">{{l.text}}</span>
+            </sc-for>
+          </div>
+        </sc-if>
+        <sc-if value="{{showMonthLabels}}" hint-placeholder-val="{{ false }}">
+          <div style="display: flex; justify-content: space-between; align-items: center; padding-left: 22px; font-size: 11px; color: #5C4E42">
+            <span>{{monthStart}}</span>
+            <span>Goal raised to 2.5 L</span>
+            <span style="color: #A3401E; font-weight: 700">Today</span>
+          </div>
+        </sc-if>
+      </div>
+
+      <div style="display: flex; justify-content: space-between; align-items: center; padding-top: 8px; border-top: 1px solid #ECE2D2; font-size: 11px; font-weight: 500; color: #5C4E42">
+        <span style="display: inline-flex; align-items: center; gap: 5px"><svg aria-hidden="true" width="15" height="13" viewBox="0 0 16 14"><path d="M1 13 C 4 13, 6 5, 8 5 S 12 13, 15 13 Z" fill="#2B6CB0"></path><path d="M8 5V1" stroke="#3F342C" stroke-width="1.3"></path><path d="M8 1l4 1.3L8 3.6z" fill="#A3401E"></path></svg>Goal met</span>
+        <span style="display: inline-flex; align-items: center; gap: 5px"><svg aria-hidden="true" width="15" height="13" viewBox="0 0 16 14"><path d="M1 13 C 4 13, 6 6, 8 6 S 12 13, 15 13 Z" fill="#C8DEF2" stroke="#2B6CB0" stroke-width="1.2"></path></svg>Short of goal</span>
+        <span style="display: inline-flex; align-items: center; gap: 5px"><svg aria-hidden="true" width="15" height="13" viewBox="0 0 16 14"><path d="M1 7h14" stroke="#1F1914" stroke-width="1.5" stroke-dasharray="3 2"></path></svg>Day's goal</span>
+      </div>
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 8px">
+      <div style="display: flex; justify-content: space-between; align-items: baseline">
+        <h2 style="margin: 0; font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #5C4E42">Days</h2>
+        <span style="font-size: 12px; color: #5C4E42">Last 5 completed</span>
+      </div>
+      <div style="border-radius: 18px; border: 1px solid #E3D3BC; background: #FCF7EF; padding: 2px 14px">
+        <sc-for list="{{days}}" as="d" hint-placeholder-count="5">
+          <div style="display: flex; align-items: center; gap: 12px; min-height: 58px; border-bottom: {{d.border}}">
+            <span style="flex: 1; display: flex; flex-direction: column; gap: 7px">
+              <span style="display: flex; justify-content: space-between; align-items: baseline; font-size: 14px">
+                <span style="font-weight: 600; color: #1F1914">{{d.date}}</span>
+                <span style="font-variant-numeric: tabular-nums"><strong style="font-weight: 600; color: #1F1914">{{d.mlText}}</strong><span style="color: #5C4E42"> / {{d.goalText}}</span></span>
+              </span>
+              <span aria-hidden="true" style="height: 6px; border-radius: 999px; background: #EAE0CF; overflow: hidden">
+                <span style="display: block; height: 100%; width: {{d.pct}}; background: {{d.color}}; border-radius: 999px"></span>
+              </span>
+            </span>
+            <sc-if value="{{d.met}}" hint-placeholder-val="{{ true }}">
+              <span style="width: 30px; height: 30px; border-radius: 999px; background: #F8E5D7; display: inline-flex; align-items: center; justify-content: center; flex: none">
+                <svg role="img" aria-label="Goal met" width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M6 21V3" stroke="#3F342C" stroke-width="2.2" stroke-linecap="round"></path><path d="M6 4l12 4-12 4z" fill="#A3401E"></path></svg>
+              </span>
+            </sc-if>
+            <sc-if value="{{d.notMet}}" hint-placeholder-val="{{ false }}">
+              <span aria-hidden="true" style="width: 30px; height: 30px; border-radius: 999px; background: #EFE6D8; display: inline-flex; align-items: center; justify-content: center; flex: none">
+                <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M3 6h6" stroke="#786858" stroke-width="1.8" stroke-linecap="round"></path></svg>
+              </span>
+            </sc-if>
+          </div>
+        </sc-for>
+      </div>
+    </div>
+  </div>
+
+  <nav aria-label="Main" style="flex: none; height: 68px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 1px solid #E2D3BD; background: #FCF7EF">
+    <a href="GemHillToday.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; text-decoration: none; color: #4A3E34; font-size: 12px; font-weight: 500">
+      <span aria-hidden="true" style="display: inline-flex; align-items: center; justify-content: center; width: 48px; height: 28px">
+        <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c3.5 4.5 6 7.6 6 10.8A6 6 0 0 1 6 13.8C6 10.6 8.5 7.5 12 3z"></path></svg>
+      </span>
+      Today
+    </a>
+    <a href="GemHillHistory.dc.html" aria-current="page" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; text-decoration: none; color: #A3401E; font-size: 12px; font-weight: 700">
+      <span aria-hidden="true" style="display: inline-flex; align-items: center; justify-content: center; width: 48px; height: 28px; border-radius: 999px; background: #F5DFCF">
+        <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 20V11M12 20V5M19 20v-7"></path></svg>
+      </span>
+      History
+    </a>
+    <span title="Not in this mockup" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: #5C4E42; font-size: 12px; font-weight: 500">
+      <span aria-hidden="true" style="display: inline-flex; align-items: center; justify-content: center; width: 48px; height: 28px">
+        <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="3 2.5"><path d="M3 17l5-5 4 4 8-9"></path></svg>
+      </span>
+      Stats
+    </span>
+    <span title="Not in this mockup" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: #5C4E42; font-size: 12px; font-weight: 500">
+      <span aria-hidden="true" style="display: inline-flex; align-items: center; justify-content: center; width: 48px; height: 28px">
+        <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-dasharray="3 2.5"><path d="M4 7h16M4 17h16"></path></svg>
+      </span>
+      Settings
+    </span>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"lights":{"editor":"enum","options":["Colourful","Warm yellow","Off"],"default":"Colourful","section":"Night"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  state = { range: 7 };
+
+  data() {
+    // Sample data: 30 days ending today; goal raised from 2,000 to 2,500 ml 12 days ago.
+    const today = new Date(), out = [];
+    const sample = [2100, 1850, 2300, 2050, 2400, 1700, 2200, 2600, 2150, 1950, 2350, 2500, 2050, 2250, 1900, 2400, 2700, 2300, 2900, 2550, 2100, 2650, 2300, 2800, 3100, 2450, 2700, 2600, 2550, 1250];
+    for (let i = 0; i < 30; i++) {
+      const d = new Date(today); d.setDate(today.getDate() - (29 - i));
+      out.push({ date: d, ml: sample[i], goal: i < 18 ? 2000 : 2500, today: i === 29 });
+    }
+    return out;
+  }
+
+  // Each day is a small peak: height is that day's total, a dashed dash marks that day's goal,
+  // and a flag sits on every peak that reached its goal.
+  chart(shown, week) {
+    const xPad = 22, W = 318 - xPad, base = 148, plotH = 132, max = 3800, n = shown.length, w = W / n;
+    const hw = week ? w * 0.45 : w * 0.78, f = (v) => v.toFixed(1);
+    const yOf = (ml) => base - (ml / max) * plotH;
+    let metD = '', shortD = '', goalD = '', poleD = '', flagD = '', todayX = f(xPad + (n - 0.5) * w);
+    shown.forEach((d, i) => {
+      const cx = xPad + (i + 0.5) * w, top = yOf(d.ml), x0 = cx - hw, x1 = cx + hw, k = hw * 0.45;
+      const peak = 'M' + f(x0) + ' ' + base + ' C ' + f(x0 + k) + ' ' + base + ', ' + f(cx - k) + ' ' + f(top) + ', ' + f(cx) + ' ' + f(top) +
+        ' S ' + f(x1 - k) + ' ' + base + ', ' + f(x1) + ' ' + base + ' Z ';
+      const gy = yOf(d.goal), gw = week ? hw * 0.75 : w * 0.48;
+      goalD += 'M' + f(cx - gw) + ' ' + f(gy) + ' H ' + f(cx + gw) + ' ';
+      if (d.ml >= d.goal) {
+        metD += peak;
+        const pole = week ? 12 : 8, fw = week ? 9 : 5;
+        poleD += 'M' + f(cx) + ' ' + f(top) + ' V ' + f(top - pole) + ' ';
+        flagD += 'M' + f(cx) + ' ' + f(top - pole) + ' l' + fw + ' ' + f(fw * 0.35) + ' l' + (-fw) + ' ' + f(fw * 0.35) + ' z ';
+      } else shortD += peak;
+    });
+    const y1 = yOf(1000), y2 = yOf(2000), y3 = yOf(3000);
+    return {
+      metD, shortD, goalD, poleD, flagD, todayX,
+      y1L: f(y1), y2L: f(y2), y3L: f(y3),
+      y1LText: f(y1 + 3.5), y2LText: f(y2 + 3.5), y3LText: f(y3 + 3.5),
+    };
+  }
+
+  static COLOURFUL = [['#FFD25E', 'rgba(255,205,90,.85)', 'rgba(255,190,70,.20)'], ['#FF7A66', 'rgba(255,120,100,.8)', 'rgba(255,100,80,.18)'], ['#7EE6D3', 'rgba(126,230,211,.8)', 'rgba(110,220,200,.18)'], ['#8DB5FF', 'rgba(141,181,255,.8)', 'rgba(120,160,255,.18)'], ['#FF9ACB', 'rgba(255,154,203,.8)', 'rgba(255,140,190,.18)']]; // bulb colours
+  static WARM = [['#FFC94D', 'rgba(255,196,70,.9)', 'rgba(255,176,50,.24)']]; // bulb colours
+  static STRAND = { night: { wire: '#3E444B', socket: '#2A2F35', hi: '#FFFFFF' }, day: { wire: '#8C939B', socket: '#737A82', hi: 'rgba(255,255,255,.95)' } }; // bulb colours
+  static NIGHT = false; // bulb colours
+
+  stringLights() {
+    const mode = this.state.lightsPick || this.props.lights || 'Colourful';
+    if (mode === 'Off') return { lightsOn: false, bulbs: [], wire: '' };
+    // At night the bulbs glow and twinkle; by day the strand stays up with the bulbs off.
+    const lit = Component.NIGHT;
+    const strand = Component.STRAND[lit ? 'night' : 'day'];
+    // [bulb, glow, halo]
+    const COLS = mode === 'Warm yellow' ? Component.WARM : Component.COLOURFUL;
+    const bulbs = [];
+    let i = 0;
+    // Same swags as the wire: three quadratic curves, anchored at the top, sagging to y = 15.5.
+    for (const [a, b] of [[-10, 130], [130, 260], [260, 400]]) {
+      for (const t of [0.14, 0.32, 0.5, 0.68, 0.86]) {
+        const x = (1 - t) * (1 - t) * a + 2 * (1 - t) * t * ((a + b) / 2) + t * t * b;
+        const y = (1 - t) * (1 - t) * 1 + 2 * (1 - t) * t * 30 + t * t * 1;
+        const c = COLS[i % COLS.length];
+        bulbs.push({ x: x.toFixed(1) + 'px', y: y.toFixed(1) + 'px', hi: strand.hi, socket: strand.socket,
+          c: lit ? c[0] : c[0] + '66', glow: lit ? c[1] : 'rgba(40,50,60,.10)', halo: lit ? c[2] : 'transparent',
+          dur: lit ? (2.2 + ((i * 7) % 5) * 0.45).toFixed(2) + 's' : '0s', delay: (-((i * 13) % 17) * 0.23).toFixed(2) + 's' });
+        i++;
+      }
+    }
+    return { lightsOn: true, bulbs, wire: strand.wire };
+  }
+
+  renderVals() { return Object.assign({}, this._baseVals(), this.stringLights()); }
+
+  _baseVals() {
+    const week = this.state.range === 7, all = this.data(), shown = week ? all.slice(-7) : all;
+    const fmtL = (ml) => (ml / 1000).toFixed(2).replace(/0$/, '') + ' L';
+    const past = shown.filter((d) => !d.today), met = past.filter((d) => d.ml >= d.goal).length;
+    const avg = Math.round(past.reduce((a, d) => a + d.ml, 0) / past.length);
+    const labels = shown.map((d) => ({
+      text: d.today ? 'Today' : d.date.toLocaleDateString('en-US', { weekday: 'narrow' }),
+      color: d.today ? '#A3401E' : '#5C4E42', weight: d.today ? '700' : '500',
+    }));
+    const recentDays = all.slice(-6, -1).reverse();
+    const days = recentDays.map((d, i) => ({
+      date: d.date.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }),
+      mlText: d.ml.toLocaleString('en-US') + ' ml',
+      goalText: d.goal.toLocaleString('en-US'),
+      pct: Math.min(100, Math.round((d.ml / d.goal) * 100)) + '%',
+      color: d.ml >= d.goal ? '#2B6CB0' : '#7CA6D4',
+      met: d.ml >= d.goal, notMet: d.ml < d.goal,
+      border: i < recentDays.length - 1 ? '1px solid #ECE2D2' : 'none',
+    }));
+    return Object.assign(this.chart(shown, week), {
+      weekPressed: week ? 'true' : 'false', monthPressed: week ? 'false' : 'true',
+      weekBg: week ? '#1F1914' : 'transparent', weekFg: week ? '#F4EBDD' : '#4A3E34',
+      monthBg: week ? 'transparent' : '#1F1914', monthFg: week ? '#4A3E34' : '#F4EBDD',
+      showWeek: () => this.setState({ range: 7 }), showMonth: () => this.setState({ range: 30 }),
+      avgText: fmtL(avg), metText: met + ' of ' + past.length + ' days',
+      chartLabel: 'Daily totals for the last ' + shown.length + ' days as peaks against each day’s goal; flags mark days the goal was met',
+      showWeekLabels: week, showMonthLabels: !week,
+      monthStart: all[0].date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }),
+      labels, days,
+    });
+  }
+}
+</script>
+</body>
+</html>

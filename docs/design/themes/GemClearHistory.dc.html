@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Sippyphus History (Clear day)</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Plus+Jakarta+Sans:wght@600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+@keyframes sipTwinkle{0%,100%{opacity:1}40%{opacity:.55}52%{opacity:.95}70%{opacity:.8}}
+body{margin:0}
+a{color:#066A8E}a:hover{color:#044E6A}
+button{font:inherit;cursor:pointer;transition:transform .14s ease,background-color .18s ease,box-shadow .18s ease}
+button:active{transform:scale(.97)}
+button:focus-visible,a:focus-visible{outline:2px solid #066A8E;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; position: relative; overflow: hidden; background: linear-gradient(180deg, #E7F5FC 0%, #F4FAFD 42%, #F1F8FB 100%); color: #0A2233; font-family: Inter, system-ui, sans-serif; display: flex; flex-direction: column">
+  <sc-if value="{{lightsOn}}" hint-placeholder-val="{{ true }}">
+  <div aria-hidden="true" style="flex: none; position: relative; z-index: 6; height: 24px; pointer-events: none">
+    <svg width="390" height="24" viewBox="0 0 390 24" style="position: absolute; left: 0; top: 0; overflow: visible"><path d="M -10 1 Q 60 30 130 1 Q 195 30 260 1 Q 330 30 400 1" fill="none" stroke="{{wire}}" stroke-width="1.3" stroke-linecap="round"></path></svg>
+    <sc-for list="{{bulbs}}" as="b" hint-placeholder-count="15">
+      <div style="position: absolute; left: {{b.x}}; top: {{b.y}}; width: 0; height: 0">
+        <div style="position: absolute; left: -2.5px; top: -1px; width: 5px; height: 4px; border-radius: 1px; background: {{b.socket}}"></div>
+        <div style="position: absolute; left: -3.5px; top: 2.5px; width: 7px; height: 10px; border-radius: 50% 50% 50% 50% / 40% 40% 60% 60%; background: radial-gradient(circle at 42% 34%, {{b.hi}} 0 16%, {{b.c}} 58%); box-shadow: 0 0 5px 1px {{b.glow}}, 0 2px 18px 6px {{b.halo}}; animation: sipTwinkle {{b.dur}} ease-in-out {{b.delay}} infinite"></div>
+      </div>
+    </sc-for>
+  </div>
+  </sc-if>
+  <div style="flex: 1 1 auto; min-height: 0; padding: 16px 20px 10px; display: flex; flex-direction: column; gap: 16px">
+    <div style="display: flex; justify-content: space-between; align-items: center; min-height: 52px">
+      <div style="display: flex; flex-direction: column; gap: 2px">
+        <span style="font-size: 12px; font-weight: 500; letter-spacing: .2px; color: #3F5B6D">{{rangeSub}}</span>
+        <h1 style="margin: 0; font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 800; font-size: 26px; line-height: 1.1; letter-spacing: -.4px; color: #0A2233">History</h1>
+      </div>
+      <div role="group" aria-label="Range" style="display: flex; padding: 3px; border-radius: 999px; background: #DCEEF5; border: 1px solid rgba(6,106,142,.10)">
+        <button type="button" aria-pressed="{{weekPressed}}" onClick="{{showWeek}}" style="height: 44px; padding: 0 14px; border: none; border-radius: 999px; background: {{weekBg}}; box-shadow: {{weekShadow}}; color: {{weekFg}}; font-size: 13px; font-weight: 600">7 days</button>
+        <button type="button" aria-pressed="{{monthPressed}}" onClick="{{showMonth}}" style="height: 44px; padding: 0 14px; border: none; border-radius: 999px; background: {{monthBg}}; box-shadow: {{monthShadow}}; color: {{monthFg}}; font-size: 13px; font-weight: 600">30 days</button>
+      </div>
+    </div>
+
+    <div style="border-radius: 26px; background: #FFFFFF; border: 1px solid rgba(6,106,142,.08); box-shadow: 0 10px 28px rgba(10,34,51,.06); padding: 16px 16px 14px; display: flex; flex-direction: column; gap: 12px">
+      <div style="display: flex; justify-content: space-between; align-items: flex-end; gap: 8px">
+        <div style="display: flex; flex-direction: column; gap: 2px">
+          <span style="font-size: 12px; font-weight: 500; color: #3F5B6D">Daily average</span>
+          <span style="font-family: 'Plus Jakarta Sans', sans-serif; font-size: 28px; font-weight: 800; letter-spacing: -.5px; line-height: 1.1; font-variant-numeric: tabular-nums; color: #0A2233">{{avgText}}</span>
+        </div>
+        <span style="display: inline-flex; align-items: center; gap: 5px; padding: 6px 12px; border-radius: 999px; background: #E1F2F8; font-size: 12px; font-weight: 600; color: #066A8E; font-variant-numeric: tabular-nums">
+          <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.2 4.2L19 7"></path></svg>
+          Goal met {{metText}}
+        </span>
+      </div>
+
+      <div style="display: flex; flex-direction: column; gap: 6px">
+        <div role="img" aria-label="{{chartLabel}}" style="height: 150px; display: flex; align-items: stretch; gap: 8px">
+          <div aria-hidden="true" style="position: relative; width: 22px; flex: none; font-size: 11px; font-weight: 500; color: #3F5B6D; font-variant-numeric: tabular-nums">
+            <span style="position: absolute; right: 0; bottom: 88.2%; transform: translateY(50%); line-height: 1">3L</span>
+            <span style="position: absolute; right: 0; bottom: 58.8%; transform: translateY(50%); line-height: 1">2L</span>
+            <span style="position: absolute; right: 0; bottom: 29.4%; transform: translateY(50%); line-height: 1">1L</span>
+          </div>
+          <div style="position: relative; flex: 1; min-width: 0; display: flex; align-items: stretch; gap: {{barGap}}; border-bottom: 1px solid #DFEEF4">
+            <div aria-hidden="true" style="position: absolute; left: 0; right: 0; bottom: 88.2%; border-top: 1px dashed #E4F0F5; pointer-events: none"></div>
+            <div aria-hidden="true" style="position: absolute; left: 0; right: 0; bottom: 58.8%; border-top: 1px dashed #E4F0F5; pointer-events: none"></div>
+            <div aria-hidden="true" style="position: absolute; left: 0; right: 0; bottom: 29.4%; border-top: 1px dashed #E4F0F5; pointer-events: none"></div>
+            <sc-for list="{{bars}}" as="b" hint-placeholder-count="7">
+              <div style="position: relative; z-index: 1; flex: 1; min-width: 0">
+                <div style="position: absolute; left: 0; right: 0; bottom: 0; height: {{b.fill}}; box-sizing: border-box; border-radius: {{radius}}; background: {{b.bg}}; border: {{b.border}}; transition: height .4s cubic-bezier(.2,.8,.2,1)"></div>
+                <div style="position: absolute; left: -2px; right: -2px; bottom: {{b.goal}}; height: 2px; border-radius: 2px; background: #0A2233"></div>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+
+        <sc-if value="{{showLabels}}" hint-placeholder-val="{{ true }}">
+          <div style="display: flex; align-items: center; gap: {{barGap}}; padding-left: 30px; height: 16px">
+            <sc-for list="{{bars}}" as="b" hint-placeholder-count="7">
+              <span style="flex: 1; min-width: 0; text-align: center; font-size: 11px; line-height: 16px; color: {{b.labelColor}}; font-weight: {{b.labelWeight}}">{{b.label}}</span>
+            </sc-for>
+          </div>
+        </sc-if>
+        <sc-if value="{{showMonthAxis}}" hint-placeholder-val="{{ false }}">
+          <div style="display: flex; justify-content: space-between; align-items: center; padding-left: 30px; height: 16px; font-size: 11px; line-height: 16px; color: #3F5B6D; font-weight: 500">
+            <span>30d ago</span>
+            <span>15d ago</span>
+            <span style="color: #0A2233; font-weight: 700">Today</span>
+          </div>
+        </sc-if>
+      </div>
+
+      <div style="display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 12px; color: #3F5B6D; padding-top: 2px; border-top: 1px solid #EEF6F9">
+        <span style="display: flex; align-items: center; gap: 6px"><span aria-hidden="true" style="width: 11px; height: 11px; border-radius: 3px; background: #066A8E"></span>Goal met (solid)</span>
+        <span style="display: flex; align-items: center; gap: 6px"><span aria-hidden="true" style="width: 11px; height: 11px; box-sizing: border-box; border-radius: 3px; border: 1.5px solid #1885C4; background: repeating-linear-gradient(135deg, #BEE6F4 0 3px, #FFFFFF 3px 6px)"></span>Short (striped)</span>
+        <span style="display: flex; align-items: center; gap: 6px"><span aria-hidden="true" style="width: 13px; height: 2px; border-radius: 2px; background: #0A2233"></span>That day's goal</span>
+      </div>
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 8px">
+      <div style="display: flex; justify-content: space-between; align-items: baseline">
+        <h2 style="margin: 0; font-family: 'Plus Jakarta Sans', sans-serif; font-size: 15px; font-weight: 700; color: #0A2233">Days</h2>
+        <span style="font-size: 12px; font-weight: 500; color: #3F5B6D">Past 5 days</span>
+      </div>
+      <div style="border-radius: 24px; background: rgba(255,255,255,.94); border: 1px solid rgba(6,106,142,.08); box-shadow: 0 8px 22px rgba(10,34,51,.05); padding: 4px 16px; display: flex; flex-direction: column">
+        <sc-for list="{{days}}" as="d" hint-placeholder-count="5">
+          <div style="display: flex; align-items: center; gap: 12px; min-height: 55px; border-bottom: {{d.rowBorder}}">
+            <span style="flex: 1; display: flex; flex-direction: column; gap: 6px">
+              <span style="display: flex; justify-content: space-between; align-items: baseline; font-size: 14px">
+                <span style="font-weight: 600; color: #0A2233">{{d.date}}</span>
+                <span style="font-size: 13px; color: #3F5B6D; font-variant-numeric: tabular-nums">{{d.amount}}</span>
+              </span>
+              <span aria-hidden="true" style="height: 6px; border-radius: 999px; background: #E3F1F6; overflow: hidden">
+                <span style="display: block; height: 100%; width: {{d.pct}}; background: {{d.bar}}; border-radius: 999px"></span>
+              </span>
+            </span>
+            <sc-if value="{{d.met}}" hint-placeholder-val="{{ true }}">
+              <svg role="img" aria-label="Goal met" width="24" height="24" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="11" fill="#066A8E"></circle><path d="M7.2 12.4l3 3L16.8 9" stroke="#FFFFFF" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+            </sc-if>
+            <sc-if value="{{d.notMet}}" hint-placeholder-val="{{ false }}">
+              <svg role="img" aria-label="Short of goal" width="24" height="24" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" stroke="#3F5B6D" stroke-width="1.9" stroke-dasharray="3 3"></circle></svg>
+            </sc-if>
+          </div>
+        </sc-for>
+      </div>
+    </div>
+  </div>
+
+  <nav aria-label="Main" style="flex: none; height: 70px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); background: rgba(255,255,255,.96); border-top: 1px solid #E1EFF4; box-shadow: 0 -6px 20px rgba(10,34,51,.04)">
+    <a href="GemClearToday.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; text-decoration: none; color: #3F5B6D; font-size: 12px; font-weight: 500">
+      <span style="display: flex; align-items: center; justify-content: center; width: 52px; height: 30px">
+        <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c3.5 4.5 6 7.6 6 10.8A6 6 0 0 1 6 13.8C6 10.6 8.5 7.5 12 3z"></path></svg>
+      </span>Today</a>
+    <a href="GemClearHistory.dc.html" aria-current="page" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; text-decoration: none; color: #066A8E; font-size: 12px; font-weight: 700">
+      <span style="display: flex; align-items: center; justify-content: center; width: 52px; height: 30px; border-radius: 999px; background: #DCF0F7">
+        <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M5 20V11M12 20V5M19 20v-7"></path></svg>
+      </span>History</a>
+    <span aria-disabled="true" title="Not mocked in this direction" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: #567080; font-size: 12px; font-weight: 400">
+      <span style="display: flex; align-items: center; justify-content: center; width: 52px; height: 30px; opacity: .65">
+        <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l5-5 4 4 8-9"></path><path d="M15 7h5v5"></path></svg>
+      </span>Stats</span>
+    <span aria-disabled="true" title="Not mocked in this direction" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: #567080; font-size: 12px; font-weight: 400">
+      <span style="display: flex; align-items: center; justify-content: center; width: 52px; height: 30px; opacity: .65">
+        <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"></path><circle cx="16" cy="7" r="2"></circle><circle cx="10" cy="17" r="2"></circle></svg>
+      </span>Settings</span>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"lights":{"editor":"enum","options":["Colourful","Warm yellow","Off"],"default":"Colourful","section":"Night"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  state = { range: 7 };
+
+  data() {
+    // Sample data: 30 days ending today; goal raised from 2,000 to 2,500 ml 12 days ago.
+    const today = new Date(), out = [];
+    const sample = [2100, 1850, 2300, 2050, 2400, 1700, 2200, 2600, 2150, 1950, 2350, 2500, 2050, 2250, 1900, 2400, 2700, 2300, 2900, 2550, 2100, 2650, 2300, 2800, 3100, 2450, 2700, 2600, 2550, 1250];
+    for (let i = 0; i < 30; i++) {
+      const d = new Date(today); d.setDate(today.getDate() - (29 - i));
+      out.push({ date: d, ml: sample[i], goal: i < 18 ? 2000 : 2500, today: i === 29 });
+    }
+    return out;
+  }
+
+  static COLOURFUL = [['#FFD25E', 'rgba(255,205,90,.85)', 'rgba(255,190,70,.20)'], ['#FF7A66', 'rgba(255,120,100,.8)', 'rgba(255,100,80,.18)'], ['#7EE6D3', 'rgba(126,230,211,.8)', 'rgba(110,220,200,.18)'], ['#8DB5FF', 'rgba(141,181,255,.8)', 'rgba(120,160,255,.18)'], ['#FF9ACB', 'rgba(255,154,203,.8)', 'rgba(255,140,190,.18)']]; // bulb colours
+  static WARM = [['#FFC94D', 'rgba(255,196,70,.9)', 'rgba(255,176,50,.24)']]; // bulb colours
+  static STRAND = { night: { wire: '#3E444B', socket: '#2A2F35', hi: '#FFFFFF' }, day: { wire: '#8C939B', socket: '#737A82', hi: 'rgba(255,255,255,.95)' } }; // bulb colours
+  static NIGHT = false; // bulb colours
+
+  stringLights() {
+    const mode = this.state.lightsPick || this.props.lights || 'Colourful';
+    if (mode === 'Off') return { lightsOn: false, bulbs: [], wire: '' };
+    // At night the bulbs glow and twinkle; by day the strand stays up with the bulbs off.
+    const lit = Component.NIGHT;
+    const strand = Component.STRAND[lit ? 'night' : 'day'];
+    // [bulb, glow, halo]
+    const COLS = mode === 'Warm yellow' ? Component.WARM : Component.COLOURFUL;
+    const bulbs = [];
+    let i = 0;
+    // Same swags as the wire: three quadratic curves, anchored at the top, sagging to y = 15.5.
+    for (const [a, b] of [[-10, 130], [130, 260], [260, 400]]) {
+      for (const t of [0.14, 0.32, 0.5, 0.68, 0.86]) {
+        const x = (1 - t) * (1 - t) * a + 2 * (1 - t) * t * ((a + b) / 2) + t * t * b;
+        const y = (1 - t) * (1 - t) * 1 + 2 * (1 - t) * t * 30 + t * t * 1;
+        const c = COLS[i % COLS.length];
+        bulbs.push({ x: x.toFixed(1) + 'px', y: y.toFixed(1) + 'px', hi: strand.hi, socket: strand.socket,
+          c: lit ? c[0] : c[0] + '66', glow: lit ? c[1] : 'rgba(40,50,60,.10)', halo: lit ? c[2] : 'transparent',
+          dur: lit ? (2.2 + ((i * 7) % 5) * 0.45).toFixed(2) + 's' : '0s', delay: (-((i * 13) % 17) * 0.23).toFixed(2) + 's' });
+        i++;
+      }
+    }
+    return { lightsOn: true, bulbs, wire: strand.wire };
+  }
+
+  renderVals() { return Object.assign({}, this._baseVals(), this.stringLights()); }
+
+  _baseVals() {
+    const week = this.state.range === 7, all = this.data(), shown = week ? all.slice(-7) : all;
+    const max = 3400, fmtL = (ml) => (ml / 1000).toFixed(2).replace(/0$/, '') + ' L';
+    const past = shown.filter((d) => !d.today), met = past.filter((d) => d.ml >= d.goal).length;
+    const avg = Math.round(past.reduce((a, d) => a + d.ml, 0) / past.length);
+    const metBg = 'linear-gradient(180deg, #097EA8 0%, #066A8E 100%)', shortBg = 'repeating-linear-gradient(135deg, #BEE6F4 0 4px, #FFFFFF 4px 8px)';
+    const bars = shown.map((d) => {
+      const ok = d.ml >= d.goal;
+      return {
+        fill: Math.round((d.ml / max) * 100) + '%',
+        goal: 'calc(' + ((d.goal / max) * 100).toFixed(1) + '% - 1px)',
+        bg: ok ? metBg : shortBg,
+        border: ok ? 'none' : '1.5px solid #1885C4',
+        label: d.today ? 'Today' : d.date.toLocaleDateString('en-US', { weekday: 'narrow' }),
+        labelColor: d.today ? '#0A2233' : '#3F5B6D',
+        labelWeight: d.today ? '700' : '500',
+      };
+    });
+    const recentDays = all.slice(-6, -1).reverse();
+    const days = recentDays.map((d, i) => ({
+      date: d.date.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }),
+      amount: d.ml.toLocaleString('en-US') + ' / ' + d.goal.toLocaleString('en-US') + ' ml',
+      pct: Math.min(100, Math.round((d.ml / d.goal) * 100)) + '%',
+      bar: d.ml >= d.goal ? '#066A8E' : '#1885C4',
+      met: d.ml >= d.goal, notMet: d.ml < d.goal,
+      rowBorder: i < recentDays.length - 1 ? '1px solid #E6F2F6' : 'none',
+    }));
+    const on = '0 2px 8px rgba(10,34,51,.12)';
+    return {
+      rangeSub: week ? 'Last 7 days' : 'Last 30 days',
+      weekPressed: week ? 'true' : 'false', monthPressed: week ? 'false' : 'true',
+      weekBg: week ? '#FFFFFF' : 'transparent', weekFg: week ? '#0A2233' : '#3F5B6D', weekShadow: week ? on : 'none',
+      monthBg: week ? 'transparent' : '#FFFFFF', monthFg: week ? '#3F5B6D' : '#0A2233', monthShadow: week ? 'none' : on,
+      showWeek: () => this.setState({ range: 7 }), showMonth: () => this.setState({ range: 30 }),
+      avgText: fmtL(avg), metText: met + ' of ' + past.length + ' days',
+      chartLabel: 'Daily totals for the last ' + shown.length + ' days against each day\u2019s goal',
+      bars, barGap: week ? '12px' : '2px', radius: week ? '10px 10px 4px 4px' : '2px 2px 0 0',
+      showLabels: week, showMonthAxis: !week,
+      days,
+    };
+  }
+}
+</script>
+</body>
+</html>
