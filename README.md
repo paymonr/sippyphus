@@ -16,7 +16,7 @@ A private, open-source water tracker for Android (iOS later), built with Flutter
 - **History** chart (7 or 30 days) drawn in your look's style, with your daily average and how often you met your goal, and a day-by-day list; add a drink you forgot to log yesterday.
 - **Stats**: current and best streak, all-time total, daily average (and over the last 30 days), percentage of days you hit your goal, best day, days tracked and drinks logged.
 - **Reminders** every few hours inside a window you choose. They stop for the day once you hit your goal.
-- **Sounds**: Bloop, Drip, Glug, Gulp, Plip or Pop when you log a drink and for reminders, picked separately in *Settings → Sound & effects*. The drink sound follows your phone's silent mode. All six are synthesised by `tool/make_sounds.dart`, so they are as open as the code.
+- **Sounds**: Bloop, Drip, Glug, Gulp, Plip or Pop when you log a drink and for reminders, picked separately in *Settings → Sounds*. The drink sound follows your phone's silent mode. All six are synthesised by `tool/make_sounds.dart`, so they are as open as the code.
 - **Backups** saved wherever you like through Android's file picker (a folder, Google Drive, Nextcloud...). A backup is readable JSON, gzip-compressed to about 30 KB for two years of drinks: unzip the `.json.gz` to read it. Restore also accepts the plain `.json` backups older versions saved, and replaces all data after confirming.
 - **Updates itself** from this repo's GitHub Releases.
 

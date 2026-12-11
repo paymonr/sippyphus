@@ -80,12 +80,16 @@ void main() {
       expectBars('Today');
       await tester.tap(find.text('Settings').last);
       await tester.pumpAndSettle();
-      final f = find.text('Sound & effects');
-      await tester.ensureVisible(f);
-      await tester.pumpAndSettle();
-      await tester.tap(f);
-      await tester.pumpAndSettle();
-      expectBars('Sound & effects');
+      for (final row in ['Drink and reminder sounds', 'Water, people and lights']) {
+        final f = find.text(row);
+        await tester.ensureVisible(f);
+        await tester.pumpAndSettle();
+        await tester.tap(f);
+        await tester.pumpAndSettle();
+        expectBars(row);
+        await tester.tap(find.byTooltip('Back'));
+        await tester.pumpAndSettle();
+      }
     });
   }
 

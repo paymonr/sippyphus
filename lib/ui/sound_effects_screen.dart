@@ -28,10 +28,9 @@ const _lightDescriptions = {
   StringLights.off: 'No lights',
 };
 
-/// Drink and reminder sounds, the water effect, the people in the water and
-/// the string lights.
-class SoundEffectsScreen extends StatelessWidget {
-  const SoundEffectsScreen({super.key, required this.state});
+/// The sound when you log a drink and the sound of each reminder.
+class SoundsScreen extends StatelessWidget {
+  const SoundsScreen({super.key, required this.state});
 
   final AppState state;
 
@@ -47,6 +46,7 @@ class SoundEffectsScreen extends StatelessWidget {
     if (sound != null) await state.previewSound(sound);
   }
 
+
   @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
@@ -57,7 +57,7 @@ class SoundEffectsScreen extends StatelessWidget {
         return ThemedPage(
           lights: StringLightsBar(setting: s.stringLights, brightness: t.brightness),
           children: [
-            const BackHeader(title: 'Sound & effects', subtitle: 'Audio feedback & water motion'),
+            const BackHeader(title: 'Sounds', subtitle: 'When you drink & when it reminds you'),
             _Section(
               id: 'drink',
               icon: Icons.local_drink_outlined,
@@ -84,6 +84,30 @@ class SoundEffectsScreen extends StatelessWidget {
                 onPlay: state.previewSound,
               ),
             ),
+          ],
+        );
+      },
+    );
+  }
+}
+
+/// What the water does, the people in it and the string lights.
+class EffectsScreen extends StatelessWidget {
+  const EffectsScreen({super.key, required this.state});
+
+  final AppState state;
+
+  @override
+  Widget build(BuildContext context) {
+    return ListenableBuilder(
+      listenable: state,
+      builder: (context, _) {
+        final t = SipTheme.of(context);
+        final s = state.settings;
+        return ThemedPage(
+          lights: StringLightsBar(setting: s.stringLights, brightness: t.brightness),
+          children: [
+            const BackHeader(title: 'Effects', subtitle: 'Water, people & lights'),
             _Section(
               id: 'effect',
               icon: Icons.waves_rounded,

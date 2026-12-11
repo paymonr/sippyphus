@@ -70,10 +70,12 @@ void main() {
         await tester.pumpAndSettle();
         expectLights(tab);
       }
-      await tapShown(tester, find.text('Sound & effects'));
-      expectLights('Sound & effects');
-      await tester.tap(find.byTooltip('Back'));
-      await tester.pumpAndSettle();
+      for (final row in ['Drink and reminder sounds', 'Water, people and lights']) {
+        await tapShown(tester, find.text(row));
+        expectLights(row);
+        await tester.tap(find.byTooltip('Back'));
+        await tester.pumpAndSettle();
+      }
       await tester.tap(find.text('History').last);
       await tester.pumpAndSettle();
       await tapShown(tester, find.byKey(const ValueKey('day-2026-12-09')));

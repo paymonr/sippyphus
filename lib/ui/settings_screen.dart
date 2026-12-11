@@ -300,14 +300,24 @@ class SettingsScreen extends StatelessWidget {
             ),
           ),
         ]),
-        ...group('Sound & effects', [
+        ...group('Sounds', [
           ListTile(
             leading: const Icon(Icons.graphic_eq_rounded),
-            title: const Text('Sound & effects'),
-            subtitle: Text('${s.drinkSound?.displayName ?? 'Off'} · ${s.waterEffect.displayName}'),
+            title: const Text('Drink and reminder sounds'),
+            subtitle: Text('Drinks: ${s.drinkSound?.displayName ?? 'Off'} · '
+                'Reminders: ${s.reminderSound?.displayName ?? 'Phone default'}'),
             trailing: const Icon(Icons.chevron_right_rounded),
-            onTap: () => Navigator.of(context)
-                .push(MaterialPageRoute<void>(builder: (_) => SoundEffectsScreen(state: state))),
+            onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => SoundsScreen(state: state))),
+          ),
+        ]),
+        ...group('Effects', [
+          ListTile(
+            leading: const Icon(Icons.waves_rounded),
+            title: const Text('Water, people and lights'),
+            subtitle: Text('${s.waterEffect.displayName} · ${_count(s.swimmers, 'swimmer')}, '
+                '${_count(s.floaters, 'floater')}'),
+            trailing: const Icon(Icons.chevron_right_rounded),
+            onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => EffectsScreen(state: state))),
           ),
         ]),
         ...group('Backup', [
@@ -406,3 +416,5 @@ class LookSwatch extends StatelessWidget {
     );
   }
 }
+
+String _count(int n, String one) => '$n ${n == 1 ? one : '${one}s'}';

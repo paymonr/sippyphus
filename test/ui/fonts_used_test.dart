@@ -55,12 +55,16 @@ void main() {
           await tester.pumpAndSettle();
           used.addAll(fontsOnScreen(tester));
         }
-        final se = find.text('Sound & effects');
-        await tester.ensureVisible(se);
-        await tester.pumpAndSettle();
-        await tester.tap(se);
-        await tester.pumpAndSettle();
-        used.addAll(fontsOnScreen(tester));
+        for (final row in ['Drink and reminder sounds', 'Water, people and lights']) {
+          final se = find.text(row);
+          await tester.ensureVisible(se);
+          await tester.pumpAndSettle();
+          await tester.tap(se);
+          await tester.pumpAndSettle();
+          used.addAll(fontsOnScreen(tester));
+          await tester.tap(find.byTooltip('Back'));
+          await tester.pumpAndSettle();
+        }
 
         final wrong = [
           for (final u in used)

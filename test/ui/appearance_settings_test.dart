@@ -21,9 +21,9 @@ Future<void> tapShown(WidgetTester tester, Finder f) async {
   await tester.pumpAndSettle();
 }
 
-Future<void> openSoundEffects(WidgetTester tester) async {
+Future<void> openEffects(WidgetTester tester) async {
   await openSettings(tester);
-  await tapShown(tester, find.text('Sound & effects'));
+  await tapShown(tester, find.text('Water, people and lights'));
 }
 
 SipTheme themeOf(WidgetTester tester, Type screen) =>
@@ -61,7 +61,7 @@ void main() {
   testWidgets('water effect choice is saved', (tester) async {
     final h = await Harness.create();
     await pumpApp(tester, h);
-    await openSoundEffects(tester);
+    await openEffects(tester);
     expect(find.text('What the water does when you log a drink. Still also turns off the moving waves.'),
         findsOneWidget);
     await tapShown(tester, find.text('Bubbles'));
@@ -72,7 +72,7 @@ void main() {
   testWidgets('swimmers stepper goes 3→4 and stops at 8 and 0', (tester) async {
     final h = await Harness.create();
     await pumpApp(tester, h);
-    await openSoundEffects(tester);
+    await openEffects(tester);
     final more = find.byTooltip('More swimmers'), fewer = find.byTooltip('Fewer swimmers');
     await tapShown(tester, more);
     expect(h.state.settings.swimmers, 4);
@@ -95,7 +95,7 @@ void main() {
   testWidgets('string lights choice is saved and the note is shown', (tester) async {
     final h = await Harness.create();
     await pumpApp(tester, h);
-    await openSoundEffects(tester);
+    await openEffects(tester);
     await tapShown(tester, find.text('Warm yellow'));
     expect(h.state.settings.stringLights, StringLights.warmYellow);
     expect(h.repo.settings.stringLights, StringLights.warmYellow);
@@ -113,9 +113,9 @@ void main() {
     }
     await tester.scrollUntilVisible(find.textContaining('Version '), 100, scrollable: find.byType(Scrollable).first);
     expect(find.textContaining('GNU GPL'), findsOneWidget);
-    await tester.scrollUntilVisible(find.text('Sound & effects'), -100, scrollable: find.byType(Scrollable).first);
-    await tapShown(tester, find.text('Sound & effects'));
-    expect(find.byType(SoundEffectsScreen), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('Drink and reminder sounds'), -100, scrollable: find.byType(Scrollable).first);
+    await tapShown(tester, find.text('Drink and reminder sounds'));
+    expect(find.byType(SoundsScreen), findsOneWidget);
     expect(find.text('Drink sound'), findsOneWidget);
     await tester.scrollUntilVisible(find.text('Reminder sound'), 100, scrollable: find.byType(Scrollable).first);
     expect(find.text('Reminder sound'), findsOneWidget);
@@ -139,18 +139,24 @@ void main() {
       expect(tester.takeException(), isNull);
       await tester.fling(find.byType(Scrollable).first, const Offset(0, 6000), 3000);
       await tester.pumpAndSettle();
-      await tapShown(tester, find.text('Sound & effects'));
-      expect(tester.takeException(), isNull);
-      await tester.fling(find.byType(Scrollable).first, const Offset(0, -6000), 3000);
-      await tester.pumpAndSettle();
-      expect(tester.takeException(), isNull);
+      for (final row in ['Drink and reminder sounds', 'Water, people and lights']) {
+        await tapShown(tester, find.text(row));
+        expect(tester.takeException(), isNull);
+        await tester.fling(find.byType(Scrollable).first, const Offset(0, -6000), 3000);
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull, reason: row);
+        await tester.fling(find.byType(Scrollable).first, const Offset(0, 6000), 3000);
+        await tester.pumpAndSettle();
+        await tester.tap(find.byTooltip('Back'));
+        await tester.pumpAndSettle();
+      }
     });
   }
 
   testWidgets('two quick taps on a stepper count twice', (tester) async {
     final h = await Harness.create();
     await pumpApp(tester, h);
-    await openSoundEffects(tester);
+    await openEffects(tester);
     final more = find.byTooltip('More floaters');
     await tester.ensureVisible(more);
     await tester.pumpAndSettle();
@@ -172,5 +178,42 @@ void main() {
     expect(find.text('Deep'), findsOneWidget);
     expect(find.text('Hill'), findsOneWidget);
     expect(find.text('Flask'), findsOneWidget);
+  });
+
+  testWidgets('Settings has a Sounds section and an Effects section, each with its own page', (tester) async {
+    final h = await Harness.create();
+    await pumpApp(tester, h);
+    await openSettings(tester);
+    await tester.scrollUntilVisible(find.text('SOUNDS'), 100, scrollable: find.byType(Scrollable).first);
+    expect(find.text('SOUNDS'), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('EFFECTS'), 100, scrollable: find.byType(Scrollable).first);
+    expect(find.text('EFFECTS'), findsOneWidget);
+    expect(find.text('Sound & effects'), findsNothing);
+
+    await tapShown(tester, find.text('Water, people and lights'));
+    expect(find.byType(EffectsScreen), findsOneWidget);
+    for (final id in ['effect', 'people', 'lights']) {
+      await tester.scrollUntilVisible(find.byKey(ValueKey('section-$id')), 100, scrollable: find.byType(Scrollable).first);
+      expect(find.byKey(ValueKey('section-$id')), findsOneWidget, reason: id);
+    }
+    expect(find.byKey(const ValueKey('section-drink')), findsNothing);
+    await tester.tap(find.byTooltip('Back'));
+    await tester.pumpAndSettle();
+
+    await tapShown(tester, find.text('Drink and reminder sounds'));
+    expect(find.byType(SoundsScreen), findsOneWidget);
+    expect(find.byKey(const ValueKey('section-drink')), findsOneWidget);
+    await tester.scrollUntilVisible(find.byKey(const ValueKey('section-reminder')), 100, scrollable: find.byType(Scrollable).first);
+    expect(find.byKey(const ValueKey('section-effect')), findsNothing);
+    expect(find.byKey(const ValueKey('section-people')), findsNothing);
+  });
+
+  testWidgets('the Effects row says the water effect and how many people are in the water', (tester) async {
+    final h = await Harness.create();
+    await h.state.updateSettings(h.state.settings.copyWith(swimmers: 1, floaters: 4, waterEffect: WaterEffect.bubbles));
+    await pumpApp(tester, h);
+    await openSettings(tester);
+    await tester.scrollUntilVisible(find.text('Water, people and lights'), 100, scrollable: find.byType(Scrollable).first);
+    expect(find.text('Bubbles · 1 swimmer, 4 floaters'), findsOneWidget);
   });
 }
