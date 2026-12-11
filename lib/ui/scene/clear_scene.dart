@@ -5,7 +5,7 @@ import '../theme/sip_theme.dart';
 import 'people.dart';
 import 'waves.dart';
 
-/// Clear day: a round glass flask with a neck, filling from the bottom, the
+/// Flask: a round glass flask with a neck, filling from the bottom, the
 /// percentage on a pill in the middle.
 class ClearScene extends StatelessWidget {
   const ClearScene({super.key, required this.fraction, required this.people, required this.effect, required this.burstCount});

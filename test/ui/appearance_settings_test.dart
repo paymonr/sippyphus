@@ -171,5 +171,6 @@ void main() {
     }
     expect(find.text('Deep'), findsOneWidget);
     expect(find.text('Hill'), findsOneWidget);
+    expect(find.text('Flask'), findsOneWidget);
   });
 }

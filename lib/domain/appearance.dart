@@ -2,7 +2,7 @@
 enum Look {
   deep('deep', 'Deep'),
   hill('hill', 'Hill'),
-  clear('clear', 'Clear day'),
+  clear('clear', 'Flask'),
   pool('pool', 'Pool');
 
   const Look(this.storageName, this.displayName);

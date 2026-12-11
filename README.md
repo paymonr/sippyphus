@@ -8,7 +8,7 @@ A private, open-source water tracker for Android (iOS later), built with Flutter
 
 ## Features
 
-- **Four looks**: Deep, Hill, Clear day and Pool, each with its own scene, colours, fonts and charts. Each comes **light or dark**, or follows your phone.
+- **Four looks**: Deep, Hill, Flask and Pool, each with its own scene, colours, fonts and charts. Each comes **light or dark**, or follows your phone.
 - **Water that moves**: pick what happens when you log a drink (Tide, Ripple, Bubbles, Splash or Still), and how many tiny swimmers and floaters (0 to 8 each) keep you company. With your phone's *Remove animations* setting on, everything holds still.
 - **String lights** along the top of the screen, Colourful or Warm yellow (or Off): they glow in dark mode; in light mode the bulbs are off.
 - **One-tap logging** with up to four quick-add buttons (amounts are yours to set) plus custom amounts at the time you actually drank them; undo, edit or delete any drink.
