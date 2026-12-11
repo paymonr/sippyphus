@@ -1,0 +1,324 @@
+import 'dart:async';
+
+import 'package:material_ui/material_ui.dart';
+
+import '../domain/appearance.dart';
+import '../domain/models.dart';
+import '../domain/sounds.dart';
+import '../state/app_state.dart';
+import 'scene/people.dart';
+import 'scene/scene_clock.dart';
+import 'scene/string_lights.dart';
+import 'scene/waves.dart';
+import 'theme/sip_theme.dart';
+import 'widgets/sound_picker.dart';
+import 'widgets/themed.dart';
+
+const _effectDescriptions = {
+  WaterEffect.tide: 'The waterline rises with a soft glow',
+  WaterEffect.ripple: 'Rings spread across the surface',
+  WaterEffect.bubbles: 'Bubbles rise to the top',
+  WaterEffect.splash: 'A drop falls in and splashes',
+  WaterEffect.still: 'No motion',
+};
+
+const _lightDescriptions = {
+  StringLights.colourful: 'Amber, coral, mint, blue and pink',
+  StringLights.warmYellow: 'One cosy golden glow',
+  StringLights.off: 'No lights',
+};
+
+/// Drink and reminder sounds, the water effect, the people in the water and
+/// the string lights.
+class SoundEffectsScreen extends StatelessWidget {
+  const SoundEffectsScreen({super.key, required this.state});
+
+  final AppState state;
+
+  Future<void> _pickDrinkSound(AppSound? sound) async {
+    final s = state.settings;
+    await state.updateSettings(sound == null ? s.copyWith(clearDrinkSound: true) : s.copyWith(drinkSound: sound));
+    if (sound != null) await state.previewSound(sound);
+  }
+
+  Future<void> _pickReminderSound(AppSound? sound) async {
+    final s = state.settings;
+    await state.updateSettings(sound == null ? s.copyWith(clearReminderSound: true) : s.copyWith(reminderSound: sound));
+    if (sound != null) await state.previewSound(sound);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return ListenableBuilder(
+      listenable: state,
+      builder: (context, _) {
+        final t = SipTheme.of(context);
+        final s = state.settings;
+        return ThemedPage(
+          lights: StringLightsBar(setting: s.stringLights, brightness: t.brightness),
+          children: [
+            Row(children: [
+              IconButton(
+                tooltip: 'Back',
+                icon: const Icon(Icons.arrow_back_rounded),
+                color: t.text,
+                onPressed: () => Navigator.of(context).maybePop(),
+              ),
+              const SizedBox(width: 4),
+              Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Semantics(header: true, child: Text('Sound & effects', style: t.display(26))),
+                  Text('Audio feedback & water motion', style: t.body(13, color: t.muted)),
+                ]),
+              ),
+            ]),
+            _Section(
+              id: 'drink',
+              icon: Icons.local_drink_outlined,
+              title: 'Drink sound',
+              note: 'Plays when you log a drink.',
+              child: SoundList(
+                noneLabel: 'Off',
+                noneDescription: 'Silent',
+                current: s.drinkSound,
+                onPick: _pickDrinkSound,
+                onPlay: state.previewSound,
+              ),
+            ),
+            _Section(
+              id: 'reminder',
+              icon: Icons.notifications_active_outlined,
+              title: 'Reminder sound',
+              note: 'Plays with each drink reminder, at your phone’s notification volume.',
+              child: SoundList(
+                noneLabel: 'Phone default',
+                noneDescription: 'Your notification sound',
+                current: s.reminderSound,
+                onPick: _pickReminderSound,
+                onPlay: state.previewSound,
+              ),
+            ),
+            _Section(
+              id: 'effect',
+              icon: Icons.waves_rounded,
+              title: 'Water effect',
+              note: 'What the water does when you log a drink. Still also turns off the moving waves.',
+              child: RadioGroup<WaterEffect>(
+                groupValue: s.waterEffect,
+                onChanged: (e) => state.updateSettings(state.settings.copyWith(waterEffect: e)),
+                child: Column(children: [
+                  for (final e in WaterEffect.values)
+                    RadioListTile<WaterEffect>(
+                      value: e,
+                      title: Text(e.displayName),
+                      subtitle: Text(_effectDescriptions[e]!),
+                      secondary: EffectPreview(effect: e),
+                    ),
+                ]),
+              ),
+            ),
+            _Section(
+              id: 'people',
+              icon: Icons.pool_rounded,
+              title: 'People in the water',
+              note: 'Tiny people keep you company in the water. Everyone gets random colours each time you open the app.',
+              child: Column(children: [
+                _Stepper(
+                  name: 'Swimmers',
+                  description: 'Doing laps along the waterline',
+                  value: s.swimmers,
+                  onChanged: (n) => state.updateSettings(state.settings.copyWith(swimmers: n)),
+                ),
+                Divider(height: 1, color: t.cardBorder.withValues(alpha: .5)),
+                _Stepper(
+                  name: 'Floaters',
+                  description: 'Lounging in tubes, on floats and in arm floaties',
+                  value: s.floaters,
+                  onChanged: (n) => state.updateSettings(state.settings.copyWith(floaters: n)),
+                ),
+              ]),
+            ),
+            _Section(
+              id: 'lights',
+              icon: Icons.light_outlined,
+              title: 'String lights',
+              note: 'A strand of little lights along the top of the screen. They glow in dark mode; in light mode the bulbs are off.',
+              child: RadioGroup<StringLights>(
+                groupValue: s.stringLights,
+                onChanged: (l) => state.updateSettings(state.settings.copyWith(stringLights: l)),
+                child: Column(children: [
+                  for (final l in StringLights.values)
+                    RadioListTile<StringLights>(
+                      value: l,
+                      title: Text(l.displayName),
+                      subtitle: Text(_lightDescriptions[l]!),
+                      secondary: _BulbSample(l),
+                    ),
+                ]),
+              ),
+            ),
+          ],
+        );
+      },
+    );
+  }
+}
+
+class _Section extends StatelessWidget {
+  const _Section({required this.id, required this.icon, required this.title, required this.note, required this.child});
+  final String id, title, note;
+  final IconData icon;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = SipTheme.of(context);
+    return Column(key: ValueKey('section-$id'), crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      Row(children: [
+        Icon(icon, size: 18, color: t.accent),
+        const SizedBox(width: 8),
+        Expanded(
+          child: Semantics(header: true, child: Text(title, style: t.display(18, weight: FontWeight.w600))),
+        ),
+      ]),
+      const SizedBox(height: 4),
+      Text(note, style: t.body(13, color: t.muted)),
+      const SizedBox(height: 8),
+      SipCard(padding: const EdgeInsets.symmetric(vertical: 4), child: child),
+    ]);
+  }
+}
+
+class _Stepper extends StatelessWidget {
+  const _Stepper({required this.name, required this.description, required this.value, required this.onChanged});
+  final String name, description;
+  final int value;
+  final ValueChanged<int> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = SipTheme.of(context);
+    final lower = name.toLowerCase();
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 8, 8, 8),
+      child: Row(children: [
+        Expanded(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(name, style: t.body(15, weight: FontWeight.w600)),
+            Text(description, style: t.body(12, color: t.muted)),
+          ]),
+        ),
+        IconButton(
+          tooltip: 'Fewer $lower',
+          icon: const Icon(Icons.remove_rounded),
+          color: t.accent,
+          onPressed: value > AppSettings.minPeople ? () => onChanged(value - 1) : null,
+        ),
+        Semantics(
+          liveRegion: true,
+          label: '$name: $value',
+          child: ExcludeSemantics(
+            child: SizedBox(
+              width: 28,
+              child: Text('$value', textAlign: TextAlign.center, style: t.display(20)),
+            ),
+          ),
+        ),
+        IconButton(
+          tooltip: 'More $lower',
+          icon: const Icon(Icons.add_rounded),
+          color: t.accent,
+          onPressed: value < AppSettings.maxPeople ? () => onChanged(value + 1) : null,
+        ),
+      ]),
+    );
+  }
+}
+
+/// Five sample bulbs, lit as the strand would be in dark mode.
+class _BulbSample extends StatelessWidget {
+  const _BulbSample(this.lights);
+  final StringLights lights;
+
+  @override
+  Widget build(BuildContext context) {
+    if (lights == StringLights.off) return const SizedBox(width: 62);
+    final colours = lights == StringLights.warmYellow ? warmBulbs : colourfulBulbs;
+    return ExcludeSemantics(
+      child: SizedBox(
+        width: 62,
+        child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+          for (var i = 0; i < 5; i++)
+            Container(
+              width: 9,
+              height: 9,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: colours[i % colours.length].bulb,
+                boxShadow: [BoxShadow(color: colours[i % colours.length].glow, blurRadius: 5)],
+              ),
+            ),
+        ]),
+      ),
+    );
+  }
+}
+
+/// A small tank of water showing [effect] every few seconds.
+class EffectPreview extends StatefulWidget {
+  const EffectPreview({super.key, required this.effect});
+  final WaterEffect effect;
+
+  @override
+  State<EffectPreview> createState() => _EffectPreviewState();
+}
+
+class _EffectPreviewState extends State<EffectPreview> {
+  Timer? _timer;
+  int _bursts = 0;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final animate = !MediaQuery.disableAnimationsOf(context) && widget.effect != WaterEffect.still;
+    if (animate && _timer == null) {
+      _timer = Timer.periodic(const Duration(milliseconds: 2600), (_) => setState(() => _bursts++));
+    } else if (!animate) {
+      _timer?.cancel();
+      _timer = null;
+    }
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = SipTheme.of(context);
+    return ExcludeSemantics(
+      child: Container(
+        width: 56,
+        height: 44,
+        clipBehavior: Clip.antiAlias,
+        decoration: BoxDecoration(
+          color: t.chip,
+          borderRadius: BorderRadius.circular(10),
+          border: Border.all(color: t.cardBorder, width: t.borderWidth),
+        ),
+        child: SceneClock(
+          active: widget.effect != WaterEffect.still,
+          child: WaterLayers(
+            level: .55,
+            style: WaveStyle.clear,
+            people: const People(swimmers: [], floaters: []),
+            effect: widget.effect,
+            burstCount: _bursts,
+          ),
+        ),
+      ),
+    );
+  }
+}

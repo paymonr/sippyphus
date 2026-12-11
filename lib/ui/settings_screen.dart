@@ -3,13 +3,17 @@ import 'package:material_ui/material_ui.dart';
 import '../app.dart';
 import '../backup/backup_codec.dart';
 import '../backup/backup_files.dart';
+import '../domain/appearance.dart';
 import '../domain/models.dart';
 import '../domain/units.dart';
 import '../state/app_state.dart';
 import '../update/update_controller.dart';
 import 'format.dart';
 import 'widgets/amount_dialog.dart';
-import 'widgets/sound_picker.dart';
+import 'scene/string_lights.dart';
+import 'sound_effects_screen.dart';
+import 'theme/sip_theme.dart';
+import 'widgets/themed.dart';
 
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen(
@@ -67,34 +71,6 @@ class SettingsScreen extends StatelessWidget {
   Future<void> _removeQuick(int index) async {
     final list = [..._s.quickAddMl]..removeAt(index);
     await state.updateSettings(_s.copyWith(quickAddMl: list));
-  }
-
-  Future<void> _pickDrinkSound(BuildContext context) async {
-    final choice = await showSoundPicker(context,
-        title: 'Drink sound',
-        noneLabel: 'Off',
-        current: _s.drinkSound,
-        onPlay: state.previewSound);
-    if (choice == null) return;
-    final sound = choice.sound;
-    await state.updateSettings(sound == null
-        ? _s.copyWith(clearDrinkSound: true)
-        : _s.copyWith(drinkSound: sound));
-    if (sound != null) await state.previewSound(sound);
-  }
-
-  Future<void> _pickReminderSound(BuildContext context) async {
-    final choice = await showSoundPicker(context,
-        title: 'Reminder sound',
-        noneLabel: 'Phone default',
-        current: _s.reminderSound,
-        onPlay: state.previewSound);
-    if (choice == null) return;
-    final sound = choice.sound;
-    await state.updateSettings(sound == null
-        ? _s.copyWith(clearReminderSound: true)
-        : _s.copyWith(reminderSound: sound));
-    if (sound != null) await state.previewSound(sound);
   }
 
   Future<void> _toggleReminders(BuildContext context, bool on) async {
@@ -186,25 +162,27 @@ class SettingsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final t = SipTheme.of(context);
     final s = _s;
     final r = s.reminders;
     final unit = s.unit;
     String time(int m) =>
         formatTime(context, DateTime(2000, 1, 1, m ~/ 60, m % 60));
-    Widget header(String t) => Padding(
-          padding: const EdgeInsets.fromLTRB(16, 24, 16, 4),
-          child: Text(t,
-              style: Theme.of(context)
-                  .textTheme
-                  .titleSmall
-                  ?.copyWith(color: Theme.of(context).colorScheme.primary)),
-        );
-    return Scaffold(
-      appBar: AppBar(title: const Text('Settings')),
-      body: ListView(
-        padding: const EdgeInsets.only(bottom: 32),
-        children: [
-          header('Goal'),
+    final divider = Divider(height: 1, indent: 16, endIndent: 16, color: t.cardBorder.withValues(alpha: .5));
+    List<Widget> group(String title, List<Widget> rows) => [
+          SectionLabel(title),
+          SipCard(
+            padding: const EdgeInsets.symmetric(vertical: 4),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              for (var i = 0; i < rows.length; i++) ...[if (i > 0) divider, rows[i]],
+            ]),
+          ),
+        ];
+    return ThemedPage(
+      lights: StringLightsBar(setting: s.stringLights, brightness: t.brightness),
+      children: [
+        Semantics(header: true, child: Text('Settings', style: t.display(28))),
+        ...group('Goal & units', [
           ListTile(
             leading: const Icon(Icons.flag_outlined),
             title: const Text('Daily goal'),
@@ -215,6 +193,7 @@ class SettingsScreen extends StatelessWidget {
             leading: const Icon(Icons.straighten),
             title: const Text('Units'),
             trailing: SegmentedButton<VolumeUnit>(
+              showSelectedIcon: false,
               segments: const [
                 ButtonSegment(value: VolumeUnit.ml, label: Text('ml')),
                 ButtonSegment(value: VolumeUnit.flOz, label: Text('fl oz')),
@@ -224,7 +203,8 @@ class SettingsScreen extends StatelessWidget {
                   state.updateSettings(s.copyWith(unit: v.first)),
             ),
           ),
-          header('Quick-add buttons'),
+        ]),
+        ...group('Quick add', [
           for (var i = 0; i < s.quickAddMl.length; i++)
             ListTile(
               key: ValueKey('quick-$i'),
@@ -244,7 +224,8 @@ class SettingsScreen extends StatelessWidget {
               title: const Text('Add button'),
               onTap: () => _editQuick(context, null),
             ),
-          header('Reminders'),
+        ]),
+        ...group('Reminders', [
           SwitchListTile(
             secondary: const Icon(Icons.notifications_outlined),
             title: const Text('Remind me to drink'),
@@ -257,6 +238,7 @@ class SettingsScreen extends StatelessWidget {
               title: const Text('Every'),
               trailing: DropdownButton<int>(
                 value: r.intervalHours,
+                dropdownColor: t.card,
                 items: [
                   for (var h = AppSettings.minIntervalHours;
                       h <= AppSettings.maxIntervalHours;
@@ -280,20 +262,55 @@ class SettingsScreen extends StatelessWidget {
               onTap: () => _pickTime(context, false),
             ),
           ],
-          header('Sounds'),
-          ListTile(
-            leading: const Icon(Icons.local_drink_outlined),
-            title: const Text('Drink sound'),
-            subtitle: Text(s.drinkSound?.displayName ?? 'Off'),
-            onTap: () => _pickDrinkSound(context),
+        ]),
+        ...group('Appearance', [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+            child: Text('Theme', style: t.body(15, weight: FontWeight.w600)),
           ),
-          ListTile(
-            leading: const Icon(Icons.notifications_active_outlined),
-            title: const Text('Reminder sound'),
-            subtitle: Text(s.reminderSound?.displayName ?? 'Phone default'),
-            onTap: () => _pickReminderSound(context),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(12, 4, 12, 12),
+            child: Row(children: [
+              for (final look in Look.values)
+                Expanded(
+                  child: LookSwatch(
+                    look: look,
+                    selected: look == s.look,
+                    onTap: () => state.updateSettings(state.settings.copyWith(look: look)),
+                  ),
+                ),
+            ]),
           ),
-          header('Backup'),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+            child: Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: 12,
+              runSpacing: 8,
+              children: [
+                Text('Light or dark', style: t.body(15, weight: FontWeight.w600)),
+                RangeSwitch<BrightnessPref>(
+                  options: BrightnessPref.values,
+                  label: (b) => b.displayName,
+                  selected: s.brightness,
+                  onChanged: (b) => state.updateSettings(state.settings.copyWith(brightness: b)),
+                ),
+              ],
+            ),
+          ),
+        ]),
+        ...group('Sound & effects', [
+          ListTile(
+            leading: const Icon(Icons.graphic_eq_rounded),
+            title: const Text('Sound & effects'),
+            subtitle: Text('${s.drinkSound?.displayName ?? 'Off'} · ${s.waterEffect.displayName}'),
+            trailing: const Icon(Icons.chevron_right_rounded),
+            onTap: () => Navigator.of(context)
+                .push(MaterialPageRoute<void>(builder: (_) => SoundEffectsScreen(state: state))),
+          ),
+        ]),
+        ...group('Backup', [
           ListTile(
             leading: const Icon(Icons.upload_file),
             title: const Text('Export backup'),
@@ -306,7 +323,8 @@ class SettingsScreen extends StatelessWidget {
             subtitle: const Text('Replaces all current data'),
             onTap: () => _import(context),
           ),
-          header('Updates'),
+        ]),
+        ...group('Updates', [
           SwitchListTile(
             secondary: const Icon(Icons.system_update_outlined),
             title: const Text('Check for updates automatically'),
@@ -319,14 +337,71 @@ class SettingsScreen extends StatelessWidget {
             title: const Text('Check for updates'),
             onTap: () => _checkUpdates(context),
           ),
-          header('About'),
+        ]),
+        ...group('About', [
           ListTile(
             leading: const Icon(Icons.info_outline),
             title: Text('Version ${updates.current}'),
             subtitle: const SelectableText(
                 'Free software under the GNU GPL v3.0 or later.\n$sourceUrl'),
           ),
-        ],
+        ]),
+      ],
+    );
+  }
+}
+
+/// One look as a small picture of its background and water, with its name.
+class LookSwatch extends StatelessWidget {
+  const LookSwatch({super.key, required this.look, required this.selected, required this.onTap});
+  final Look look;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = SipTheme.of(context);
+    final p = SipTheme.resolve(look, t.brightness);
+    return Semantics(
+      key: ValueKey('look-${look.name}'),
+      selected: selected,
+      button: true,
+      label: look.displayName,
+      excludeSemantics: true,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(14),
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.all(4),
+          child: Column(children: [
+            Container(
+              height: 52,
+              clipBehavior: Clip.antiAlias,
+              decoration: BoxDecoration(
+                gradient: p.background,
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: selected ? t.accent : t.cardBorder, width: selected ? 2.5 : 1),
+              ),
+              alignment: Alignment.bottomCenter,
+              child: Container(
+                height: 22,
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: p.waterStops,
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(height: 6),
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(look.displayName,
+                  style: t.body(12, weight: selected ? FontWeight.w700 : FontWeight.w500, color: selected ? t.text : t.muted)),
+            ),
+          ]),
+        ),
       ),
     );
   }
