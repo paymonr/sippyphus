@@ -144,4 +144,15 @@ void main() {
             epsilon: .01));
     await tester.pump(const Duration(seconds: 1));
   });
+
+  test('the hill\'s dashed contour is laid out once, 5 px dashes every 10 px', () {
+    final g = HillGeometry(390);
+    expect(identical(g.dashedContour, g.dashedContour), isTrue);
+    final length = g.contour.computeMetrics().fold<double>(0, (s, m) => s + m.length);
+    final dashes = g.dashedContour.computeMetrics().toList();
+    expect(dashes.length, (length / 10).ceil());
+    for (final d in dashes.take(dashes.length - 1)) {
+      expect(d.length, moreOrLessEquals(5, epsilon: .01));
+    }
+  });
 }

@@ -150,6 +150,17 @@ class HillGeometry {
   final double width, k;
   late final Path hill, contour, ridge, track, ridgeTrack;
   late final ui.PathMetric trackMetric, ridgeMetric;
+
+  /// [contour] as 5 px dashes every 10 px, cut once rather than every frame.
+  late final Path dashedContour = () {
+    final dashes = Path();
+    for (final m in contour.computeMetrics()) {
+      for (var d = 0.0; d < m.length; d += 10) {
+        dashes.addPath(m.extractPath(d, d + 5), Offset.zero);
+      }
+    }
+    return dashes;
+  }();
   late final double flagY;
 
   static const _x0 = 14.0, _x1 = 316.0, _base = 208.0, _top = 56.0, _r = 17.0;
@@ -222,11 +233,7 @@ class _HillPainter extends CustomPainter {
         fill(dark ? const Color(0xFF3E2E14) : const Color(0xFFE8D6BC)));
     canvas.drawPath(g.hill, fill(dark ? const Color(0xFF523A12) : const Color(0xFFD8BF9B)));
     final contour = dark ? const Color(0xFF674B1F) : const Color(0xFFC9AD86);
-    for (final m in g.contour.computeMetrics()) {
-      for (var d = 0.0; d < m.length; d += 10) {
-        canvas.drawPath(m.extractPath(d, d + 5), stroke(contour.withValues(alpha: .75), 1.4)..strokeCap = StrokeCap.butt);
-      }
-    }
+    canvas.drawPath(g.dashedContour, stroke(contour.withValues(alpha: .75), 1.4)..strokeCap = StrokeCap.butt);
     canvas.drawPath(g.ridge, stroke(dark ? const Color(0xFF8E6D44) : const Color(0xFFB0926E), 2.5));
     if (p > 0) canvas.drawPath(g.ridgeMetric.extractPath(0, g.ridgeMetric.length * p), stroke(theme.primary, 3.5));
 
