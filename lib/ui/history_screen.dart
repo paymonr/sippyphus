@@ -32,7 +32,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
     final start = (first == null || first > today) ? today : first;
     final all = state.summaries(start, today).reversed.toList();
     final shown = state.summaries(today.addDays(1 - _days), today);
-    final figures = rangeFigures(shown, today);
+    final figures = rangeFigures(shown, today, firstDay: first);
     return ThemedPage(
       lights: StringLightsBar(setting: state.settings.stringLights, brightness: t.brightness),
       // Built as they scroll into view: two years of history is 730 rows.

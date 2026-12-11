@@ -79,8 +79,9 @@ void main() {
     await pumpApp(tester, h);
     await openHistory(tester);
     expect(find.text('Daily average'), findsOneWidget);
-    expect(find.text('429 ml'), findsOneWidget); // 3000 ml over 7 days
-    expect(find.text('Goal met 1 of 7 days'), findsOneWidget);
+    // Dec 8 and 9: nothing before the first drink, and today isn't met yet.
+    expect(find.text('1.25 L'), findsOneWidget);
+    expect(find.text('Goal met 1 of 2 days'), findsOneWidget);
   });
 
   testWidgets('switching to 30 days updates the figures', (tester) async {
@@ -91,8 +92,8 @@ void main() {
     await openHistory(tester);
     await tester.tap(find.text('30 days'));
     await tester.pumpAndSettle();
-    expect(find.text('100 ml'), findsOneWidget);
-    expect(find.text('Goal met 1 of 30 days'), findsOneWidget);
+    expect(find.text('1.25 L'), findsOneWidget);
+    expect(find.text('Goal met 1 of 2 days'), findsOneWidget);
   });
 
   for (final look in Look.values) {

@@ -147,9 +147,14 @@ class RangeFigures {
   final int days;
 }
 
-/// Figures over [days], counting only days up to [today].
-RangeFigures rangeFigures(List<DaySummary> days, LocalDate today) {
-  final shown = days.where((d) => d.date <= today).toList();
+/// Figures over [days], counted the way Stats counts: from [firstDay] (the
+/// first drink; null means nothing logged) up to [today], and today only once
+/// its goal is met or when it is the only day.
+RangeFigures rangeFigures(List<DaySummary> days, LocalDate today, {required LocalDate? firstDay}) {
+  if (firstDay == null) return const RangeFigures(averageMl: 0, metDays: 0, days: 0);
+  final shown = days
+      .where((d) => d.date >= firstDay && d.date <= today && (d.date < today || d.goalMet || firstDay == today))
+      .toList();
   if (shown.isEmpty) return const RangeFigures(averageMl: 0, metDays: 0, days: 0);
   return RangeFigures(
     averageMl: (shown.fold<int>(0, (s, d) => s + d.totalMl) / shown.length).round(),

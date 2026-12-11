@@ -72,14 +72,36 @@ void main() {
       DaySummary(d(10), 2000, 2000),
       DaySummary(d(11), 0, 2000),
     ];
-    final r = rangeFigures(days, today);
+    final r = rangeFigures(days, today, firstDay: d(8));
     expect(r.days, 3);
     expect(r.metDays, 2);
     expect(r.averageMl, 1833);
   });
 
   test('range figures on an empty range are zero', () {
-    final r = rangeFigures([], today);
+    final r = rangeFigures([], today, firstDay: null);
+    expect([r.days, r.metDays, r.averageMl], [0, 0, 0]);
+  });
+
+  test('range figures skip days before the first drink, like Stats', () {
+    final days = [for (var n = 4; n <= 10; n++) DaySummary(d(n), n >= 8 ? 2000 : 0, 2000)];
+    final r = rangeFigures(days, today, firstDay: d(8));
+    expect([r.days, r.metDays, r.averageMl], [3, 3, 2000]);
+  });
+
+  test('range figures leave out today until its goal is met, like Stats', () {
+    final days = [DaySummary(d(8), 2000, 2000), DaySummary(d(9), 1000, 2000), DaySummary(d(10), 300, 2000)];
+    final r = rangeFigures(days, today, firstDay: d(8));
+    expect([r.days, r.metDays, r.averageMl], [2, 1, 1500]);
+  });
+
+  test('range figures count today when it is the only day', () {
+    final r = rangeFigures([DaySummary(d(10), 300, 2000)], today, firstDay: d(10));
+    expect([r.days, r.metDays, r.averageMl], [1, 0, 300]);
+  });
+
+  test('range figures with nothing logged are zero', () {
+    final r = rangeFigures([DaySummary(d(9), 0, 2000), DaySummary(d(10), 0, 2000)], today, firstDay: null);
     expect([r.days, r.metDays, r.averageMl], [0, 0, 0]);
   });
 }
