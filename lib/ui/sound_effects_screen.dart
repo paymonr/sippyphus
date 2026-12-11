@@ -266,14 +266,27 @@ class EffectPreview extends StatefulWidget {
 class _EffectPreviewState extends State<EffectPreview> {
   Timer? _timer;
   int _bursts = 0;
+  bool _motion = false;
+  AppLifecycleState? _app = WidgetsBinding.instance.lifecycleState;
+  late final AppLifecycleListener _lifecycle = AppLifecycleListener(onStateChange: (s) {
+    _app = s;
+    _sync();
+  });
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    final animate = !MediaQuery.disableAnimationsOf(context) && widget.effect != WaterEffect.still;
-    if (animate && _timer == null) {
-      _timer = Timer.periodic(const Duration(milliseconds: 2600), (_) => setState(() => _bursts++));
-    } else if (!animate) {
+    _lifecycle; // Starts listening.
+    _motion = !MediaQuery.disableAnimationsOf(context) && widget.effect != WaterEffect.still;
+    _sync();
+  }
+
+  /// Runs the timer only while there is motion to show and the app is on screen.
+  void _sync() {
+    final shown = _app != AppLifecycleState.paused && _app != AppLifecycleState.hidden;
+    if (_motion && shown) {
+      _timer ??= Timer.periodic(const Duration(milliseconds: 2600), (_) => setState(() => _bursts++));
+    } else {
       _timer?.cancel();
       _timer = null;
     }
@@ -281,6 +294,7 @@ class _EffectPreviewState extends State<EffectPreview> {
 
   @override
   void dispose() {
+    _lifecycle.dispose();
     _timer?.cancel();
     super.dispose();
   }
