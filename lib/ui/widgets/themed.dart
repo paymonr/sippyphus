@@ -6,18 +6,16 @@ import '../theme/sip_theme.dart';
 /// A screen in the look's style: its background, the string lights at the
 /// top, then [children] in a padded scrolling column.
 class ThemedPage extends StatelessWidget {
-  const ThemedPage({super.key, required this.lights, required this.children, this.floatingActionButton, this.appBar});
+  const ThemedPage({super.key, required this.lights, required this.children, this.floatingActionButton});
   final Widget lights;
   final List<Widget> children;
   final Widget? floatingActionButton;
-  final PreferredSizeWidget? appBar;
 
   @override
   Widget build(BuildContext context) {
     final t = SipTheme.of(context);
     return Scaffold(
       backgroundColor: t.background.colors.first,
-      appBar: appBar,
       floatingActionButton: floatingActionButton,
       body: DecoratedBox(
         decoration: BoxDecoration(gradient: t.look == Look.pool ? null : t.background),
@@ -25,9 +23,8 @@ class ThemedPage extends StatelessWidget {
           painter: t.look == Look.pool ? PoolTilesPainter(t.isDark) : null,
           child: SafeArea(
             bottom: false,
-            top: appBar == null,
             child: Column(children: [
-              if (appBar == null) lights,
+              lights,
               Expanded(
                 child: SingleChildScrollView(
                   padding: EdgeInsets.fromLTRB(20, 14, 20, floatingActionButton == null ? 24 : 96),
@@ -88,6 +85,33 @@ class SipCard extends StatelessWidget {
       ),
       child: Material(type: MaterialType.transparency, child: child),
     );
+  }
+}
+
+/// A pushed screen's heading: a back button, the title and an optional line under it.
+class BackHeader extends StatelessWidget {
+  const BackHeader({super.key, required this.title, this.subtitle});
+  final String title;
+  final String? subtitle;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = SipTheme.of(context);
+    return Row(children: [
+      IconButton(
+        tooltip: 'Back',
+        icon: const Icon(Icons.arrow_back_rounded),
+        color: t.text,
+        onPressed: () => Navigator.of(context).maybePop(),
+      ),
+      const SizedBox(width: 4),
+      Expanded(
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Semantics(header: true, child: Text(title, style: t.display(26))),
+          if (subtitle != null) Text(subtitle!, style: t.body(13, color: t.muted)),
+        ]),
+      ),
+    ]);
   }
 }
 

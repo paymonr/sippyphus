@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../domain/local_date.dart';
 import '../domain/units.dart';
 import '../state/app_state.dart';
+import 'scene/string_lights.dart';
 import 'theme/sip_theme.dart';
 import 'widgets/amount_dialog.dart';
 import 'widgets/entry_tile.dart';
@@ -32,11 +33,7 @@ class DayDetailScreen extends StatelessWidget {
         final entries = state.entriesOn(date);
         final fraction = s.goalMl > 0 ? s.totalMl / s.goalMl : 0.0;
         return ThemedPage(
-          lights: const SizedBox.shrink(),
-          appBar: AppBar(
-            backgroundColor: Colors.transparent,
-            title: Text(MaterialLocalizations.of(context).formatMediumDate(date.toLocalDateTime()), style: t.display(22)),
-          ),
+          lights: StringLightsBar(setting: state.settings.stringLights, brightness: t.brightness),
           floatingActionButton: FloatingActionButton.extended(
             onPressed: () => _add(context),
             backgroundColor: t.primary,
@@ -45,6 +42,7 @@ class DayDetailScreen extends StatelessWidget {
             label: Text('Add drink', style: t.body(14, weight: FontWeight.w700, color: t.onPrimary)),
           ),
           children: [
+            BackHeader(title: MaterialLocalizations.of(context).formatMediumDate(date.toLocalDateTime())),
             SipCard(
               child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                 Wrap(

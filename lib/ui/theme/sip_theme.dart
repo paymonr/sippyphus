@@ -86,6 +86,15 @@ class SipTheme extends ThemeExtension<SipTheme> {
         border: Border.all(color: cardBorder, width: borderWidth),
       );
 
+  /// [primary] where it reads as text on the card, else [accent]: Pool's
+  /// yellow is a fill colour, not a text colour.
+  Color get strong => _contrast(primary, card) >= 4.5 ? primary : accent;
+
+  static double _contrast(Color a, Color b) {
+    final la = a.computeLuminance(), lb = b.computeLuminance();
+    return (la > lb ? la + .05 : lb + .05) / (la > lb ? lb + .05 : la + .05);
+  }
+
   ThemeData toThemeData() {
     final scheme = ColorScheme.fromSeed(seedColor: primary, brightness: brightness).copyWith(
       primary: primary,
@@ -136,6 +145,9 @@ class SipTheme extends ThemeExtension<SipTheme> {
       cardTheme: CardThemeData(color: card, surfaceTintColor: Colors.transparent, shape: shape, elevation: 0),
       dividerTheme: DividerThemeData(color: cardBorder, thickness: 1),
       listTileTheme: ListTileThemeData(iconColor: accent, textColor: text),
+      textButtonTheme: TextButtonThemeData(style: ButtonStyle(foregroundColor: WidgetStatePropertyAll(strong))),
+      radioTheme: RadioThemeData(
+          fillColor: WidgetStateProperty.resolveWith((s) => s.contains(WidgetState.selected) ? strong : muted)),
       timePickerTheme: TimePickerThemeData(backgroundColor: card),
       datePickerTheme: DatePickerThemeData(backgroundColor: card, surfaceTintColor: Colors.transparent),
       extensions: [this],

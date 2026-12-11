@@ -79,4 +79,14 @@ void main() {
         })));
     expect(found.look, Look.pool);
   });
+
+  test('selected controls and text buttons stand out on the card', () {
+    for (final t in all) {
+      final d = t.toThemeData();
+      final radio = d.radioTheme.fillColor!.resolve({WidgetState.selected})!;
+      expect(contrast(radio, t.card), greaterThanOrEqualTo(3), reason: '${t.look} ${t.brightness} radio');
+      final button = d.textButtonTheme.style!.foregroundColor!.resolve({})!;
+      expect(contrast(button, t.card), greaterThanOrEqualTo(4.5), reason: '${t.look} ${t.brightness} text button');
+    }
+  });
 }

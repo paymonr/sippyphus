@@ -57,21 +57,7 @@ class SoundEffectsScreen extends StatelessWidget {
         return ThemedPage(
           lights: StringLightsBar(setting: s.stringLights, brightness: t.brightness),
           children: [
-            Row(children: [
-              IconButton(
-                tooltip: 'Back',
-                icon: const Icon(Icons.arrow_back_rounded),
-                color: t.text,
-                onPressed: () => Navigator.of(context).maybePop(),
-              ),
-              const SizedBox(width: 4),
-              Expanded(
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Semantics(header: true, child: Text('Sound & effects', style: t.display(26))),
-                  Text('Audio feedback & water motion', style: t.body(13, color: t.muted)),
-                ]),
-              ),
-            ]),
+            const BackHeader(title: 'Sound & effects', subtitle: 'Audio feedback & water motion'),
             _Section(
               id: 'drink',
               icon: Icons.local_drink_outlined,
