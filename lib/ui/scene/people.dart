@@ -138,17 +138,20 @@ double cssEaseInOut(double u) {
 }
 
 /// Draws everyone on the water. The surface is the bottom edge of the canvas;
-/// the lane runs from 8% to 92% of the width, as in the mockups.
+/// the lane runs from [laneStart] to [laneEnd] of the width (8% to 92% in Deep).
 class PeoplePainter extends CustomPainter {
-  PeoplePainter(this.people, this.t, this.waterColor);
+  PeoplePainter(this.people, this.t, this.waterColor, {this.laneStart = 0.08, this.laneEnd = 0.92});
   final People people;
   final double t;
   final Color waterColor;
 
+  /// Where the lane starts and ends, as fractions of the width.
+  final double laneStart, laneEnd;
+
   @override
   void paint(Canvas canvas, Size size) {
     final w = size.width, surface = size.height;
-    final a = w * 0.08, span = w * 0.84;
+    final a = w * laneStart, span = w * (laneEnd - laneStart);
     for (final s in people.swimmers) {
       final p = swimmerAt(s, t);
       final bob = -1.5 * _wave(t / s.bobSeconds);
@@ -290,5 +293,6 @@ class PeoplePainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(PeoplePainter old) => old.t != t || old.people != people || old.waterColor != waterColor;
+  bool shouldRepaint(PeoplePainter old) =>
+      old.t != t || old.people != people || old.waterColor != waterColor || old.laneStart != laneStart || old.laneEnd != laneEnd;
 }
