@@ -301,4 +301,29 @@ void main() {
     expect(find.text("Couldn't save that drink. Try again."), findsOneWidget);
     expectTotal(tester, '0 ml');
   });
+
+  testWidgets('the Added banner goes away by itself after 3 seconds', (tester) async {
+    final h = await Harness.create();
+    await pumpApp(tester, h);
+    await tapShown(tester, find.byKey(const ValueKey('quick-250')));
+    await tester.pumpAndSettle();
+    expect(find.text('Added 250 ml'), findsOneWidget);
+    await tester.pump(const Duration(milliseconds: 2500));
+    expect(find.text('Added 250 ml'), findsOneWidget);
+    await tester.pump(const Duration(milliseconds: 600));
+    await tester.pumpAndSettle();
+    expect(find.text('Added 250 ml'), findsNothing);
+  });
+
+  testWidgets('the Deleted banner goes away by itself after 4 seconds', (tester) async {
+    final h = await Harness.create();
+    await h.state.addDrink(250);
+    await pumpApp(tester, h);
+    await tapShown(tester, find.byTooltip('Delete'));
+    await tester.pumpAndSettle();
+    expect(find.text('Deleted 250 ml'), findsOneWidget);
+    await tester.pump(const Duration(milliseconds: 4100));
+    await tester.pumpAndSettle();
+    expect(find.text('Deleted 250 ml'), findsNothing);
+  });
 }

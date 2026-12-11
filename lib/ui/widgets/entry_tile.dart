@@ -32,6 +32,8 @@ class EntryTile extends StatelessWidget {
     messenger
       ..hideCurrentSnackBar()
       ..showSnackBar(SnackBar(
+        // A banner with an action stays up by default; give Undo a moment, then go.
+        persist: false,
         content: Text('Deleted ${formatVolume(entry.amountMl, state.settings.unit)}'),
         action: SnackBarAction(label: 'Undo', onPressed: () => state.reinsert(entry)),
       ));

@@ -43,6 +43,9 @@ class _TodayScreenState extends State<TodayScreen> {
     messenger
       ..hideCurrentSnackBar()
       ..showSnackBar(SnackBar(
+        // A banner with an action stays up by default; this one is a nudge.
+        persist: false,
+        duration: const Duration(seconds: 3),
         content: Text('Added ${formatVolume(ml, state.settings.unit)}'),
         action: SnackBarAction(label: 'Undo', onPressed: () => state.undo(entry)),
       ));
