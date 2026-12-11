@@ -8,8 +8,8 @@ LinearGradient _bg(List<int> stops) =>
       for (final c in stops.length == 1 ? [stops.first, stops.first] : stops) Color(c),
     ]);
 
-/// The eight palettes, taken from the mockups: Gem<Look> for each look's own mode,
-/// GemLightDeep and GemDark<Look> for the other.
+/// The eight palettes, taken from the mockups: `Gem<Look>` for each look's own mode,
+/// `GemLightDeep` and `GemDark<Look>` for the other.
 SipTheme palette(Look look, Brightness b) {
   final dark = b == Brightness.dark;
   switch (look) {
