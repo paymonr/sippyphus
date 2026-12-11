@@ -37,10 +37,15 @@ class Harness {
 }
 
 /// Pumps the app with the phone's reduce-motion setting on, so the scenes and
-/// string lights hold still and pumpAndSettle can settle.
-Future<void> pumpApp(WidgetTester tester, Harness h, {Widget Function(Harness)? build}) async {
-  tester.platformDispatcher.accessibilityFeaturesTestValue = const FakeAccessibilityFeatures(disableAnimations: true);
+/// string lights hold still and pumpAndSettle can settle. With [motion] the
+/// app animates as on a phone: pump frames by hand, pumpAndSettle won't settle.
+Future<void> pumpApp(WidgetTester tester, Harness h, {Widget Function(Harness)? build, bool motion = false}) async {
+  tester.platformDispatcher.accessibilityFeaturesTestValue = FakeAccessibilityFeatures(disableAnimations: !motion);
   addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
   await tester.pumpWidget(build?.call(h) ?? SippyphusApp(state: h.state, backupFiles: h.files, updates: h.updates));
-  await tester.pumpAndSettle();
+  if (motion) {
+    await tester.pump(const Duration(seconds: 1));
+  } else {
+    await tester.pumpAndSettle();
+  }
 }
