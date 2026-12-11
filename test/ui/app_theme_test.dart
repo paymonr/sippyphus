@@ -88,6 +88,17 @@ void main() {
       expectBars('Sound & effects');
     });
   }
+
+  testWidgets('a settings change that keeps the look leaves the theme alone', (tester) async {
+    final h = await Harness.create();
+    await pumpApp(tester, h);
+    final before = Theme.of(tester.element(find.byType(SipNavBar)));
+    await h.state.updateSettings(h.state.settings.copyWith(swimmers: 4));
+    await tester.pump();
+    expect(identical(Theme.of(tester.element(find.byType(SipNavBar))), before), isTrue);
+    await tester.pump(const Duration(milliseconds: 50));
+    expect(tester.binding.hasScheduledFrame, isFalse);
+  });
 }
 
 SipTheme shownAnywhere(WidgetTester tester) => SipTheme.of(tester.element(find.byType(Scaffold).last));

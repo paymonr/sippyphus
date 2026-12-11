@@ -69,7 +69,11 @@ class SipTheme extends ThemeExtension<SipTheme> {
 
   bool get isDark => brightness == Brightness.dark;
 
-  static SipTheme resolve(Look look, Brightness brightness) => palette(look, brightness);
+  /// One instance per look and mode, so an unrelated settings change hands
+  /// MaterialApp the same theme and it doesn't animate.
+  static SipTheme resolve(Look look, Brightness brightness) =>
+      _resolved.putIfAbsent((look, brightness), () => palette(look, brightness));
+  static final _resolved = <(Look, Brightness), SipTheme>{};
 
   static SipTheme of(BuildContext context) =>
       Theme.of(context).extension<SipTheme>() ?? palette(Look.deep, Theme.of(context).brightness);
@@ -95,7 +99,10 @@ class SipTheme extends ThemeExtension<SipTheme> {
     return (la > lb ? la + .05 : lb + .05) / (la > lb ? lb + .05 : la + .05);
   }
 
-  ThemeData toThemeData() {
+  ThemeData toThemeData() => _themeData[this] ??= _buildThemeData();
+  static final _themeData = Expando<ThemeData>();
+
+  ThemeData _buildThemeData() {
     final scheme = ColorScheme.fromSeed(seedColor: primary, brightness: brightness).copyWith(
       primary: primary,
       onPrimary: onPrimary,
