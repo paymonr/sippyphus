@@ -4,6 +4,7 @@ import 'package:package_info_plus/package_info_plus.dart';
 import 'app.dart';
 import 'backup/backup_files.dart';
 import 'data/sqlite_water_repository.dart';
+import 'fonts.dart';
 import 'reminders/reminder_scheduler.dart';
 import 'sounds/sound_player.dart';
 import 'state/app_state.dart';
@@ -13,6 +14,7 @@ import 'update/version.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  registerFontLicences();
   final repo = await SqliteWaterRepository.open();
   final reminders = await LocalNotificationsScheduler.init();
   final state = AppState(

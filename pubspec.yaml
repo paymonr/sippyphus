@@ -73,6 +73,56 @@ flutter:
 
   assets:
     - assets/sounds/
+    - assets/fonts/Inter/OFL.txt
+    - assets/fonts/SpaceGrotesk/OFL.txt
+    - assets/fonts/Fraunces/OFL.txt
+    - assets/fonts/PlusJakartaSans/OFL.txt
+    - assets/fonts/BricolageGrotesque/OFL.txt
+
+  # The themes' fonts (SIL Open Font License 1.1; licences in assets/fonts/*/OFL.txt).
+  fonts:
+    - family: Inter
+      fonts:
+        - asset: assets/fonts/Inter/Inter-400.ttf
+          weight: 400
+        - asset: assets/fonts/Inter/Inter-500.ttf
+          weight: 500
+        - asset: assets/fonts/Inter/Inter-600.ttf
+          weight: 600
+        - asset: assets/fonts/Inter/Inter-700.ttf
+          weight: 700
+    - family: SpaceGrotesk
+      fonts:
+        - asset: assets/fonts/SpaceGrotesk/SpaceGrotesk-500.ttf
+          weight: 500
+        - asset: assets/fonts/SpaceGrotesk/SpaceGrotesk-600.ttf
+          weight: 600
+        - asset: assets/fonts/SpaceGrotesk/SpaceGrotesk-700.ttf
+          weight: 700
+    - family: Fraunces
+      fonts:
+        - asset: assets/fonts/Fraunces/Fraunces-500.ttf
+          weight: 500
+        - asset: assets/fonts/Fraunces/Fraunces-600.ttf
+          weight: 600
+        - asset: assets/fonts/Fraunces/Fraunces-700.ttf
+          weight: 700
+    - family: PlusJakartaSans
+      fonts:
+        - asset: assets/fonts/PlusJakartaSans/PlusJakartaSans-600.ttf
+          weight: 600
+        - asset: assets/fonts/PlusJakartaSans/PlusJakartaSans-700.ttf
+          weight: 700
+        - asset: assets/fonts/PlusJakartaSans/PlusJakartaSans-800.ttf
+          weight: 800
+    - family: BricolageGrotesque
+      fonts:
+        - asset: assets/fonts/BricolageGrotesque/BricolageGrotesque-600.ttf
+          weight: 600
+        - asset: assets/fonts/BricolageGrotesque/BricolageGrotesque-700.ttf
+          weight: 700
+        - asset: assets/fonts/BricolageGrotesque/BricolageGrotesque-800.ttf
+          weight: 800
 
   # To add assets to your application, add an assets section, like this:
   # assets:
