@@ -1,11 +1,21 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'package:sippyphus/domain/appearance.dart';
+import 'package:sippyphus/domain/units.dart';
+
 import 'helpers.dart';
 
 Future<void> openHistory(WidgetTester tester) async {
   await tester.tap(find.text('History'));
   await tester.pumpAndSettle();
+}
+
+/// Scrolls History until [f] is on screen, then taps it.
+Future<void> tapShown(WidgetTester tester, Finder f) async {
+  await tester.ensureVisible(f);
+  await tester.pumpAndSettle();
+  await tester.tap(f);
 }
 
 void main() {
@@ -33,7 +43,7 @@ void main() {
     await h.state.addDrink(100, atLocal: DateTime(2026, 12, 8, 9));
     await pumpApp(tester, h);
     await openHistory(tester);
-    await tester.tap(find.byKey(const ValueKey('day-2026-12-08')));
+    await tapShown(tester, find.byKey(const ValueKey('day-2026-12-08')));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Add drink'));
     await tester.pumpAndSettle();
@@ -55,4 +65,106 @@ void main() {
     await tester.tap(find.text('30 days'));
     await tester.pumpAndSettle();
   });
+
+  testWidgets('header shows average and goal met for the shown days', (tester) async {
+    final h = await Harness.create();
+    await h.state.addDrink(2500, atLocal: DateTime(2026, 12, 8, 9));
+    await h.state.addDrink(500, atLocal: DateTime(2026, 12, 10, 9));
+    await pumpApp(tester, h);
+    await openHistory(tester);
+    expect(find.text('Daily average'), findsOneWidget);
+    expect(find.text('429 ml'), findsOneWidget); // 3000 ml over 7 days
+    expect(find.text('Goal met 1 of 7 days'), findsOneWidget);
+  });
+
+  testWidgets('switching to 30 days updates the figures', (tester) async {
+    final h = await Harness.create();
+    await h.state.addDrink(2500, atLocal: DateTime(2026, 12, 8, 9));
+    await h.state.addDrink(500, atLocal: DateTime(2026, 12, 10, 9));
+    await pumpApp(tester, h);
+    await openHistory(tester);
+    await tester.tap(find.text('30 days'));
+    await tester.pumpAndSettle();
+    expect(find.text('100 ml'), findsOneWidget);
+    expect(find.text('Goal met 1 of 30 days'), findsOneWidget);
+  });
+
+  for (final look in Look.values) {
+    testWidgets('each look draws its own chart: $look', (tester) async {
+      final h = await Harness.create();
+      await h.state.updateSettings(h.state.settings.copyWith(look: look));
+      await h.state.addDrink(2600, atLocal: DateTime(2026, 12, 9, 9));
+      await h.state.addDrink(800, atLocal: DateTime(2026, 12, 8, 9));
+      await pumpApp(tester, h);
+      await openHistory(tester);
+      expect(find.byKey(ValueKey('chart-${look.name}')), findsOneWidget);
+      for (final other in Look.values.where((l) => l != look)) {
+        expect(find.byKey(ValueKey('chart-${other.name}')), findsNothing);
+      }
+      await tester.tap(find.text('30 days'));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+    });
+  }
+
+  testWidgets('litre axis', (tester) async {
+    final h = await Harness.create();
+    await h.state.addDrink(2600, atLocal: DateTime(2026, 12, 9, 9));
+    await pumpApp(tester, h);
+    await openHistory(tester);
+    expect(find.text('1L'), findsOneWidget);
+    expect(find.text('2L'), findsOneWidget);
+  });
+
+  testWidgets('fl oz axis', (tester) async {
+    final h = await Harness.create();
+    await h.state.updateSettings(h.state.settings.copyWith(unit: VolumeUnit.flOz));
+    await h.state.addDrink(2600, atLocal: DateTime(2026, 12, 9, 9));
+    await pumpApp(tester, h);
+    await openHistory(tester);
+    expect(find.text('32 oz'), findsOneWidget);
+    expect(find.text('64 oz'), findsOneWidget);
+    expect(find.textContaining('L'), findsNothing);
+    expect(find.textContaining(' ml'), findsNothing);
+  });
+
+  testWidgets('a day opens its themed detail', (tester) async {
+    final h = await Harness.create();
+    await h.state.updateSettings(h.state.settings.copyWith(look: Look.pool));
+    await h.state.addDrink(2600, atLocal: DateTime(2026, 12, 9, 9, 30));
+    await pumpApp(tester, h);
+    await openHistory(tester);
+    await tapShown(tester, find.byKey(const ValueKey('day-2026-12-09')));
+    await tester.pumpAndSettle();
+    expect(find.text('2.6 L / 2.5 L'), findsOneWidget);
+    expect(find.text('Goal met'), findsOneWidget);
+    expect(find.byKey(const ValueKey('entry-1')), findsOneWidget);
+  });
+
+  for (final look in Look.values) {
+    testWidgets('no overflow at text scale 1.5: $look', (tester) async {
+      tester.view.physicalSize = const Size(360, 690);
+      tester.view.devicePixelRatio = 1;
+      tester.platformDispatcher.textScaleFactorTestValue = 1.5;
+      addTearDown(tester.view.reset);
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      final h = await Harness.create();
+      await h.state.updateSettings(h.state.settings.copyWith(look: look, unit: VolumeUnit.flOz));
+      for (var d = 0; d < 40; d++) {
+        await h.state.addDrink(d.isEven ? 3100 : 1200, atLocal: DateTime(2026, 12, 10 - d, 12));
+      }
+      await pumpApp(tester, h);
+      await openHistory(tester);
+      expect(tester.takeException(), isNull);
+      await tester.tap(find.text('30 days'));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      await tester.fling(find.byType(Scrollable).first, const Offset(0, -3000), 3000);
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      await tapShown(tester, find.byKey(const ValueKey('day-2026-12-01')));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+    });
+  }
 }
