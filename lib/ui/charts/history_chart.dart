@@ -18,6 +18,13 @@ List<int> chartTicks(int topMl, VolumeUnit unit) {
   return [for (var i = 1; i * step <= topMl; i++) (i * step).round()];
 }
 
+/// Where [ml] sits in a plot [height] px tall whose top is [top] ml: the one
+/// scale the axis labels and every look's painter share.
+double chartY(num ml, int top, double height) => height - math.min(ml / top, 1) * height;
+
+/// The top of a Pool tube: as tall as that day's goal, or its total if higher.
+double poolTubeTop(DaySummary d, int top, double height) => chartY(math.max(d.goalMl, d.totalMl), top, height);
+
 String tickLabel(int ml, VolumeUnit unit) => switch (unit) {
       VolumeUnit.ml => '${(ml / 1000).toStringAsFixed(1).replaceFirst(RegExp(r'\.0$'), '')}L',
       VolumeUnit.flOz => '${(ml / mlPerFlOz).round()} oz',
@@ -42,17 +49,25 @@ class HistoryChart extends StatelessWidget {
     final ticks = chartTicks(top, unit);
     final week = days.length <= 7;
     final axisStyle = t.body(10, weight: FontWeight.w600, color: t.muted);
+    // Wide enough for the widest label ('128 oz'), so none spills out.
+    final axis = ticks.fold<double>(axisWidth, (w, ml) {
+      final p = TextPainter(text: TextSpan(text: tickLabel(ml, unit), style: axisStyle), textDirection: TextDirection.ltr)
+        ..layout();
+      final need = p.width + 8;
+      p.dispose();
+      return math.max(w, need);
+    });
     return Column(key: ValueKey('chart-${t.look.name}'), crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       SizedBox(
         height: plotHeight,
         child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           SizedBox(
-            width: axisWidth,
+            width: axis,
             child: Stack(clipBehavior: Clip.none, children: [
               for (final ml in ticks)
                 Positioned(
                   right: 6,
-                  bottom: ml / top * plotHeight - 7,
+                  bottom: plotHeight - chartY(ml, top, plotHeight) - 7,
                   child: Text(tickLabel(ml, unit), style: axisStyle, textScaler: TextScaler.noScaling),
                 ),
             ]),
@@ -71,7 +86,7 @@ class HistoryChart extends StatelessWidget {
       ),
       const SizedBox(height: 6),
       Padding(
-        padding: const EdgeInsets.only(left: axisWidth),
+        padding: EdgeInsets.only(left: axis),
         child: week
             ? Row(children: [
                 for (final d in days)
@@ -113,7 +128,7 @@ abstract class _ChartPainter extends CustomPainter {
   bool get week => days.length <= 7;
   double get slot => size.width / math.max(1, days.length);
   double cx(int i) => (i + .5) * slot;
-  double y(num ml) => size.height - math.min(ml / top, 1) * size.height;
+  double y(num ml) => chartY(ml, top, size.height);
 
   Paint fill(Color c) => Paint()..color = c;
   Paint line(Color c, double w) => Paint()
@@ -268,18 +283,16 @@ class _PoolTubes extends _ChartPainter {
     final w = slot * (week ? .66 : .8);
     final rTop = Radius.circular(week ? 10 : 3), rBottom = Radius.circular(week ? 6 : 3);
     final border = week ? 2.0 : 1.0;
-    final headroom = week ? 12.0 : 5.0;
-    double ty(num ml) => headroom + (size.height - headroom) * (1 - math.min(ml / top, 1));
     for (var i = 0; i < days.length; i++) {
       final d = days[i], x0 = cx(i) - w / 2;
       // Each tube is as tall as that day's goal, or the total if higher.
-      final tube = RRect.fromLTRBAndCorners(x0, ty(math.max(d.goalMl, d.totalMl)), x0 + w, size.height,
+      final tube = RRect.fromLTRBAndCorners(x0, poolTubeTop(d, top, size.height), x0 + w, size.height,
           topLeft: rTop, topRight: rTop, bottomLeft: rBottom, bottomRight: rBottom);
       c.drawRRect(tube, fill(t.card));
       c.save();
       c.clipRRect(tube);
-      if (d.totalMl > 0) c.drawRect(Rect.fromLTRB(x0, ty(d.totalMl), x0 + w, size.height), fill(d.goalMet ? t.chartMet : t.chartShort));
-      final gy = ty(d.goalMl);
+      if (d.totalMl > 0) c.drawRect(Rect.fromLTRB(x0, y(d.totalMl), x0 + w, size.height), fill(d.goalMet ? t.chartMet : t.chartShort));
+      final gy = y(d.goalMl);
       c.drawLine(Offset(x0, gy), Offset(x0 + w, gy),
           line(d.goalMet ? const Color.fromRGBO(255, 255, 255, .95) : t.text, week ? 2 : 1)..strokeCap = StrokeCap.butt);
       c.restore();
