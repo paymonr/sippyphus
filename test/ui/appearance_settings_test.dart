@@ -146,4 +146,18 @@ void main() {
       expect(tester.takeException(), isNull);
     });
   }
+
+  testWidgets('two quick taps on a stepper count twice', (tester) async {
+    final h = await Harness.create();
+    await pumpApp(tester, h);
+    await openSoundEffects(tester);
+    final more = find.byTooltip('More floaters');
+    await tester.ensureVisible(more);
+    await tester.pumpAndSettle();
+    await tester.tap(more);
+    await tester.tap(more);
+    await tester.pumpAndSettle();
+    expect(h.state.settings.floaters, 5);
+    expect(h.repo.settings.floaters, 5);
+  });
 }

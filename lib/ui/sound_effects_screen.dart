@@ -113,14 +113,16 @@ class SoundEffectsScreen extends StatelessWidget {
                   name: 'Swimmers',
                   description: 'Doing laps along the waterline',
                   value: s.swimmers,
-                  onChanged: (n) => state.updateSettings(state.settings.copyWith(swimmers: n)),
+                  onStep: (d) => state.editSettings((c) => c.copyWith(
+                      swimmers: (c.swimmers + d).clamp(AppSettings.minPeople, AppSettings.maxPeople))),
                 ),
                 Divider(height: 1, color: t.cardBorder.withValues(alpha: .5)),
                 _Stepper(
                   name: 'Floaters',
                   description: 'Lounging in tubes, on floats and in arm floaties',
                   value: s.floaters,
-                  onChanged: (n) => state.updateSettings(state.settings.copyWith(floaters: n)),
+                  onStep: (d) => state.editSettings((c) => c.copyWith(
+                      floaters: (c.floaters + d).clamp(AppSettings.minPeople, AppSettings.maxPeople))),
                 ),
               ]),
             ),
@@ -176,10 +178,12 @@ class _Section extends StatelessWidget {
 }
 
 class _Stepper extends StatelessWidget {
-  const _Stepper({required this.name, required this.description, required this.value, required this.onChanged});
+  const _Stepper({required this.name, required this.description, required this.value, required this.onStep});
   final String name, description;
   final int value;
-  final ValueChanged<int> onChanged;
+
+  /// Called with -1 or +1.
+  final ValueChanged<int> onStep;
 
   @override
   Widget build(BuildContext context) {
@@ -198,7 +202,7 @@ class _Stepper extends StatelessWidget {
           tooltip: 'Fewer $lower',
           icon: const Icon(Icons.remove_rounded),
           color: t.accent,
-          onPressed: value > AppSettings.minPeople ? () => onChanged(value - 1) : null,
+          onPressed: value > AppSettings.minPeople ? () => onStep(-1) : null,
         ),
         Semantics(
           liveRegion: true,
@@ -214,7 +218,7 @@ class _Stepper extends StatelessWidget {
           tooltip: 'More $lower',
           icon: const Icon(Icons.add_rounded),
           color: t.accent,
-          onPressed: value < AppSettings.maxPeople ? () => onChanged(value + 1) : null,
+          onPressed: value < AppSettings.maxPeople ? () => onStep(1) : null,
         ),
       ]),
     );

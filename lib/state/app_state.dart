@@ -165,6 +165,16 @@ class AppState extends ChangeNotifier {
     await _afterChange();
   }
 
+  Future<void> _edits = Future.value();
+
+  /// Applies [change] to the settings as they are once every earlier edit has
+  /// saved, so quick taps (a stepper's + twice) each count.
+  Future<void> editSettings(AppSettings Function(AppSettings current) change) {
+    final next = _edits.then((_) => updateSettings(change(_settings)));
+    _edits = next.catchError((Object _) {});
+    return next;
+  }
+
   Future<void> updateSettings(AppSettings s) async {
     s.validate();
     await _repo.saveSettings(s);
