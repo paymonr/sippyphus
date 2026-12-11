@@ -89,4 +89,13 @@ void main() {
       expect(contrast(button, t.card), greaterThanOrEqualTo(4.5), reason: '${t.look} ${t.brightness} text button');
     }
   });
+
+  test('the banner after a drink reads clearly: its words and its Undo at 4.5:1', () {
+    for (final t in all) {
+      final snack = t.toThemeData().snackBarTheme;
+      final who = '${t.look} ${t.brightness}';
+      expect(contrast(snack.contentTextStyle!.color!, snack.backgroundColor!), greaterThanOrEqualTo(4.5), reason: '$who words');
+      expect(contrast(snack.actionTextColor!, snack.backgroundColor!), greaterThanOrEqualTo(4.5), reason: '$who Undo');
+    }
+  });
 }

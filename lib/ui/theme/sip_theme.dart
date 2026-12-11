@@ -94,6 +94,17 @@ class SipTheme extends ThemeExtension<SipTheme> {
   /// yellow is a fill colour, not a text colour.
   Color get strong => _contrast(primary, card) >= 4.5 ? primary : accent;
 
+  /// Undo on the banner after a drink. The banner is the inverse of the page
+  /// (its colour is [text]), so this look's colours from the other mode are
+  /// the ones made for that background: the first of them that reads at 4.5:1.
+  Color get bannerAction {
+    final other = resolve(look, isDark ? Brightness.light : Brightness.dark);
+    for (final c in [other.primary, other.accent, other.text]) {
+      if (_contrast(c, text) >= 4.5) return c;
+    }
+    return background.colors.first;
+  }
+
   static double _contrast(Color a, Color b) {
     final la = a.computeLuminance(), lb = b.computeLuminance();
     return (la > lb ? la + .05 : lb + .05) / (la > lb ? lb + .05 : la + .05);
@@ -147,7 +158,7 @@ class SipTheme extends ThemeExtension<SipTheme> {
       snackBarTheme: SnackBarThemeData(
           backgroundColor: text,
           contentTextStyle: body(14, color: background.colors.first),
-          actionTextColor: isDark ? primary : highlight == primary ? accent : highlight,
+          actionTextColor: bannerAction,
           behavior: SnackBarBehavior.floating),
       cardTheme: CardThemeData(color: card, surfaceTintColor: Colors.transparent, shape: shape, elevation: 0),
       dividerTheme: DividerThemeData(color: cardBorder, thickness: 1),
