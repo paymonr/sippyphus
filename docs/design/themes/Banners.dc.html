@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Sippyphus: a softer Added banner</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&amp;family=Fraunces:opsz,wght@9..144,600&amp;family=Inter:wght@400;500;600;700&amp;family=Plus+Jakarta+Sans:wght@700&amp;family=Space+Grotesk:wght@600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#55524C}a:hover{color:#1F1F1F}
+@keyframes bn-cycle{0%{opacity:0;transform:translateY(10px)}6%{opacity:1;transform:translateY(0)}74%{opacity:1;transform:translateY(0)}80%,100%{opacity:0;transform:translateY(6px)}}
+@keyframes bn-tag{0%{opacity:0;transform:translateY(6px)}8%{opacity:1;transform:translateY(0)}40%{opacity:1;transform:translateY(-2px)}52%,100%{opacity:0;transform:translateY(-10px)}}
+@keyframes bn-row{0%,62%{background:var(--hi)}80%,100%{background:var(--card)}}
+@media (prefers-reduced-motion: reduce){.bn-anim{animation:none !important}}
+</style>
+</helmet>
+<div style="width: 1700px; height: 1140px; box-sizing: border-box; padding: 48px; display: flex; flex-direction: column; gap: 28px; background: #F5F3EE; font-family: Inter, system-ui, sans-serif; color: #1F1F1F">
+  <div style="display: flex; flex-direction: column; gap: 8px">
+    <h1 style="margin: 0; font-size: 34px; line-height: 1.15; font-weight: 700; letter-spacing: -.01em">A softer “Added” banner</h1>
+    <p style="margin: 0; font-size: 16px; line-height: 1.5; color: #55524C">Three softer takes on the banner after a drink, each shown in all four themes. Every banner now leaves by itself after 3 seconds; these play on a loop to show it.</p>
+  </div>
+
+  <div style="display: grid; grid-template-columns: 220px repeat(4, 320px); column-gap: 24px; row-gap: 24px; align-items: start">
+    <div></div>
+    <sc-for list="{{looks}}" as="l" hint-placeholder-count="4">
+      <h2 style="margin: 0; height: 24px; font-size: 14px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: #55524C">{{l.name}}</h2>
+    </sc-for>
+
+    <!-- Now -->
+    <div style="display: flex; flex-direction: column; gap: 6px; padding-top: 8px">
+      <h3 style="margin: 0; font-size: 18px; font-weight: 700">Now</h3>
+      <p style="margin: 0; font-size: 14px; line-height: 1.45; color: #55524C">Dark bar, light text, Undo on the right. The Undo is hard to read in every theme.</p>
+    </div>
+    <sc-for list="{{looks}}" as="l" hint-placeholder-count="4">
+      <div style="position: relative; width: 320px; height: 200px; border-radius: 18px; overflow: hidden; background: {{l.bg}}; box-shadow: 0 0 0 1px rgba(20,20,20,.08)">
+        <div style="position: absolute; left: 16px; top: 12px; display: flex; align-items: baseline; gap: 6px; color: {{l.text}}">
+          <span style="font-family: {{l.font}}; font-size: 24px; font-weight: 700">1,750</span>
+          <span style="font-size: 13px; color: {{l.muted}}">of 2,500 ml</span>
+        </div>
+        <div style="position: absolute; left: 12px; right: 12px; top: 46px; height: 36px; box-sizing: border-box; border-radius: 12px; background: {{l.card}}; border: {{l.bw}} solid {{l.border}}; display: flex; align-items: center; gap: 10px; padding: 0 12px; font-size: 13px; color: {{l.muted}}">
+          <span style="width: 6px; height: 6px; border-radius: 50%; background: {{l.accent}}"></span>
+          <span>8:41</span>
+          <span style="font-weight: 600; color: {{l.text}}">250 ml</span>
+        </div>
+        <div class="bn-anim" style="position: absolute; left: 12px; right: 12px; bottom: 52px; height: 48px; box-sizing: border-box; border-radius: 4px; background: {{l.snBg}}; display: flex; align-items: center; justify-content: space-between; padding: 0 4px 0 16px; box-shadow: 0 3px 8px rgba(0,0,0,.28); animation: {{cycle}}">
+          <span style="font-size: 14px; color: {{l.snFg}}">Added 250 ml</span>
+          <button type="button" style="height: 44px; padding: 0 12px; border: 0; background: transparent; color: {{l.snAction}}; font: 600 14px Inter, system-ui, sans-serif">Undo</button>
+        </div>
+        <div style="position: absolute; left: 0; right: 0; bottom: 0; height: 44px; background: {{l.navBg}}; display: flex; justify-content: space-around; align-items: center">
+          <span style="width: 20px; height: 4px; border-radius: 2px; background: {{l.navActive}}"></span>
+          <span style="width: 20px; height: 4px; border-radius: 2px; background: {{l.navInactive}}"></span>
+          <span style="width: 20px; height: 4px; border-radius: 2px; background: {{l.navInactive}}"></span>
+          <span style="width: 20px; height: 4px; border-radius: 2px; background: {{l.navInactive}}"></span>
+        </div>
+      </div>
+    </sc-for>
+
+    <!-- A: soft pill -->
+    <div style="display: flex; flex-direction: column; gap: 6px; padding-top: 8px">
+      <h3 style="margin: 0; font-size: 18px; font-weight: 700">A · Soft pill</h3>
+      <p style="margin: 0; font-size: 14px; line-height: 1.45; color: #55524C">A small pill in the theme’s light tint, with a drop. Undo in the theme’s colour. Short and centred, so it covers less.</p>
+    </div>
+    <sc-for list="{{looks}}" as="l" hint-placeholder-count="4">
+      <div style="position: relative; width: 320px; height: 200px; border-radius: 18px; overflow: hidden; background: {{l.bg}}; box-shadow: 0 0 0 1px rgba(20,20,20,.08)">
+        <div style="position: absolute; left: 16px; top: 12px; display: flex; align-items: baseline; gap: 6px; color: {{l.text}}">
+          <span style="font-family: {{l.font}}; font-size: 24px; font-weight: 700">1,750</span>
+          <span style="font-size: 13px; color: {{l.muted}}">of 2,500 ml</span>
+        </div>
+        <div style="position: absolute; left: 12px; right: 12px; top: 46px; height: 36px; box-sizing: border-box; border-radius: 12px; background: {{l.card}}; border: {{l.bw}} solid {{l.border}}; display: flex; align-items: center; gap: 10px; padding: 0 12px; font-size: 13px; color: {{l.muted}}">
+          <span style="width: 6px; height: 6px; border-radius: 50%; background: {{l.accent}}"></span>
+          <span>8:41</span>
+          <span style="font-weight: 600; color: {{l.text}}">250 ml</span>
+        </div>
+        <div style="position: absolute; left: 0; right: 0; bottom: 54px; display: flex; justify-content: center">
+          <div class="bn-anim" style="height: 44px; box-sizing: border-box; border-radius: 999px; background: {{l.chip}}; border: {{l.bw}} solid {{l.border}}; display: flex; align-items: center; gap: 8px; padding: 0 4px 0 14px; box-shadow: 0 4px 14px {{l.shadow}}; animation: {{cycle}}">
+            <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="{{l.onChip}}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c3.5 4.5 6 7.6 6 10.8A6 6 0 0 1 6 13.8C6 10.6 8.5 7.5 12 3z"></path></svg>
+            <span style="font-size: 14px; font-weight: 500; color: {{l.text}}">Added 250 ml</span>
+            <span aria-hidden="true" style="width: 1px; height: 18px; background: {{l.border}}"></span>
+            <button type="button" style="height: 40px; padding: 0 12px; border: 0; border-radius: 999px; background: transparent; color: {{l.onChip}}; font: 700 14px Inter, system-ui, sans-serif">Undo</button>
+          </div>
+        </div>
+        <div style="position: absolute; left: 0; right: 0; bottom: 0; height: 44px; background: {{l.navBg}}; display: flex; justify-content: space-around; align-items: center">
+          <span style="width: 20px; height: 4px; border-radius: 2px; background: {{l.navActive}}"></span>
+          <span style="width: 20px; height: 4px; border-radius: 2px; background: {{l.navInactive}}"></span>
+          <span style="width: 20px; height: 4px; border-radius: 2px; background: {{l.navInactive}}"></span>
+          <span style="width: 20px; height: 4px; border-radius: 2px; background: {{l.navInactive}}"></span>
+        </div>
+      </div>
+    </sc-for>
+
+    <!-- B: card -->
+    <div style="display: flex; flex-direction: column; gap: 6px; padding-top: 8px">
+      <h3 style="margin: 0; font-size: 18px; font-weight: 700">B · Card</h3>
+      <p style="margin: 0; font-size: 14px; line-height: 1.45; color: #55524C">Made like the other cards on the screen: same colour, border and corners. A second line shows the new total.</p>
+    </div>
+    <sc-for list="{{looks}}" as="l" hint-placeholder-count="4">
+      <div style="position: relative; width: 320px; height: 200px; border-radius: 18px; overflow: hidden; background: {{l.bg}}; box-shadow: 0 0 0 1px rgba(20,20,20,.08)">
+        <div style="position: absolute; left: 16px; top: 12px; display: flex; align-items: baseline; gap: 6px; color: {{l.text}}">
+          <span style="font-family: {{l.font}}; font-size: 24px; font-weight: 700">1,750</span>
+          <span style="font-size: 13px; color: {{l.muted}}">of 2,500 ml</span>
+        </div>
+        <div style="position: absolute; left: 12px; right: 12px; top: 46px; height: 36px; box-sizing: border-box; border-radius: 12px; background: {{l.card}}; border: {{l.bw}} solid {{l.border}}; display: flex; align-items: center; gap: 10px; padding: 0 12px; font-size: 13px; color: {{l.muted}}">
+          <span style="width: 6px; height: 6px; border-radius: 50%; background: {{l.accent}}"></span>
+          <span>8:41</span>
+          <span style="font-weight: 600; color: {{l.text}}">250 ml</span>
+        </div>
+        <div class="bn-anim" style="position: absolute; left: 12px; right: 12px; bottom: 52px; height: 60px; box-sizing: border-box; border-radius: {{l.radius}}; background: {{l.card}}; border: {{l.bw}} solid {{l.border}}; display: flex; align-items: center; gap: 10px; padding: 0 8px 0 10px; box-shadow: 0 6px 18px {{l.shadow}}; animation: {{cycle}}">
+          <span style="width: 34px; height: 34px; flex: none; border-radius: 50%; background: {{l.chip}}; display: flex; align-items: center; justify-content: center">
+            <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="{{l.onChip}}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c3.5 4.5 6 7.6 6 10.8A6 6 0 0 1 6 13.8C6 10.6 8.5 7.5 12 3z"></path></svg>
+          </span>
+          <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px">
+            <span style="font-size: 14px; font-weight: 600; color: {{l.text}}">Added 250 ml</span>
+            <span style="font-size: 12px; color: {{l.muted}}">1,750 of 2,500 ml today</span>
+          </div>
+          <button type="button" style="height: 44px; padding: 0 14px; border-radius: 999px; border: 1px solid {{l.border}}; background: transparent; color: {{l.strong}}; font: 600 13px Inter, system-ui, sans-serif; display: inline-flex; align-items: center; gap: 6px">
+            <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"></path><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"></path></svg>
+            Undo
+          </button>
+        </div>
+        <div style="position: absolute; left: 0; right: 0; bottom: 0; height: 44px; background: {{l.navBg}}; display: flex; justify-content: space-around; align-items: center">
+          <span style="width: 20px; height: 4px; border-radius: 2px; background: {{l.navActive}}"></span>
+          <span style="width: 20px; height: 4px; border-radius: 2px; background: {{l.navInactive}}"></span>
+          <span style="width: 20px; height: 4px; border-radius: 2px; background: {{l.navInactive}}"></span>
+          <span style="width: 20px; height: 4px; border-radius: 2px; background: {{l.navInactive}}"></span>
+        </div>
+      </div>
+    </sc-for>
+
+    <!-- C: no banner -->
+    <div style="display: flex; flex-direction: column; gap: 6px; padding-top: 8px">
+      <h3 style="margin: 0; font-size: 18px; font-weight: 700">C · No banner</h3>
+      <p style="margin: 0; font-size: 14px; line-height: 1.45; color: #55524C">Nothing pops up. A “+250 ml” tag rises by the total, the new row glows for a moment, and Undo stays on the newest row in Recent.</p>
+    </div>
+    <sc-for list="{{looks}}" as="l" hint-placeholder-count="4">
+      <div style="position: relative; width: 320px; height: 200px; border-radius: 18px; overflow: hidden; background: {{l.bg}}; box-shadow: 0 0 0 1px rgba(20,20,20,.08)">
+        <div style="position: absolute; left: 16px; top: 12px; display: flex; align-items: baseline; gap: 6px; color: {{l.text}}">
+          <span style="font-family: {{l.font}}; font-size: 24px; font-weight: 700">1,750</span>
+          <span style="font-size: 13px; color: {{l.muted}}">of 2,500 ml</span>
+          <span class="bn-anim" style="align-self: center; padding: 2px 8px; border-radius: 999px; background: {{l.chip}}; color: {{l.onChip}}; font-size: 12px; font-weight: 700; animation: {{tag}}">+250 ml</span>
+        </div>
+        <div class="bn-anim" style="position: absolute; left: 12px; right: 12px; top: 46px; height: 52px; box-sizing: border-box; border-radius: 12px; --hi: {{l.chip}}; --card: {{l.card}}; background: {{l.card}}; border: {{l.bw}} solid {{l.border}}; display: flex; align-items: center; gap: 10px; padding: 0 4px 0 12px; font-size: 13px; color: {{l.muted}}; animation: {{row}}">
+          <span style="width: 6px; height: 6px; border-radius: 50%; background: {{l.accent}}"></span>
+          <span>8:41</span>
+          <span style="flex: 1; font-weight: 600; color: {{l.text}}">250 ml</span>
+          <button type="button" style="height: 44px; padding: 0 12px; border-radius: 999px; border: 1px solid {{l.border}}; background: transparent; color: {{l.strong}}; font: 600 13px Inter, system-ui, sans-serif; display: inline-flex; align-items: center; gap: 6px">
+            <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"></path><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"></path></svg>
+            Undo
+          </button>
+        </div>
+        <div style="position: absolute; left: 0; right: 0; bottom: 0; height: 44px; background: {{l.navBg}}; display: flex; justify-content: space-around; align-items: center">
+          <span style="width: 20px; height: 4px; border-radius: 2px; background: {{l.navActive}}"></span>
+          <span style="width: 20px; height: 4px; border-radius: 2px; background: {{l.navInactive}}"></span>
+          <span style="width: 20px; height: 4px; border-radius: 2px; background: {{l.navInactive}}"></span>
+          <span style="width: 20px; height: 4px; border-radius: 2px; background: {{l.navInactive}}"></span>
+        </div>
+      </div>
+    </sc-for>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"motion":{"editor":"boolean","default":true},"$preview":{"width":1700,"height":1140}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const motion = this.props.motion ?? true;
+    const looks = [
+      { name: 'Deep (dark)', font: "'Space Grotesk', Inter, sans-serif", bg: '#091D33', card: '#10263D', border: '#1E4A60', bw: '1px', radius: '18px',
+        text: '#EAF4FB', muted: '#9BB8D0', accent: '#74E5F7', strong: '#5ED6EC', chip: '#12344A', onChip: '#74E5F7',
+        navBg: '#071423', navActive: '#5ED6EC', navInactive: '#9BB8D0', snBg: '#EAF4FB', snFg: '#091D33', snAction: '#5ED6EC', shadow: 'rgba(0,0,0,.45)' },
+      { name: 'Hill', font: 'Fraunces, Georgia, serif', bg: '#F4EBDD', card: '#FCF7EF', border: '#DFCEB6', bw: '1px', radius: '16px',
+        text: '#1F1914', muted: '#5C4E42', accent: '#A3401E', strong: '#A3401E', chip: '#F8E5D7', onChip: '#8A3316',
+        navBg: '#FCF7EF', navActive: '#A3401E', navInactive: '#C9B9A6', snBg: '#1F1914', snFg: '#F4EBDD', snAction: '#A3401E', shadow: 'rgba(60,40,20,.14)' },
+      { name: 'Clear day', font: "'Plus Jakarta Sans', Inter, sans-serif", bg: '#E7F5FC', card: '#FFFFFF', border: '#D6E9F0', bw: '1px', radius: '22px',
+        text: '#0A2233', muted: '#3F5B6D', accent: '#066A8E', strong: '#066A8E', chip: '#E1F2F8', onChip: '#066A8E',
+        navBg: '#FFFFFF', navActive: '#066A8E', navInactive: '#B5C9D4', snBg: '#0A2233', snFg: '#E7F5FC', snAction: '#066A8E', shadow: 'rgba(10,34,51,.12)' },
+      { name: 'Pool', font: "'Bricolage Grotesque', Inter, sans-serif", bg: '#DDF1F7', card: '#FFFFFF', border: '#0B1B33', bw: '2px', radius: '16px',
+        text: '#0B1B33', muted: '#2D4A68', accent: '#1844BD', strong: '#1844BD', chip: '#E9F1FF', onChip: '#0B1B33',
+        navBg: '#0B1B33', navActive: '#FFD23F', navInactive: '#C9D3E3', snBg: '#0B1B33', snFg: '#DDF1F7', snAction: '#1844BD', shadow: 'rgba(11,27,51,.16)' },
+    ];
+    return {
+      looks,
+      cycle: motion ? 'bn-cycle 4.4s ease-in-out infinite' : 'none',
+      tag: motion ? 'bn-tag 4.4s ease-out infinite' : 'none',
+      row: motion ? 'bn-row 4.4s ease-in-out infinite' : 'none',
+    };
+  }
+}
+</script>
+</body>
+</html>

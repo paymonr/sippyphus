@@ -10,7 +10,7 @@ import 'people.dart';
 import 'scene_clock.dart';
 import 'waves.dart';
 
-/// Hill: a boulder rolls up a slope toward a flag that reads the goal.
+/// Hill: someone pushes a boulder up a slope toward a flag that reads the goal.
 /// A lake sits at the foot with the swimmers in it. Drawn on the mockup's
 /// 390 × 242 design, stretched across the real width.
 class HillScene extends StatelessWidget {
@@ -178,10 +178,110 @@ class HillGeometry {
 
   /// How far the boulder has turned at [p], in radians.
   double spinAt(double p) => trackMetric.length * p.clamp(0.0, 1.0) / _r;
+
+  double get trackLength => trackMetric.length;
+
+  /// Height of the ground at real x.
+  double groundAt(double x) => _yAt(x);
+
+  /// Between drinks, at [t] seconds: for 70% of a 2.6 s beat the boulder is shoved
+  /// up to 5 px while the feet step ([gait], px either way), then it slides back
+  /// and the feet skid.
+  static ({double creep, double gait}) struggle(double t) {
+    final ph = (t % 2.6) / 2.6;
+    double io(double x) => x * x * (3 - 2 * x);
+    if (ph < .7) return (creep: 5 * io(ph / .7), gait: 2.2 * math.sin(t * 7.5));
+    return (creep: 5 * (1 - io((ph - .7) / .3)), gait: 0.0);
+  }
+
+  /// The person pushing the boulder at [p]: hands on its back, body leaning into
+  /// the slope, both feet on the ground ([stride] moves them, px). Where the hill
+  /// is too steep for the legs to reach, the hands slide lower on the boulder.
+  PusherPose pusherAt(double p, {double stride = 0}) {
+    final tan = trackMetric.getTangentForOffset(trackMetric.length * p.clamp(0.0, 1.0))!;
+    final c = tan.position, dir = tan.vector / tan.vector.distance;
+    final tx = dir.dx, ty = dir.dy, nx = ty, ny = -tx;
+    final a = math.min(math.atan2(-ty, tx) + .698, 1.396), ca = math.cos(a), sa = math.sin(a);
+    ({Offset hands, Offset shoulder, Offset hip}) build(double b) {
+      final hands = c + Offset(-tx * math.cos(b) - nx * math.sin(b), -ty * math.cos(b) - ny * math.sin(b)) * 15;
+      final shoulder = Offset(hands.dx - 7.5 * ca, hands.dy + 7.5 * sa - 1.5);
+      return (hands: hands, shoulder: shoulder, hip: Offset(shoulder.dx - 12 * ca, shoulder.dy + 12 * sa));
+    }
+
+    double reach(double b) {
+      final hip = build(b).hip;
+      return Offset(5, _yAt(hip.dx - 5) - hip.dy).distance;
+    }
+
+    var b = 0.0;
+    if (reach(0) > 14) {
+      var lo = 0.0, hi = 1.3;
+      for (var i = 0; i < 30; i++) {
+        final m = (lo + hi) / 2;
+        if (reach(m) > 14) {
+          lo = m;
+        } else {
+          hi = m;
+        }
+      }
+      b = hi;
+    }
+    final body = build(b), hip = body.hip, shoulder = body.shoulder;
+    final backX = hip.dx - 5 + stride, frontX = hip.dx + 3 - stride;
+    final backFoot = Offset(backX, _yAt(backX)), frontFoot = Offset(frontX, _yAt(frontX));
+    return PusherPose(
+      backFoot: backFoot,
+      backKnee: _knee(hip, backFoot),
+      frontFoot: frontFoot,
+      frontKnee: _knee(hip, frontFoot),
+      hip: hip,
+      shoulder: shoulder,
+      hands: body.hands,
+      otherHand: body.hands + const Offset(.6, 2.2),
+      head: shoulder + Offset(4.2 * ca - 2.6 * sa, -4.2 * sa - 2.6 * ca),
+    );
+  }
+
+  /// At the goal: standing beside the boulder, arms up ([lift] raises them, px).
+  PusherPose summitPose({double lift = 0}) {
+    final x = boulderAt(1).dx - 25, ground = _yAt(x);
+    final back = Offset(x - 3, _yAt(x - 3)), front = Offset(x + 3, _yAt(x + 3)), hip = Offset(x, ground - 13);
+    return PusherPose(
+      backFoot: back,
+      backKnee: (hip + back) / 2,
+      frontFoot: front,
+      frontKnee: (hip + front) / 2,
+      hip: hip,
+      shoulder: Offset(x, ground - 23),
+      hands: Offset(x - 6, ground - 33 - lift),
+      otherHand: Offset(x + 6, ground - 33 - lift),
+      head: Offset(x, ground - 29),
+      cheering: true,
+    );
+  }
+
+  /// A leg of two 7 px bones from [hip] to [foot], the knee bent forward.
+  static Offset _knee(Offset hip, Offset foot) {
+    final d = (foot - hip).distance;
+    if (d == 0) return hip;
+    final v = (foot - hip) / d, h = d >= 14 ? 0.0 : math.sqrt(49 - d * d / 4);
+    return (hip + foot) / 2 + Offset(v.dy * h, -v.dx * h);
+  }
 }
 
-/// The slope, the trail, the flag and the boulder at [progress] (clamped to 0–1).
-/// The boulder rolls to a new position over 1.2 s.
+/// Where the person on the hill has their joints, in scene pixels.
+class PusherPose {
+  const PusherPose({required this.backFoot, required this.backKnee, required this.frontFoot, required this.frontKnee,
+      required this.hip, required this.shoulder, required this.hands, required this.otherHand, required this.head,
+      this.cheering = false});
+  final Offset backFoot, backKnee, frontFoot, frontKnee, hip, shoulder, hands, otherHand, head;
+  final bool cheering;
+}
+
+/// The slope, the trail, the flag, the boulder at [progress] (clamped to 0–1) and
+/// the person pushing it. The boulder rolls to a new position over 1.2 s with them
+/// walking behind; between drinks they shove it a little and it slips back; at the
+/// goal they cheer. [flagTime] is the scene's clock, 0 when nothing moves.
 class HillProgress extends StatelessWidget {
   HillProgress({super.key, required double progress, required this.geometry, this.flagTime = 0})
       : progress = progress.clamp(0.0, 1.0);
@@ -197,16 +297,31 @@ class HillProgress extends StatelessWidget {
       tween: Tween(end: progress),
       duration: reduced ? Duration.zero : const Duration(milliseconds: 1200),
       curve: const Cubic(.3, .7, .2, 1),
-      builder: (context, p, _) => CustomPaint(painter: _HillPainter(geometry, p, flagTime, t)),
+      builder: (context, p, _) {
+        final t0 = flagTime, rolling = (p - progress).abs() > 1e-4;
+        var shown = p, stride = 0.0;
+        if (rolling) {
+          stride = 2.6 * math.sin(t0 * 10.5);
+        } else if (progress < 1) {
+          final s = HillGeometry.struggle(t0);
+          shown = math.min(1.0, p + s.creep / geometry.trackLength);
+          stride = s.gait;
+        }
+        final pose = !rolling && progress >= 1
+            ? geometry.summitPose(lift: (1 - math.cos(t0 / 1.4 * 2 * math.pi)))
+            : geometry.pusherAt(shown, stride: stride);
+        return CustomPaint(painter: HillPainter(geometry, shown, flagTime, t, pose));
+      },
     );
   }
 }
 
-class _HillPainter extends CustomPainter {
-  _HillPainter(this.g, this.p, this.flagTime, this.theme);
+class HillPainter extends CustomPainter {
+  HillPainter(this.g, this.p, this.flagTime, this.theme, this.pose);
   final HillGeometry g;
   final double p, flagTime;
   final SipTheme theme;
+  final PusherPose pose;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -264,6 +379,25 @@ class _HillPainter extends CustomPainter {
       canvas.drawCircle(c, 2.75, stroke(theme.background.colors.first, 1.5));
     }
 
+    // The person, behind the boulder (and behind the lake at the shore).
+    final legs = dark ? const Color(0xFFE5D8CE) : const Color(0xFF3F342C);
+    final skin = dark ? const Color(0xFFC68B5E) : const Color(0xFFB97A4E);
+    for (final (knee, foot) in [(pose.backKnee, pose.backFoot), (pose.frontKnee, pose.frontFoot)]) {
+      canvas.drawPath(
+          Path()
+            ..moveTo(pose.hip.dx, pose.hip.dy)
+            ..lineTo(knee.dx, knee.dy)
+            ..lineTo(foot.dx, foot.dy),
+          stroke(legs, 2.6));
+    }
+    canvas.drawLine(pose.hip, pose.shoulder, stroke(dark ? const Color(0xFF6FA4DA) : const Color(0xFF2B6CB0), 4.6));
+    final arm = stroke(skin, 1.9);
+    canvas.drawLine(pose.shoulder, pose.hands, arm);
+    canvas.drawLine(pose.cheering ? pose.shoulder : pose.shoulder + const Offset(0, 1.2), pose.otherHand, arm);
+    canvas.drawCircle(pose.head, 3.4, fill(skin));
+    canvas.drawArc(Rect.fromCircle(center: pose.head, radius: 3.4), math.pi, math.pi, true,
+        fill(dark ? const Color(0xFF2A1E15) : const Color(0xFF2E2620)));
+
     // The boulder.
     final at = g.boulderAt(p);
     canvas.drawCircle(at + const Offset(0, 3), 16,
@@ -297,5 +431,5 @@ class _HillPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_HillPainter old) => old.p != p || old.flagTime != flagTime || old.g != g || old.theme != theme;
+  bool shouldRepaint(HillPainter old) => old.p != p || old.flagTime != flagTime || old.g != g || old.theme != theme;
 }
