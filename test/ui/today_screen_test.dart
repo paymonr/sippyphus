@@ -290,4 +290,15 @@ void main() {
       expect(h.repo.entries, isEmpty);
     });
   });
+
+  testWidgets('a drink that fails to save plays no effect and says so', (tester) async {
+    final h = await Harness.create();
+    h.repo.failAdd = true;
+    await pumpApp(tester, h);
+    await tapShown(tester, find.byKey(const ValueKey('quick-250')));
+    await tester.pumpAndSettle();
+    expect(bursts(tester), 0);
+    expect(find.text("Couldn't save that drink. Try again."), findsOneWidget);
+    expectTotal(tester, '0 ml');
+  });
 }

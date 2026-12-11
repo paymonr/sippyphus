@@ -21,6 +21,9 @@ class FakeRepository implements WaterRepository {
   var _nextId = 1;
   bool failReplace = false;
 
+  /// Saving a drink fails.
+  bool failAdd = false;
+
   /// After a successful replaceAll, reading entries back fails.
   bool failReadsAfterReplace = false;
   bool _replaced = false;
@@ -33,6 +36,7 @@ class FakeRepository implements WaterRepository {
 
   @override
   Future<Entry> addEntry(Entry e) async {
+    if (failAdd) throw StateError('save failed');
     final saved = Entry(
         id: _nextId++,
         loggedAtUtc: e.loggedAtUtc,

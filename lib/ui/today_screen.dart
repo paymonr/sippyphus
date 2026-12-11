@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../domain/appearance.dart';
+import '../domain/models.dart';
 import '../domain/units.dart';
 import '../state/app_state.dart';
 import 'scene/string_lights.dart';
@@ -28,8 +29,17 @@ class _TodayScreenState extends State<TodayScreen> {
 
   Future<void> _add(BuildContext context, int ml, {DateTime? atLocal}) async {
     final messenger = ScaffoldMessenger.of(context);
-    setState(() => _bursts++);
-    final entry = await state.addDrink(ml, atLocal: atLocal);
+    final Entry entry;
+    try {
+      entry = await state.addDrink(ml, atLocal: atLocal);
+    } catch (_) {
+      messenger
+        ..hideCurrentSnackBar()
+        ..showSnackBar(const SnackBar(content: Text("Couldn't save that drink. Try again.")));
+      return;
+    }
+    // Saved: the level is changing now, so the water reacts now.
+    if (mounted) setState(() => _bursts++);
     messenger
       ..hideCurrentSnackBar()
       ..showSnackBar(SnackBar(
