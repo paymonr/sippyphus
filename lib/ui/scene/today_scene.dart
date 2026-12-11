@@ -62,6 +62,7 @@ class _TodaySceneState extends State<TodayScene> {
           fraction: fraction, goalMl: widget.goalMl, unit: widget.unit, people: _people, effect: effect,
           burstCount: widget.burstCount),
     };
-    return SceneClock(active: effect != WaterEffect.still || hasPeople, child: scene);
+    // Its own layer, so the moving water doesn't repaint the rest of Today.
+    return RepaintBoundary(child: SceneClock(active: effect != WaterEffect.still || hasPeople, child: scene));
   }
 }

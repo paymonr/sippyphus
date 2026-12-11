@@ -64,10 +64,10 @@ class PoolScene extends StatelessWidget {
             ),
           ),
           // Light dancing on the water just under the surface.
-          Positioned(
+          GlidingLevel(level: level, builder: (context, shown) => Positioned(
             left: -12,
             right: -12,
-            bottom: surfaceFor(level) - 30,
+            bottom: surfaceFor(shown) - 30,
             height: 22,
             child: SceneTimeBuilder(builder: (context, time) {
               final wave = still ? 0.0 : (1 - math.cos(time / 4.5 * 2 * math.pi)) / 2;
@@ -83,10 +83,10 @@ class PoolScene extends StatelessWidget {
                 ),
               );
             }),
-          ),
-          Positioned(
+          )),
+          GlidingLevel(level: level, builder: (context, shown) => Positioned(
             right: 26,
-            bottom: surfaceFor(level) - 15,
+            bottom: surfaceFor(shown) - 15,
             child: SceneTimeBuilder(builder: (context, time) {
               final wave = still ? 0.0 : (1 - math.cos(time / 3.2 * 2 * math.pi)) / 2;
               return Transform.translate(
@@ -94,7 +94,7 @@ class PoolScene extends StatelessWidget {
                 child: Transform.rotate(angle: (-2.5 + 5 * wave) * math.pi / 180, child: _Float(fraction: fraction)),
               );
             }),
-          ),
+          )),
         ]),
       );
     });

@@ -6,14 +6,18 @@ import '../theme/sip_theme.dart';
 /// A screen in the look's style: its background, the string lights at the
 /// top, then [children] in a padded scrolling column.
 class ThemedPage extends StatelessWidget {
-  const ThemedPage({super.key, required this.lights, required this.children, this.floatingActionButton});
+  const ThemedPage({super.key, required this.lights, required this.children, this.floatingActionButton, this.after});
   final Widget lights;
   final List<Widget> children;
   final Widget? floatingActionButton;
 
+  /// A sliver after [children], for long lists built only as they scroll into view.
+  final Widget? after;
+
   @override
   Widget build(BuildContext context) {
     final t = SipTheme.of(context);
+    final bottom = floatingActionButton == null ? 24.0 : 96.0;
     return Scaffold(
       backgroundColor: t.background.colors.first,
       floatingActionButton: floatingActionButton,
@@ -26,15 +30,21 @@ class ThemedPage extends StatelessWidget {
             child: Column(children: [
               lights,
               Expanded(
-                child: SingleChildScrollView(
-                  padding: EdgeInsets.fromLTRB(20, 14, 20, floatingActionButton == null ? 24 : 96),
-                  child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                    for (var i = 0; i < children.length; i++) ...[
-                      if (i > 0) const SizedBox(height: 14),
-                      children[i],
-                    ],
-                  ]),
-                ),
+                child: CustomScrollView(slivers: [
+                  SliverPadding(
+                    padding: EdgeInsets.fromLTRB(20, 14, 20, after == null ? bottom : 0),
+                    sliver: SliverToBoxAdapter(
+                      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                        for (var i = 0; i < children.length; i++) ...[
+                          if (i > 0) const SizedBox(height: 14),
+                          children[i],
+                        ],
+                      ]),
+                    ),
+                  ),
+                  if (after != null)
+                    SliverPadding(padding: EdgeInsets.fromLTRB(20, 14, 20, bottom), sliver: after),
+                ]),
               ),
             ]),
           ),
@@ -70,19 +80,23 @@ class SipCard extends StatelessWidget {
   final Widget child;
   final EdgeInsetsGeometry padding;
 
+  /// The card's look, also for slivers drawn as a card.
+  static BoxDecoration decoration(SipTheme t) {
+    final pool = t.look == Look.pool;
+    return BoxDecoration(
+      color: t.card,
+      borderRadius: BorderRadius.circular(pool ? 22 : t.cardRadius + 2),
+      border: Border.all(color: t.cardBorder, width: t.borderWidth),
+      boxShadow: pool ? [BoxShadow(offset: const Offset(0, 4), color: t.cardBorder)] : null,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
-    final t = SipTheme.of(context);
-    final pool = t.look == Look.pool;
     return Container(
       padding: padding,
       clipBehavior: Clip.antiAlias,
-      decoration: BoxDecoration(
-        color: t.card,
-        borderRadius: BorderRadius.circular(pool ? 22 : t.cardRadius + 2),
-        border: Border.all(color: t.cardBorder, width: t.borderWidth),
-        boxShadow: pool ? [BoxShadow(offset: const Offset(0, 4), color: t.cardBorder)] : null,
-      ),
+      decoration: decoration(SipTheme.of(context)),
       child: Material(type: MaterialType.transparency, child: child),
     );
   }

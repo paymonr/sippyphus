@@ -5,6 +5,7 @@ import 'package:sippyphus/domain/models.dart';
 import 'package:sippyphus/domain/units.dart';
 import 'package:sippyphus/ui/scene/hill_scene.dart';
 import 'package:sippyphus/ui/scene/today_scene.dart';
+import 'package:sippyphus/ui/scene/pool_scene.dart';
 import 'package:sippyphus/ui/scene/waves.dart';
 import 'package:sippyphus/ui/theme/sip_theme.dart';
 
@@ -126,5 +127,21 @@ void main() {
     await tester.pump(const Duration(milliseconds: 100));
     expect(tester.binding.hasScheduledFrame, isTrue);
     await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('Pool\'s float rides the water while the level glides', (tester) async {
+    await pumpScene(tester, look: Look.pool, fraction: .3, reduced: false, s: settings(people: 0, effect: WaterEffect.still));
+    await tester.pump(const Duration(seconds: 1));
+    await pumpScene(tester, look: Look.pool, fraction: .6, reduced: false, s: settings(people: 0, effect: WaterEffect.still));
+    await tester.pump(const Duration(milliseconds: 150));
+    final waves = tester.widget<CustomPaint>(
+        find.byWidgetPredicate((w) => w is CustomPaint && w.painter is WavesPainter).first);
+    final shown = (waves.painter! as WavesPainter).level;
+    expect(shown, inExclusiveRange(.3, .6));
+    final float = tester.widget<Positioned>(find.ancestor(of: find.text('60%'), matching: find.byType(Positioned)).first);
+    expect(float.bottom,
+        moreOrLessEquals(WavesPainter.surfaceHeight(760, shown, base: PoolScene.base, headroom: PoolScene.headroom) - 15,
+            epsilon: .01));
+    await tester.pump(const Duration(seconds: 1));
   });
 }

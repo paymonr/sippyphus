@@ -294,7 +294,8 @@ class _EffectPreviewState extends State<EffectPreview> {
           borderRadius: BorderRadius.circular(10),
           border: Border.all(color: t.cardBorder, width: t.borderWidth),
         ),
-        child: SceneClock(
+        child: RepaintBoundary(
+          child: SceneClock(
           active: widget.effect != WaterEffect.still,
           child: WaterLayers(
             level: .55,
@@ -303,6 +304,7 @@ class _EffectPreviewState extends State<EffectPreview> {
             effect: widget.effect,
             burstCount: _bursts,
           ),
+        ),
         ),
       ),
     );

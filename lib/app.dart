@@ -89,15 +89,27 @@ class _SippyphusAppState extends State<SippyphusApp> with WidgetsBindingObserver
             SettingsScreen(
                 state: widget.state, files: widget.backupFiles, updates: widget.updates),
           ];
-          final dark = SipTheme.of(context).isDark;
-          return AnnotatedRegion<SystemUiOverlayStyle>(
-            value: dark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark,
-            child: Scaffold(
-              body: pages[_tab],
-              bottomNavigationBar: SipNavBar(selected: _tab, onSelected: (i) => setState(() => _tab = i)),
-            ),
+          return Scaffold(
+            body: pages[_tab],
+            bottomNavigationBar: SipNavBar(selected: _tab, onSelected: (i) => setState(() => _tab = i)),
           );
         }),
+          // Above every route, so pushed screens get the same bars.
+          builder: (context, child) {
+            final t = SipTheme.of(context);
+            final icons = t.isDark ? Brightness.light : Brightness.dark;
+            return AnnotatedRegion<SystemUiOverlayStyle>(
+              value: SystemUiOverlayStyle(
+                statusBarColor: Colors.transparent,
+                statusBarIconBrightness: icons,
+                statusBarBrightness: t.brightness,
+                systemNavigationBarColor: t.navBg,
+                systemNavigationBarIconBrightness: icons,
+                systemNavigationBarDividerColor: Colors.transparent,
+              ),
+              child: child!,
+            );
+          },
         );
       },
     );

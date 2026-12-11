@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:sippyphus/domain/appearance.dart';
@@ -61,4 +62,32 @@ void main() {
           isSemantics(isSelected: true));
     }
   });
+
+  for (final mode in Brightness.values) {
+    testWidgets('system bars match the mode on every screen: $mode', (tester) async {
+      tester.platformDispatcher.platformBrightnessTestValue = mode;
+      final h = await Harness.create();
+      await pumpApp(tester, h);
+      final icons = mode == Brightness.dark ? Brightness.light : Brightness.dark;
+      void expectBars(String where) {
+        final style = SystemChrome.latestStyle!;
+        final t = shownAnywhere(tester);
+        expect(style.statusBarIconBrightness, icons, reason: where);
+        expect(style.systemNavigationBarIconBrightness, icons, reason: where);
+        expect(style.systemNavigationBarColor, t.navBg, reason: where);
+      }
+
+      expectBars('Today');
+      await tester.tap(find.text('Settings').last);
+      await tester.pumpAndSettle();
+      final f = find.text('Sound & effects');
+      await tester.ensureVisible(f);
+      await tester.pumpAndSettle();
+      await tester.tap(f);
+      await tester.pumpAndSettle();
+      expectBars('Sound & effects');
+    });
+  }
 }
+
+SipTheme shownAnywhere(WidgetTester tester) => SipTheme.of(tester.element(find.byType(Scaffold).last));

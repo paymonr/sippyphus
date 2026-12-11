@@ -96,6 +96,25 @@ class WavesPainter extends CustomPainter {
 
 /// Water, waves, swimmers and floaters, and the add-a-drink effect, filling
 /// the space it is given. The level glides to a new value over 0.85 s.
+/// The water level as it glides to [level] after a drink (instantly under
+/// reduced motion). Anything riding the water uses this so it moves with it.
+class GlidingLevel extends StatelessWidget {
+  const GlidingLevel({super.key, required this.level, required this.builder});
+  final double level;
+  final Widget Function(BuildContext context, double shown) builder;
+
+  @override
+  Widget build(BuildContext context) {
+    final reduced = MediaQuery.disableAnimationsOf(context);
+    return TweenAnimationBuilder<double>(
+      tween: Tween(end: level.clamp(0.0, 1.0)),
+      duration: reduced ? Duration.zero : const Duration(milliseconds: 850),
+      curve: const Cubic(.2, .8, .2, 1),
+      builder: (context, shown, _) => builder(context, shown),
+    );
+  }
+}
+
 class WaterLayers extends StatelessWidget {
   const WaterLayers({super.key, required this.level, required this.style, required this.people,
       required this.effect, required this.burstCount, this.base = 0, this.headroom = 0,
@@ -110,12 +129,9 @@ class WaterLayers extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = SipTheme.of(context);
     final still = effect == WaterEffect.still;
-    final reduced = MediaQuery.disableAnimationsOf(context);
-    return TweenAnimationBuilder<double>(
-      tween: Tween(end: level.clamp(0.0, 1.0)),
-      duration: reduced ? Duration.zero : const Duration(milliseconds: 850),
-      curve: const Cubic(.2, .8, .2, 1),
-      builder: (context, shown, _) => LayoutBuilder(builder: (context, box) {
+    return GlidingLevel(
+      level: level,
+      builder: (context, shown) => LayoutBuilder(builder: (context, box) {
         final h = box.maxHeight;
         final surface = WavesPainter.surfaceHeight(h, shown, base: base, headroom: headroom);
         return Stack(clipBehavior: Clip.none, children: [

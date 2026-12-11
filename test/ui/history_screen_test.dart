@@ -11,8 +11,13 @@ Future<void> openHistory(WidgetTester tester) async {
   await tester.pumpAndSettle();
 }
 
-/// Scrolls History until [f] is on screen, then taps it.
+/// The page's scroll view (not a dialog's or a picker's).
+Finder get page => find.descendant(of: find.byType(CustomScrollView), matching: find.byType(Scrollable)).first;
+
+/// Scrolls History until [f] is on screen, then taps it. Day rows are built
+/// only as they scroll into view.
 Future<void> tapShown(WidgetTester tester, Finder f) async {
+  await tester.scrollUntilVisible(f, 300, scrollable: page);
   await tester.ensureVisible(f);
   await tester.pumpAndSettle();
   await tester.tap(f);
@@ -29,6 +34,7 @@ void main() {
     final d10 = find.byKey(const ValueKey('day-2026-12-10'));
     final d9 = find.byKey(const ValueKey('day-2026-12-09'));
     final d8 = find.byKey(const ValueKey('day-2026-12-08'));
+    await tester.scrollUntilVisible(d8, 300, scrollable: page);
     expect(d10, findsOneWidget);
     expect(d9, findsOneWidget);
     expect(d8, findsOneWidget);
@@ -162,9 +168,29 @@ void main() {
       await tester.fling(find.byType(Scrollable).first, const Offset(0, -3000), 3000);
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
+      await tester.fling(page, const Offset(0, 3000), 3000);
+      await tester.pumpAndSettle();
       await tapShown(tester, find.byKey(const ValueKey('day-2026-12-01')));
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
     });
   }
+
+  testWidgets('two years of days build only the rows on screen', (tester) async {
+    final h = await Harness.create();
+    for (var d = 0; d < 730; d++) {
+      await h.state.addDrink(2000, atLocal: DateTime(2026, 12, 10, 12).subtract(Duration(days: d)));
+    }
+    await pumpApp(tester, h);
+    await openHistory(tester);
+    final rows = find.byWidgetPredicate(
+        (w) => w.key is ValueKey<String> && (w.key! as ValueKey<String>).value.startsWith('day-'),
+        skipOffstage: false);
+    expect(rows.evaluate().length, lessThan(40));
+    final last = find.byKey(const ValueKey('day-2024-12-11'));
+    await tester.scrollUntilVisible(last, 3000, scrollable: page, maxScrolls: 100);
+    await tapShown(tester, last);
+    await tester.pumpAndSettle();
+    expect(find.text('2 L / 2.5 L'), findsOneWidget);
+  });
 }

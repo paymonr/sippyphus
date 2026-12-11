@@ -124,8 +124,10 @@ class _StringLightsBarState extends State<StringLightsBar> with SingleTickerProv
   @override
   Widget build(BuildContext context) {
     if (widget.setting == StringLights.off) return const SizedBox(height: 0, width: double.infinity);
+    // Its own layer, so twinkling doesn't repaint the screen below.
     return ExcludeSemantics(
-      child: SizedBox(
+      child: RepaintBoundary(
+        child: SizedBox(
         height: StringLightsBar.height,
         width: double.infinity,
         child: CustomPaint(
@@ -135,6 +137,7 @@ class _StringLightsBarState extends State<StringLightsBar> with SingleTickerProv
             t: _ticker.isActive ? _t : null,
           ),
         ),
+      ),
       ),
     );
   }

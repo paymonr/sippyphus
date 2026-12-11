@@ -35,6 +35,19 @@ class _HistoryScreenState extends State<HistoryScreen> {
     final figures = rangeFigures(shown, today);
     return ThemedPage(
       lights: StringLightsBar(setting: state.settings.stringLights, brightness: t.brightness),
+      // Built as they scroll into view: two years of history is 730 rows.
+      after: DecoratedSliver(
+        decoration: SipCard.decoration(t),
+        sliver: SliverPadding(
+          padding: const EdgeInsets.symmetric(vertical: 2),
+          sliver: SliverList.separated(
+            itemCount: all.length,
+            itemBuilder: (context, i) =>
+                Material(type: MaterialType.transparency, child: _DayTile(state: state, summary: all[i])),
+            separatorBuilder: (context, i) => Divider(height: 1, color: t.cardBorder.withValues(alpha: .5)),
+          ),
+        ),
+      ),
       children: [
         Wrap(
           alignment: WrapAlignment.spaceBetween,
@@ -83,15 +96,6 @@ class _HistoryScreenState extends State<HistoryScreen> {
           ]),
         ),
         SectionLabel('Days'),
-        SipCard(
-          padding: EdgeInsets.zero,
-          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            for (var i = 0; i < all.length; i++) ...[
-              if (i > 0) Divider(height: 1, color: t.cardBorder.withValues(alpha: .5)),
-              _DayTile(state: state, summary: all[i]),
-            ],
-          ]),
-        ),
       ],
     );
   }
