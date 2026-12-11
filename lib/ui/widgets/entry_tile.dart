@@ -4,9 +4,10 @@ import '../../domain/models.dart';
 import '../../domain/units.dart';
 import '../../state/app_state.dart';
 import '../format.dart';
+import '../theme/sip_theme.dart';
 import 'amount_dialog.dart';
 
-/// A logged drink: tap to edit amount/time, trash icon to delete.
+/// A logged drink: its time and amount. Tap to edit; the bin deletes it (with undo).
 class EntryTile extends StatelessWidget {
   const EntryTile({super.key, required this.entry, required this.state});
 
@@ -38,16 +39,34 @@ class EntryTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ListTile(
+    final t = SipTheme.of(context);
+    return InkWell(
       key: ValueKey('entry-${entry.id}'),
-      leading: const Icon(Icons.water_drop_outlined),
-      title: Text(formatVolume(entry.amountMl, state.settings.unit)),
-      subtitle: Text(formatTime(context, entry.localTime)),
       onTap: () => _edit(context),
-      trailing: IconButton(
-        tooltip: 'Delete',
-        icon: const Icon(Icons.delete_outline),
-        onPressed: () => _delete(context),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 48),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(14, 2, 4, 2),
+          child: Row(children: [
+            Container(width: 7, height: 7, decoration: BoxDecoration(shape: BoxShape.circle, color: t.accent)),
+            const SizedBox(width: 10),
+            ConstrainedBox(
+              constraints: const BoxConstraints(minWidth: 64),
+              child: Text(formatTime(context, entry.localTime), style: t.body(13, color: t.muted)),
+            ),
+            const SizedBox(width: 6),
+            Expanded(
+              child: Text(formatVolume(entry.amountMl, state.settings.unit),
+                  style: t.body(15, weight: FontWeight.w600).copyWith(fontFeatures: const [FontFeature.tabularFigures()])),
+            ),
+            IconButton(
+              tooltip: 'Delete',
+              color: t.muted,
+              icon: const Icon(Icons.delete_outline),
+              onPressed: () => _delete(context),
+            ),
+          ]),
+        ),
       ),
     );
   }

@@ -149,7 +149,8 @@ void main() {
     expect(h.state.settings.unit, VolumeUnit.flOz);
     await tester.tap(find.text('Today').last);
     await tester.pumpAndSettle();
-    expect(find.text('0 fl oz / 84.5 fl oz'), findsOneWidget);
+    expect(tester.widget<Text>(find.byKey(const ValueKey('today-total'))).data, '0 fl oz');
+    expect(find.text('of 84.5 fl oz · 0%'), findsOneWidget);
   });
 
   testWidgets('daily goal can be changed and is validated', (tester) async {

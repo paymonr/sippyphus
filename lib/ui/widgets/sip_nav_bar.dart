@@ -29,13 +29,9 @@ class SipNavBar extends StatelessWidget {
       ),
       child: SafeArea(
         top: false,
-        child: SizedBox(
-          height: 70,
-          child: Row(children: [
-            for (var i = 0; i < _items.length; i++)
-              Expanded(child: _item(context, t, i, pool)),
-          ]),
-        ),
+        child: Row(children: [
+          for (var i = 0; i < _items.length; i++) Expanded(child: _item(context, t, i, pool)),
+        ]),
       ),
     );
   }
@@ -50,7 +46,10 @@ class SipNavBar extends StatelessWidget {
       button: true,
       child: InkWell(
         onTap: () => onSelected(i),
-        child: Stack(alignment: Alignment.center, children: [
+        // At least 70 tall; taller when the phone's text is large.
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 70),
+          child: Stack(alignment: Alignment.center, children: [
           if (pool && on)
             Positioned(
               top: 0,
@@ -59,7 +58,9 @@ class SipNavBar extends StatelessWidget {
                   height: 3,
                   decoration: BoxDecoration(
                       color: t.navActive, borderRadius: const BorderRadius.vertical(bottom: Radius.circular(3))))),
-          Column(mainAxisSize: MainAxisSize.min, children: [
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 6),
+            child: Column(mainAxisSize: MainAxisSize.min, children: [
             if (!pool && on)
               Container(
                 width: 52,
@@ -72,9 +73,12 @@ class SipNavBar extends StatelessWidget {
               SizedBox(height: 30, child: Center(child: glyph)),
             const SizedBox(height: 3),
             Text(label,
+                textAlign: TextAlign.center,
                 style: t.body(12, weight: on ? FontWeight.w700 : FontWeight.w500, color: colour)),
           ]),
+          ),
         ]),
+        ),
       ),
     );
   }

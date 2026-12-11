@@ -104,7 +104,12 @@ class ClearScene extends StatelessWidget {
                     ),
                   ),
                   Positioned.fill(child: CustomPaint(painter: _GlassPainter(dark))),
-                  Center(
+                  // The pill shrinks to fit the flask when the phone's text is large.
+                  Padding(
+                    padding: const EdgeInsets.all(24),
+                    child: Center(
+                    child: FittedBox(
+                    fit: BoxFit.scaleDown,
                     child: Container(
                       padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 12),
                       decoration: BoxDecoration(
@@ -120,6 +125,8 @@ class ClearScene extends StatelessWidget {
                         Text("of today's goal", style: t.body(12, weight: FontWeight.w600, color: t.muted)),
                       ]),
                     ),
+                  ),
+                  ),
                   ),
                 ]),
               ),

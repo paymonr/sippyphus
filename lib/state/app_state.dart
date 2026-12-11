@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math';
 
 import 'package:flutter/foundation.dart';
 
@@ -38,8 +39,13 @@ class AppState extends ChangeNotifier {
     required this._reminders,
     SoundPlayer? sounds,
     DateTime Function()? clock,
+    int? peopleSeed,
   })  : _sounds = sounds ?? NoopSoundPlayer(),
-        _clock = clock ?? DateTime.now;
+        _clock = clock ?? DateTime.now,
+        peopleSeed = peopleSeed ?? Random().nextInt(1 << 30);
+
+  /// Picks the swimmers' and floaters' colours and routes: new each time the app starts.
+  final int peopleSeed;
 
   static const defaultGoalMl = 2500;
   static const minGoalMl = 250, maxGoalMl = 10000;
