@@ -7,12 +7,13 @@ import '../theme/sip_theme.dart';
 import 'clear_scene.dart';
 import 'deep_scene.dart';
 import 'hill_scene.dart';
+import 'ocean_scene.dart';
 import 'people.dart';
 import 'pool_scene.dart';
 import 'scene_clock.dart';
 
 /// Today's picture for the current look: Beaker's tank, the Hill, Clear's flask
-/// or the Pool. [fraction] is today's total over the goal; it can pass 1 (the
+/// the Pool or the Ocean. [fraction] is today's total over the goal; it can pass 1 (the
 /// Clear and Pool percentages show it) but everything is drawn clamped to 0–1.
 /// [seed] picks the swimmers' and floaters' colours and routes; [burstCount]
 /// going up plays the water effect once.
@@ -61,6 +62,9 @@ class _TodaySceneState extends State<TodayScene> {
               burstCount: widget.burstCount)),
       Look.clear => Center(child: ClearScene(fraction: fraction, people: _people, effect: effect, burstCount: widget.burstCount)),
       Look.pool => PoolScene(
+          fraction: fraction, goalMl: widget.goalMl, unit: widget.unit, people: _people, effect: effect,
+          burstCount: widget.burstCount),
+      Look.ocean => OceanScene(
           fraction: fraction, goalMl: widget.goalMl, unit: widget.unit, people: _people, effect: effect,
           burstCount: widget.burstCount),
     };

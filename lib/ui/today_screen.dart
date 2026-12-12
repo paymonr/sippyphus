@@ -9,8 +9,14 @@ import 'scene/today_scene.dart';
 import 'theme/sip_theme.dart';
 import 'widgets/amount_dialog.dart';
 import 'widgets/entry_tile.dart';
+import 'widgets/themed.dart';
 
 const goalMetLine = 'Goal met. The boulder rolls back at midnight.';
+const noDrinksLine = 'Nothing yet today. The boulder waits.';
+
+/// Ocean's words: the goal is high tide.
+const oceanGoalMetLine = 'High tide reached. The sea resets at midnight.';
+const oceanNoDrinksLine = 'Nothing yet today. Low tide awaits.';
 
 class TodayScreen extends StatefulWidget {
   const TodayScreen({super.key, required this.state});
@@ -73,7 +79,8 @@ class _TodayScreenState extends State<TodayScreen> {
       burstCount: _bursts,
       seed: state.peopleSeed,
     );
-    final pool = t.look == Look.pool;
+    // Pool and Ocean draw their scene full-screen, with the cards on top.
+    final behind = t.look == Look.pool || t.look == Look.ocean;
     final sections = <Widget>[
       _Header(date: state.now(), streak: state.stats.currentStreak),
       ..._summary(context, t, scene, total, goal),
@@ -102,7 +109,7 @@ class _TodayScreenState extends State<TodayScreen> {
     );
     return Scaffold(
       backgroundColor: t.background.colors.first,
-      body: pool
+      body: behind
           ? Stack(children: [Positioned.fill(child: scene), column])
           : DecoratedBox(decoration: BoxDecoration(gradient: t.background), child: column),
     );
@@ -147,6 +154,8 @@ class _TodayScreenState extends State<TodayScreen> {
             ),
           ]),
         ];
+      case Look.ocean:
+        return _oceanSummary(t, totalLine, total, goal, pct);
       case Look.pool:
         return [
           _PoolCard(
@@ -196,6 +205,100 @@ class _TodayScreenState extends State<TodayScreen> {
         ];
     }
   }
+
+  /// Ocean: the Daily intake card, and under it the red buoy with the
+  /// percentage, pinned there rather than riding the water.
+  List<Widget> _oceanSummary(SipTheme t, Widget Function(double) totalLine, int total, int goal, int pct) {
+    final unit = state.settings.unit;
+    final met = total >= goal;
+    final status = met ? oceanGoalMetLine : '${formatVolume(goal - total, unit)} to high tide';
+    return [
+      Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Container(
+          key: const ValueKey('ocean-intake'),
+          padding: const EdgeInsets.fromLTRB(14, 11, 14, 12),
+          decoration: SipCard.decoration(t),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Row(children: [
+              Expanded(
+                  child: Text('DAILY INTAKE',
+                      style: t.body(11, weight: FontWeight.w700, color: t.muted).copyWith(letterSpacing: .9))),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+                decoration: BoxDecoration(color: met ? t.streakBg : t.chip, borderRadius: BorderRadius.circular(999)),
+                child: Text(met ? 'High tide' : '$pct% full',
+                    style: t.body(12, weight: FontWeight.w800, color: met ? t.streakFg : t.onChip)
+                        .copyWith(fontFeatures: const [FontFeature.tabularFigures()])),
+              ),
+            ]),
+            const SizedBox(height: 6),
+            Wrap(
+              crossAxisAlignment: WrapCrossAlignment.end,
+              alignment: WrapAlignment.spaceBetween,
+              spacing: 8,
+              children: [
+                totalLine(44),
+                Text('of ${formatVolume(goal, unit)}', style: t.body(13, weight: FontWeight.w600, color: t.muted)),
+              ],
+            ),
+            const SizedBox(height: 8),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(999),
+              child: Container(
+                height: 10,
+                width: double.infinity,
+                color: t.text.withValues(alpha: .1),
+                alignment: Alignment.centerLeft,
+                child: FractionallySizedBox(
+                  widthFactor: goal > 0 ? (total / goal).clamp(0.0, 1.0) : 0,
+                  heightFactor: 1,
+                  child: ColoredBox(key: const ValueKey('ocean-bar'), color: met ? t.primary : t.waterStops.first),
+                ),
+              ),
+            ),
+            const SizedBox(height: 6),
+            Text(status, style: t.body(12, weight: FontWeight.w700, color: met ? t.text : t.accent)),
+          ]),
+        ),
+        const SizedBox(height: 6),
+        Center(child: _Buoy(pct: pct)),
+      ]),
+      // Room to see the sea between the cards.
+      const SizedBox(height: 96),
+    ];
+  }
+}
+
+/// Ocean's red buoy with today's percentage. It stays under the Daily intake
+/// card; the water rises behind it.
+class _Buoy extends StatelessWidget {
+  const _Buoy({required this.pct});
+  final int pct;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = SipTheme.of(context);
+    return ExcludeSemantics(
+      child: Container(
+        key: const ValueKey('ocean-buoy'),
+        height: 32,
+        padding: const EdgeInsets.symmetric(horizontal: 14),
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          color: const Color(0xFFB4462F),
+          borderRadius: BorderRadius.circular(999),
+          border: Border.all(color: const Color(0xFFFFFFFF), width: 2),
+          boxShadow: const [
+            BoxShadow(offset: Offset(0, 6), blurRadius: 12, spreadRadius: -6, color: Color.fromRGBO(18, 50, 74, .6)),
+          ],
+        ),
+        child: Text('$pct%',
+            textScaler: TextScaler.noScaling,
+            style: t.display(14, weight: FontWeight.w700, color: const Color(0xFFFFFFFF))
+                .copyWith(height: 1, fontFeatures: const [FontFeature.tabularFigures()])),
+      ),
+    );
+  }
 }
 
 /// A section that runs edge to edge (the Hill).
@@ -236,14 +339,15 @@ class _Header extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = SipTheme.of(context);
-    final pool = t.look == Look.pool;
+    final pool = t.look == Look.pool, ocean = t.look == Look.ocean;
     return Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
       Expanded(
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text(MaterialLocalizations.of(context).formatMediumDate(date),
               style: t.body(12, weight: FontWeight.w600, color: t.muted).copyWith(letterSpacing: .5)),
           const SizedBox(height: 2),
-          Text('Today', style: t.display(pool ? 32 : 28, weight: pool ? FontWeight.w800 : FontWeight.w700)),
+          Text('Today',
+              style: t.display(pool ? 32 : (ocean ? 30 : 28), weight: pool ? FontWeight.w800 : FontWeight.w700)),
         ]),
       ),
       if (streak > 0)
@@ -306,7 +410,12 @@ class _QuickAdd extends StatelessWidget {
         ],
       ]),
     ]);
-    return t.look == Look.pool ? _PoolCard(child: body) : body;
+    return switch (t.look) {
+      Look.pool => _PoolCard(child: body),
+      Look.ocean => Container(
+          padding: const EdgeInsets.fromLTRB(10, 6, 10, 10), decoration: SipCard.decoration(t), child: body),
+      _ => body,
+    };
   }
 }
 
@@ -334,14 +443,18 @@ class _QuickTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = SipTheme.of(context);
     final label = formatVolume(ml, unit);
-    final radius = BorderRadius.circular(t.cardRadius);
+    final ocean = t.look == Look.ocean;
+    final radius = BorderRadius.circular(ocean ? 15 : t.cardRadius);
+    final side = ocean
+        ? BorderSide(color: t.isDark ? const Color.fromRGBO(255, 255, 255, .14) : const Color.fromRGBO(18, 50, 74, .14))
+        : BorderSide(color: t.cardBorder, width: t.borderWidth);
     return Semantics(
       button: true,
       label: 'Add $label',
       excludeSemantics: true,
       child: Material(
-        color: t.card,
-        shape: RoundedRectangleBorder(borderRadius: radius, side: BorderSide(color: t.cardBorder, width: t.borderWidth)),
+        color: ocean ? (t.isDark ? const Color(0xFF15304A) : const Color(0xFFEEF5F2)) : t.card,
+        shape: RoundedRectangleBorder(borderRadius: radius, side: side),
         child: InkWell(
           key: ValueKey('quick-$ml'),
           borderRadius: radius,
@@ -353,7 +466,9 @@ class _QuickTile extends StatelessWidget {
               child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
                 CustomPaint(
                   size: Size(22, (15 + ml / 60).clamp(16.0, 30.0)),
-                  painter: _GlassIcon(stroke: t.accent, fill: t.accent.withValues(alpha: .22)),
+                  painter: ocean
+                      ? _GlassIcon(stroke: t.text, fill: t.waterStops.first)
+                      : _GlassIcon(stroke: t.accent, fill: t.accent.withValues(alpha: .22)),
                 ),
                 const SizedBox(height: 5),
                 FittedBox(
@@ -419,7 +534,7 @@ class _Drinks extends StatelessWidget {
       if (entries.isEmpty)
         Padding(
           padding: const EdgeInsets.all(16),
-          child: Text('Nothing yet today. The boulder waits.', style: t.body(14, color: t.muted)),
+          child: Text(t.look == Look.ocean ? oceanNoDrinksLine : noDrinksLine, style: t.body(14, color: t.muted)),
         )
       else
         for (var i = 0; i < entries.length; i++) ...[
@@ -428,6 +543,20 @@ class _Drinks extends StatelessWidget {
         ],
     ]);
     final pool = t.look == Look.pool;
+    if (t.look == Look.ocean) {
+      return Container(
+        padding: const EdgeInsets.fromLTRB(4, 10, 4, 4),
+        clipBehavior: Clip.antiAlias,
+        decoration: SipCard.decoration(t),
+        child: Material(
+          type: MaterialType.transparency,
+          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            Padding(padding: const EdgeInsets.symmetric(horizontal: 10), child: _SectionLabel("Today's drinks")),
+            card,
+          ]),
+        ),
+      );
+    }
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       if (!pool) ...[_SectionLabel("Today's drinks"), const SizedBox(height: 6)],
       pool

@@ -20,6 +20,9 @@ class WaveStyle {
   static const clear = WaveStyle(perWidth: 2, backHeight: 14, frontHeight: 12, backOpacity: .68);
   static const hill = WaveStyle(perWidth: 5, backHeight: 14, frontHeight: 12, backOpacity: .62);
   static const pool = WaveStyle(perWidth: 3, backHeight: 18, frontHeight: 15, backOpacity: .72, crest: true);
+
+  /// The mockup's sea: 130 px crests on a 390 px screen, the back wave at .72, a white crest line.
+  static const ocean = WaveStyle(perWidth: 3, backHeight: 18, frontHeight: 15, backOpacity: .72, crest: true);
 }
 
 /// The water body and its two wave layers. The surface sits [base] px above
@@ -118,8 +121,12 @@ class GlidingLevel extends StatelessWidget {
 class WaterLayers extends StatelessWidget {
   const WaterLayers({super.key, required this.level, required this.style, required this.people,
       required this.effect, required this.burstCount, this.base = 0, this.headroom = 0,
-      this.laneStart = 0.08, this.laneEnd = 0.92});
+      this.laneStart = 0.08, this.laneEnd = 0.92, this.floor});
   final double level, base, headroom, laneStart, laneEnd;
+
+  /// Drawn on the bottom of the water, under the fish and people, and cut off
+  /// at the surface (Ocean's seabed). It fills the water's box: bottom to surface.
+  final Widget? floor;
   final WaveStyle style;
   final People people;
   final WaterEffect effect;
@@ -144,6 +151,8 @@ class WaterLayers extends StatelessWidget {
               ),
             ),
           ),
+          if (floor != null)
+            Positioned(left: 0, right: 0, bottom: 0, height: surface, child: ClipRect(child: floor)),
           if (people.fish.isNotEmpty)
             Positioned(
               left: 0,

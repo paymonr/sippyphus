@@ -78,7 +78,7 @@ class HistoryChart extends StatelessWidget {
                 Look.deep => _DeepBars(days, top, ticks, t),
                 Look.hill => _HillPeaks(days, top, ticks, t),
                 Look.clear => _ClearBars(days, top, ticks, t),
-                Look.pool => _PoolTubes(days, top, ticks, t),
+                Look.pool || Look.ocean => _PoolTubes(days, top, ticks, t),
               },
             ),
           ),

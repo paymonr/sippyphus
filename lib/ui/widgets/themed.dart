@@ -80,8 +80,23 @@ class SipCard extends StatelessWidget {
   final Widget child;
   final EdgeInsetsGeometry padding;
 
-  /// The card's look, also for slivers drawn as a card.
+  /// The card's look, also for slivers drawn as a card. Ocean's are sea glass:
+  /// a translucent panel with a pale edge and a soft shadow.
   static BoxDecoration decoration(SipTheme t) {
+    if (t.look == Look.ocean) {
+      return BoxDecoration(
+        color: t.card.withValues(alpha: t.isDark ? .82 : .86),
+        borderRadius: BorderRadius.circular(t.cardRadius),
+        border: Border.all(color: Color.fromRGBO(255, 255, 255, t.isDark ? .14 : .7)),
+        boxShadow: [
+          BoxShadow(
+              offset: const Offset(0, 14),
+              blurRadius: 30,
+              spreadRadius: -16,
+              color: t.isDark ? const Color.fromRGBO(0, 0, 0, .5) : const Color.fromRGBO(18, 50, 74, .5)),
+        ],
+      );
+    }
     final pool = t.look == Look.pool;
     return BoxDecoration(
       color: t.card,

@@ -8,8 +8,15 @@ LinearGradient _bg(List<int> stops) =>
       for (final c in stops.length == 1 ? [stops.first, stops.first] : stops) Color(c),
     ]);
 
-/// The eight palettes, taken from the mockups: `Gem<Look>` for each look's own mode,
-/// `GemLightDeep` and `GemDark<Look>` for the other.
+LinearGradient _sky(List<int> colours) => LinearGradient(
+    begin: Alignment.topCenter,
+    end: Alignment.bottomCenter,
+    colors: [for (final c in colours) Color(c)],
+    stops: const [0, .28, .5, .66, 1]);
+
+/// The ten palettes, taken from the mockups: `Gem<Look>` for each look's own mode,
+/// `GemLightDeep` and `GemDark<Look>` for the other. Ocean's light mode is
+/// `OceanToday`; its dark mode is a night by the sea made to match.
 SipTheme palette(Look look, Brightness b) {
   final dark = b == Brightness.dark;
   switch (look) {
@@ -109,5 +116,29 @@ SipTheme palette(Look look, Brightness b) {
               chartMet: const Color(0xFF1E54E0), chartShort: const Color(0xFF7398F2), goalLine: const Color(0xCC0B1B33),
               streakBg: const Color(0xFFFFD23F), streakFg: const Color(0xFF0B1B33), highlight: const Color(0xFFFFD23F),
               navBg: const Color(0xFF0B1B33), navActive: const Color(0xFFFFD23F), navInactive: const Color(0xFFC9D3E3));
+    case Look.ocean:
+      return dark
+          ? SipTheme(
+              look: look, brightness: b, displayFont: 'ZillaSlab', cardRadius: 18,
+              background: _sky([0xFF0A1730, 0xFF10233F, 0xFF16304D, 0xFF1D3550, 0xFF24344A]),
+              card: const Color(0xFF10243C), cardBorder: const Color(0x24FFFFFF),
+              text: const Color(0xFFEAF2F5), muted: const Color(0xFFA9C3CF), accent: const Color(0xFF6FD3DC),
+              primary: const Color(0xFFB4462F), onPrimary: const Color(0xFFFFFFFF),
+              chip: const Color(0xFF183A52), onChip: const Color(0xFFCFEFF2),
+              waterStops: const [Color(0xFF0B6475), Color(0xFF07415E), Color(0xFF031C36)], foam: const Color(0xFF2E8C99),
+              chartMet: const Color(0xFFF3A08A), chartShort: const Color(0xFF2E8C99), goalLine: const Color(0x99EAF2F5),
+              streakBg: const Color(0xFF3A1E18), streakFg: const Color(0xFFF4A58E), highlight: const Color(0xFFF3A08A),
+              navBg: const Color(0xFF0B1A2E), navActive: const Color(0xFFF3A08A), navInactive: const Color(0xFF9DB4C4))
+          : SipTheme(
+              look: look, brightness: b, displayFont: 'ZillaSlab', cardRadius: 18,
+              background: _sky([0xFFB5DFF0, 0xFFD8EEF4, 0xFFEDF5EE, 0xFFF7EFE0, 0xFFE5D7BC]),
+              card: const Color(0xFFFFFBF4), cardBorder: const Color(0x2412324A),
+              text: const Color(0xFF12324A), muted: const Color(0xFF2E5B6B), accent: const Color(0xFF0B6E7D),
+              primary: const Color(0xFFB4462F), onPrimary: const Color(0xFFFFFFFF),
+              chip: const Color(0xFFE3F0EF), onChip: const Color(0xFF12324A),
+              waterStops: const [Color(0xFF0E8A9A), Color(0xFF095D7A), Color(0xFF062D4F)], foam: const Color(0xFF5FC9D1),
+              chartMet: const Color(0xFFB4462F), chartShort: const Color(0xFF0E8A9A), goalLine: const Color(0x9912324A),
+              streakBg: const Color(0xFFFBE4DA), streakFg: const Color(0xFF8E3422), highlight: const Color(0xFFB4462F),
+              navBg: const Color(0xFFFFF9EF), navActive: const Color(0xFFB4462F), navInactive: const Color(0xFF3E5F72));
   }
 }
