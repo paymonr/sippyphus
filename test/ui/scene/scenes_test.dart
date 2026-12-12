@@ -20,6 +20,7 @@ Future<void> pumpScene(WidgetTester tester,
     int goalMl = 2500,
     VolumeUnit unit = VolumeUnit.ml,
     AppSettings? s,
+    int burstCount = 0,
     bool reduced = true}) async {
   tester.view.physicalSize = const Size(390, 844);
   tester.view.devicePixelRatio = 1;
@@ -34,7 +35,7 @@ Future<void> pumpScene(WidgetTester tester,
             width: 390,
             height: look == Look.pool ? 760 : 300,
             child: TodayScene(
-                fraction: fraction, goalMl: goalMl, unit: unit, settings: s ?? settings(), burstCount: 0, seed: 5),
+                fraction: fraction, goalMl: goalMl, unit: unit, settings: s ?? settings(), burstCount: burstCount, seed: 5),
           ),
         ),
       ),
@@ -73,10 +74,13 @@ void main() {
   }
 
   for (final look in [Look.deep, Look.clear, Look.pool]) {
-    testWidgets('over the goal fills to the top without overflow: $look', (tester) async {
+    testWidgets('just under the goal fills to the top; over it, no overflow: $look', (tester) async {
+      await pumpScene(tester, look: look, fraction: .999);
+      expect(wavesIn(tester).level, .999);
+      // Over the goal the pool party is on and the water settles to make room for it.
       await pumpScene(tester, look: look, fraction: 1.6);
       expect(tester.takeException(), isNull);
-      expect(wavesIn(tester).level, 1.0);
+      expect(wavesIn(tester).level, lessThan(1.0));
     });
   }
 

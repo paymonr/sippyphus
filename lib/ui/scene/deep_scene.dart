@@ -2,17 +2,21 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../domain/appearance.dart';
 import '../theme/sip_theme.dart';
+import 'party.dart';
 import 'people.dart';
 import 'scene_clock.dart';
 import 'waves.dart';
 
 /// Deep: a rounded glass tank that fills from the bottom, with marks at 25, 50 and 75%.
 class DeepScene extends StatelessWidget {
-  const DeepScene({super.key, required this.fraction, required this.people, required this.effect, required this.burstCount});
+  const DeepScene({super.key, required this.fraction, required this.people, required this.effect, required this.burstCount, this.party = Party.off});
   final double fraction;
   final People people;
   final WaterEffect effect;
   final int burstCount;
+
+  /// The goal's been met: the pool party is on.
+  final Party party;
 
   static const width = 242.0, height = 256.0;
 
@@ -23,7 +27,7 @@ class DeepScene extends StatelessWidget {
     const shape = BorderRadius.only(
         topLeft: Radius.circular(28), topRight: Radius.circular(28),
         bottomLeft: Radius.circular(54), bottomRight: Radius.circular(54));
-    final level = fraction.clamp(0.0, 1.0);
+    final level = PartyPlacement.deep.levelFor(fraction.clamp(0.0, 1.0), party);
     return Container(
       width: width + 4,
       height: height + 4,
@@ -49,7 +53,7 @@ class DeepScene extends StatelessWidget {
         borderRadius: shape,
         child: Stack(children: [
           Positioned.fill(
-            child: WaterLayers(level: level, style: WaveStyle.deep, people: people, effect: effect, burstCount: burstCount),
+            child: WaterLayers(level: level, style: WaveStyle.deep, people: people, effect: effect, burstCount: burstCount, party: party, partyPlacement: PartyPlacement.deep),
           ),
           if (effect != WaterEffect.still && level * height > 30)
             Positioned.fill(

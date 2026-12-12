@@ -3,6 +3,8 @@ import 'package:material_ui/material_ui.dart';
 import '../../domain/appearance.dart';
 import '../theme/sip_theme.dart';
 import 'effects.dart';
+import 'party.dart';
+import 'party_layer.dart';
 import 'people.dart';
 import 'scene_clock.dart';
 
@@ -118,12 +120,16 @@ class GlidingLevel extends StatelessWidget {
 class WaterLayers extends StatelessWidget {
   const WaterLayers({super.key, required this.level, required this.style, required this.people,
       required this.effect, required this.burstCount, this.base = 0, this.headroom = 0,
-      this.laneStart = 0.08, this.laneEnd = 0.92});
+      this.laneStart = 0.08, this.laneEnd = 0.92, this.party = Party.off, this.partyPlacement});
   final double level, base, headroom, laneStart, laneEnd;
   final WaveStyle style;
   final People people;
   final WaterEffect effect;
   final int burstCount;
+
+  /// While the [party] is on, everyone rides a toy where [partyPlacement] says.
+  final Party party;
+  final PartyPlacement? partyPlacement;
 
   @override
   Widget build(BuildContext context) {
@@ -152,17 +158,22 @@ class WaterLayers extends StatelessWidget {
               height: surface,
               child: SceneTimeBuilder(builder: (context, t) => CustomPaint(painter: FishPainter(people.fish, t))),
             ),
-          Positioned(
-            left: 0,
-            right: 0,
-            top: 0,
-            height: h - surface,
-            child: SceneTimeBuilder(
-              builder: (context, t) => CustomPaint(
-                painter: PeoplePainter(people, t, theme.waterStops.first, laneStart: laneStart, laneEnd: laneEnd),
+          if (party.on && partyPlacement != null)
+            Positioned.fill(
+              child: PartyLayer(party: party, placement: partyPlacement!, people: people, surface: h - surface),
+            )
+          else
+            Positioned(
+              left: 0,
+              right: 0,
+              top: 0,
+              height: h - surface,
+              child: SceneTimeBuilder(
+                builder: (context, t) => CustomPaint(
+                  painter: PeoplePainter(people, t, theme.waterStops.first, laneStart: laneStart, laneEnd: laneEnd),
+                ),
               ),
             ),
-          ),
           Positioned.fill(
             child: EffectLayer(
                 burstCount: burstCount, effect: effect, surface: surface, water: theme.waterStops.first, foam: theme.foam),

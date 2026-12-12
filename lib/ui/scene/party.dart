@@ -29,11 +29,14 @@ enum PartyPhase { burst, party }
 /// (seconds on the scene clock) its burst began.
 @immutable
 class Party {
-  const Party({required this.on, this.burstStart});
+  const Party({required this.on, this.burstStart, this.seed = 0});
   static const off = Party(on: false);
 
   final bool on;
   final double? burstStart;
+
+  /// Picks the guests' toy colours and who the beach ball goes to.
+  final int seed;
 
   /// Seconds into the party at scene time [t]. Without a burst the party is
   /// already settled, but it keeps moving with the clock.
@@ -47,10 +50,11 @@ class Party {
   PartyPhase phaseAt(double t) => elapsedAt(t) < partyBurstSeconds ? PartyPhase.burst : PartyPhase.party;
 
   @override
-  bool operator ==(Object other) => other is Party && other.on == on && other.burstStart == burstStart;
+  bool operator ==(Object other) =>
+      other is Party && other.on == on && other.burstStart == burstStart && other.seed == seed;
 
   @override
-  int get hashCode => Object.hash(on, burstStart);
+  int get hashCode => Object.hash(on, burstStart, seed);
 }
 
 /// Where a look puts its party, in the scene's pixels. Each look passes one
@@ -84,6 +88,7 @@ class PartyPlacement {
     this.outlined = false,
     required this.beachBall,
     required this.ballLift,
+    this.partyFill = 1,
   });
 
   final String name;
@@ -128,6 +133,13 @@ class PartyPlacement {
   /// The beach ball's size, and how high it flies above the surface between hits (px).
   final double beachBall, ballLift;
 
+  /// At the party the water sits no higher than this (0–1 of the look's own
+  /// range), as in the party mockups, so the ball and the toys have room.
+  final double partyFill;
+
+  /// The water level a look draws for [level] while [party] is on or off.
+  double levelFor(double level, Party party) => party.on ? math.min(level, partyFill) : level;
+
   @override
   String toString() => 'PartyPlacement.$name';
 
@@ -140,7 +152,8 @@ class PartyPlacement {
     (Color.fromRGBO(255, 122, 182, .80), Color.fromRGBO(255, 180, 214, .36), Color(0xFFFF7AB6)),
   ];
 
-  /// Pool: the whole screen. The ball hangs in the gap between Today's cards.
+  /// Pool: the whole screen. The ball hangs in the gap below Today's first card, the
+  /// water settling just under it.
   static const pool = PartyPlacement(
     name: 'pool',
     kinds: [
@@ -148,12 +161,12 @@ class PartyPlacement {
       ToyKind.boat, ToyKind.unicorn, ToyKind.turtle, ToyKind.clamshell, ToyKind.pineapple, ToyKind.starfish,
       ToyKind.swan, ToyKind.duck, ToyKind.whale, ToyKind.tube, ToyKind.lounger,
     ],
-    discoX: .5, discoSize: 68, discoRest: 282, glowOpacity: (.65, .32),
+    discoX: .5, discoSize: 68, discoRest: 318, glowOpacity: (.65, .32),
     beamColours: _poolBeams,
     beamWidth: (64, 14), beamLength: (310, 80), spotDistance: (110, 48), spotSize: (16, 7),
     beamOpacity: (.28, .13), spotOpacity: (.42, .20), sweep: (24, 6.4),
     peopleFrom: 11, peopleTo: 81, peopleMin: 10, peopleMax: 82, jump: 32, stagger: (.2, .13, 5),
-    toyScale: 1.6, outlined: true, beachBall: 17, ballLift: 20,
+    toyScale: 1.6, outlined: true, beachBall: 17, ballLift: 20, partyFill: .42,
   );
 
   /// Beaker: inside the tank, the ball hanging just under its rim, rainbow beams.
@@ -168,7 +181,7 @@ class PartyPlacement {
     beamWidth: (34, 8), beamLength: (175, 35), spotDistance: (72, 34), spotSize: (11, 5),
     beamOpacity: (.34, .16), spotOpacity: (.50, .24), sweep: (24, 6.5),
     peopleFrom: 15, peopleTo: 85, peopleMin: 14, peopleMax: 86, jump: 28, stagger: (.2, .14, 4),
-    toyScale: 1.5, beachBall: 15, ballLift: 22,
+    toyScale: 1.5, beachBall: 15, ballLift: 22, partyFill: .49,
   );
 
   /// Hill: the ball hangs over the lake at the foot of the hill; everyone floats in the lake.
@@ -214,7 +227,7 @@ class PartyPlacement {
     beamWidth: (32, 8), beamLength: (165, 30), spotDistance: (66, 28), spotSize: (11, 5),
     beamOpacity: (.32, .15), spotOpacity: (.44, .22), sweep: (24, 6.4),
     peopleFrom: 22, peopleTo: 78, peopleMin: 20, peopleMax: 80, drift: 3, jump: 26, stagger: (.2, .16, 3),
-    toyScale: 1.4, beachBall: 15, ballLift: 18,
+    toyScale: 1.4, beachBall: 15, ballLift: 18, partyFill: .51,
   );
 
   static const all = [deep, hill, flask, pool];

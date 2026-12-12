@@ -6,6 +6,7 @@ import '../../domain/appearance.dart';
 import '../../domain/marks.dart';
 import '../../domain/units.dart';
 import '../theme/sip_theme.dart';
+import 'party.dart';
 import 'people.dart';
 import 'scene_clock.dart';
 import 'waves.dart';
@@ -15,13 +16,16 @@ import 'waves.dart';
 /// It fills whatever space it is given; Today puts its cards on top.
 class PoolScene extends StatelessWidget {
   const PoolScene({super.key, required this.fraction, required this.goalMl, required this.unit,
-      required this.people, required this.effect, required this.burstCount});
+      required this.people, required this.effect, required this.burstCount, this.party = Party.off});
   final double fraction;
   final int goalMl;
   final VolumeUnit unit;
   final People people;
   final WaterEffect effect;
   final int burstCount;
+
+  /// The goal's been met: the pool party is on.
+  final Party party;
 
   /// The water never drops below [base] px or rises above [headroom] px from the top.
   static const base = 72.0, headroom = 80.0;
@@ -30,7 +34,7 @@ class PoolScene extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = SipTheme.of(context);
     final dark = t.isDark;
-    final level = fraction.clamp(0.0, 1.0);
+    final level = PartyPlacement.pool.levelFor(fraction.clamp(0.0, 1.0), party);
     final still = effect == WaterEffect.still;
     return LayoutBuilder(builder: (context, box) {
       final h = box.maxHeight;
@@ -57,7 +61,7 @@ class PoolScene extends StatelessWidget {
               style: WaveStyle.pool,
               people: people,
               effect: effect,
-              burstCount: burstCount,
+              burstCount: burstCount, party: party, partyPlacement: PartyPlacement.pool,
               laneStart: .06,
               laneEnd: .94,
             ),

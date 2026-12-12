@@ -3,6 +3,8 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:sippyphus/domain/appearance.dart';
 import 'package:sippyphus/domain/units.dart';
+import 'package:sippyphus/ui/scene/party.dart';
+import 'package:sippyphus/ui/scene/party_layer.dart';
 import 'package:sippyphus/ui/scene/today_scene.dart';
 
 import 'helpers.dart';
@@ -133,6 +135,49 @@ void main() {
     await tester.tap(find.text('Undo'));
     await tester.pumpAndSettle();
     expect(bursts(tester), 1);
+  });
+
+  group('the pool party', () {
+    Iterable<PartyPainter> party(WidgetTester tester) =>
+        tester.widgetList<CustomPaint>(find.byType(CustomPaint)).map((c) => c.painter).whereType<PartyPainter>();
+
+    Future<void> quickAdd(WidgetTester tester) async {
+      final button = find.byKey(const ValueKey('quick-250'));
+      await tester.ensureVisible(button);
+      await tester.pump(const Duration(milliseconds: 500));
+      await tester.tap(button);
+      for (var i = 0; i < 4; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+    }
+
+    testWidgets('a quick add that reaches the goal starts the party with its burst', (tester) async {
+      final h = await Harness.create();
+      await h.state.addDrink(2400);
+      await pumpApp(tester, h, motion: true);
+      expect(party(tester), isEmpty);
+      await quickAdd(tester);
+      expect(party(tester).single.party.burstStart, isNotNull);
+      expect(party(tester).single.frame.phase, PartyPhase.burst);
+      expect(h.sounds.chimes, 1);
+    });
+
+    testWidgets('opening Today with the goal met: the party without a burst', (tester) async {
+      final h = await Harness.create();
+      await h.state.addDrink(2600);
+      await pumpApp(tester, h, motion: true);
+      expect(party(tester).single.party.burstStart, isNull);
+    });
+
+    testWidgets('undo below the goal ends the party', (tester) async {
+      final h = await Harness.create();
+      await h.state.addDrink(2400);
+      await pumpApp(tester, h, motion: true);
+      await quickAdd(tester);
+      await tester.tap(find.text('Undo'));
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(party(tester), isEmpty);
+    });
   });
 
   testWidgets('custom amount also bumps the effect', (tester) async {

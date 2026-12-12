@@ -2,17 +2,21 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../domain/appearance.dart';
 import '../theme/sip_theme.dart';
+import 'party.dart';
 import 'people.dart';
 import 'waves.dart';
 
 /// Flask: a round glass flask with a neck, filling from the bottom, the
 /// percentage on a pill in the middle.
 class ClearScene extends StatelessWidget {
-  const ClearScene({super.key, required this.fraction, required this.people, required this.effect, required this.burstCount});
+  const ClearScene({super.key, required this.fraction, required this.people, required this.effect, required this.burstCount, this.party = Party.off});
   final double fraction;
   final People people;
   final WaterEffect effect;
   final int burstCount;
+
+  /// The goal's been met: the pool party is on.
+  final Party party;
 
   static const outer = 236.0, inner = 224.0;
 
@@ -94,24 +98,28 @@ class ClearScene extends StatelessWidget {
                 child: Stack(children: [
                   Positioned.fill(
                     child: WaterLayers(
-                      level: fraction,
+                      level: PartyPlacement.flask.levelFor(fraction, party),
                       style: WaveStyle.clear,
                       people: people,
                       effect: effect,
-                      burstCount: burstCount,
+                      burstCount: burstCount, party: party, partyPlacement: PartyPlacement.flask,
                       laneStart: .22,
                       laneEnd: .78,
                     ),
                   ),
                   Positioned.fill(child: CustomPaint(painter: _GlassPainter(dark))),
-                  // The pill shrinks to fit the flask when the phone's text is large.
+                  // The pill shrinks to fit the flask when the phone's text is large. At the
+                  // party it sits smaller at the bottom, so the floats on the water show.
                   Padding(
-                    padding: const EdgeInsets.all(24),
-                    child: Center(
+                    padding: party.on ? const EdgeInsets.fromLTRB(40, 24, 40, 18) : const EdgeInsets.all(24),
+                    child: Align(
+                    alignment: party.on ? Alignment.bottomCenter : Alignment.center,
                     child: FittedBox(
                     fit: BoxFit.scaleDown,
                     child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 12),
+                      padding: party.on
+                          ? const EdgeInsets.symmetric(horizontal: 16, vertical: 8)
+                          : const EdgeInsets.symmetric(horizontal: 22, vertical: 12),
                       decoration: BoxDecoration(
                         borderRadius: BorderRadius.circular(999),
                         color: dark ? const Color.fromRGBO(19, 42, 59, .84) : const Color.fromRGBO(255, 255, 255, .84),
@@ -119,10 +127,10 @@ class ClearScene extends StatelessWidget {
                       ),
                       child: Column(mainAxisSize: MainAxisSize.min, children: [
                         Text(pct,
-                            style: t.display(46, weight: FontWeight.w800)
-                                .copyWith(height: 1, letterSpacing: -1.5, fontFeatures: const [FontFeature.tabularFigures()])),
+                            style: t.display(party.on ? 32 : 46, weight: FontWeight.w800)
+                                .copyWith(height: 1, letterSpacing: party.on ? -1 : -1.5, fontFeatures: const [FontFeature.tabularFigures()])),
                         const SizedBox(height: 2),
-                        Text("of today's goal", style: t.body(12, weight: FontWeight.w600, color: t.muted)),
+                        Text("of today's goal", style: t.body(party.on ? 11 : 12, weight: FontWeight.w600, color: t.muted)),
                       ]),
                     ),
                   ),

@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../domain/appearance.dart';
 import '../../domain/units.dart';
 import '../theme/sip_theme.dart';
+import 'party.dart';
 import 'people.dart';
 import 'scene_clock.dart';
 import 'waves.dart';
@@ -15,13 +16,16 @@ import 'waves.dart';
 /// 390 × 242 design, stretched across the real width.
 class HillScene extends StatelessWidget {
   const HillScene({super.key, required this.fraction, required this.goalMl, required this.unit,
-      required this.people, required this.effect, required this.burstCount});
+      required this.people, required this.effect, required this.burstCount, this.party = Party.off});
   final double fraction;
   final int goalMl;
   final VolumeUnit unit;
   final People people;
   final WaterEffect effect;
   final int burstCount;
+
+  /// The goal's been met: the pool party is on.
+  final Party party;
 
   static const height = 242.0, lake = 38.0;
 
@@ -96,7 +100,7 @@ class HillScene extends StatelessWidget {
                 style: WaveStyle.hill,
                 people: people,
                 effect: effect,
-                burstCount: burstCount,
+                burstCount: burstCount, party: party, partyPlacement: PartyPlacement.hill,
                 laneStart: .04,
                 laneEnd: .96,
               ),
