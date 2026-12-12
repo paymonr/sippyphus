@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
@@ -8,6 +9,7 @@ import '../domain/sounds.dart';
 import '../state/app_state.dart';
 import 'scene/people.dart';
 import 'scene/scene_clock.dart';
+import 'scene/effects.dart';
 import 'scene/string_lights.dart';
 import 'scene/waves.dart';
 import 'theme/sip_theme.dart';
@@ -19,6 +21,7 @@ const _effectDescriptions = {
   WaterEffect.ripple: 'Rings spread across the surface',
   WaterEffect.bubbles: 'Bubbles rise to the top',
   WaterEffect.splash: 'A drop falls in and splashes',
+  WaterEffect.wavePool: 'A set of swells rolls in, each bigger than the last, and everyone rides them',
   WaterEffect.still: 'No motion',
 };
 
@@ -282,6 +285,9 @@ class _BulbSample extends StatelessWidget {
   }
 }
 
+/// Flask's waves, with wave pool swells small enough for the 44 px tile.
+const _previewStyle = WaveStyle(perWidth: 2, backHeight: 14, frontHeight: 12, backOpacity: .68, wavePoolAmp: 9);
+
 /// A small tank of water showing [effect] every few seconds.
 class EffectPreview extends StatefulWidget {
   const EffectPreview({super.key, required this.effect});
@@ -313,11 +319,18 @@ class _EffectPreviewState extends State<EffectPreview> {
   void _sync() {
     final shown = _app != AppLifecycleState.paused && _app != AppLifecycleState.hidden;
     if (_motion && shown) {
-      _timer ??= Timer.periodic(const Duration(milliseconds: 2600), (_) => setState(() => _bursts++));
+      _timer ??= Timer(const Duration(milliseconds: 2600), _drink);
     } else {
       _timer?.cancel();
       _timer = null;
     }
+  }
+
+  /// Logs a pretend drink, and the next one 2.6 s later or once this one has played out.
+  void _drink() {
+    setState(() => _bursts++);
+    final next = math.max(2600, (effectSeconds(widget.effect) * 1000).ceil() + 400);
+    _timer = Timer(Duration(milliseconds: next), _drink);
   }
 
   @override
@@ -345,7 +358,7 @@ class _EffectPreviewState extends State<EffectPreview> {
           active: widget.effect != WaterEffect.still,
           child: WaterLayers(
             level: .55,
-            style: WaveStyle.clear,
+            style: _previewStyle,
             people: const People(swimmers: [], floaters: []),
             effect: widget.effect,
             burstCount: _bursts,

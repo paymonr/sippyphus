@@ -70,6 +70,21 @@ void main() {
     expect(h.repo.settings.waterEffect, WaterEffect.bubbles);
   });
 
+  testWidgets('Wave pool can be chosen, with its description and preview', (tester) async {
+    final h = await Harness.create();
+    await pumpApp(tester, h);
+    await openEffects(tester);
+    final tile = find.widgetWithText(RadioListTile<WaterEffect>, 'Wave pool');
+    await tester.scrollUntilVisible(tile, 100, scrollable: find.byType(Scrollable).first);
+    expect(find.descendant(of: tile, matching: find.text('A set of swells rolls in, each bigger than the last, and everyone rides them')),
+        findsOneWidget);
+    expect(tester.widget<EffectPreview>(find.descendant(of: tile, matching: find.byType(EffectPreview))).effect,
+        WaterEffect.wavePool);
+    await tapShown(tester, find.text('Wave pool'));
+    expect(h.state.settings.waterEffect, WaterEffect.wavePool);
+    expect(h.repo.settings.waterEffect, WaterEffect.wavePool);
+  });
+
   for (final (key, name) in [('swimmers', 'Swimmers'), ('floaters', 'Floaters'), ('fish', 'Fish')]) {
     testWidgets('$name is a slider from 0 to 9 and the choice is saved', (tester) async {
       final h = await Harness.create();

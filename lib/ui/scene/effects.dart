@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../domain/appearance.dart';
 import 'people.dart' show cssEaseInOut;
+import 'wave_pool.dart';
 
 /// The splash, ripple, bubbles or swell that plays when a drink is added,
 /// ported from the mockups' `particles()` and their gdt-* keyframes.
@@ -166,7 +167,8 @@ List<Particle> burst(WaterEffect e,
       delay: d, duration: 1.1, color: water));
 
   switch (e) {
-    case WaterEffect.still:
+    case WaterEffect.still || WaterEffect.wavePool:
+      // Wave pool moves the water's surface itself (see WavePool); it has no particles.
       break;
     case WaterEffect.ripple:
       // One drop plinks in; crested wavelets run out both ways, rings spread underneath.
@@ -236,6 +238,12 @@ List<Particle> burst(WaterEffect e,
   return ps;
 }
 
+/// How long [e] plays after a drink, in seconds.
+double effectSeconds(WaterEffect e) => switch (e) {
+      WaterEffect.wavePool => WavePool.totalSeconds,
+      _ => EffectLayer.seconds,
+    };
+
 /// Plays one burst each time [burstCount] goes up. [surface] is how far the
 /// water's surface sits above the bottom of this layer.
 class EffectLayer extends StatefulWidget {
@@ -253,8 +261,7 @@ class EffectLayer extends StatefulWidget {
 }
 
 class _EffectLayerState extends State<EffectLayer> with SingleTickerProviderStateMixin {
-  late final AnimationController _c = AnimationController(
-      vsync: this, duration: const Duration(milliseconds: (EffectLayer.seconds * 1000) ~/ 1))
+  late final AnimationController _c = AnimationController(vsync: this)
     ..addListener(() => setState(() {}))
     ..addStatusListener((s) {
       if (s == AnimationStatus.completed) setState(() => _playing = false);
@@ -264,8 +271,10 @@ class _EffectLayerState extends State<EffectLayer> with SingleTickerProviderStat
   @override
   void didUpdateWidget(EffectLayer old) {
     super.didUpdateWidget(old);
-    if (widget.burstCount > old.burstCount && widget.effect != WaterEffect.still && !MediaQuery.disableAnimationsOf(context)) {
+    final particles = widget.effect != WaterEffect.still && widget.effect != WaterEffect.wavePool;
+    if (widget.burstCount > old.burstCount && particles && !MediaQuery.disableAnimationsOf(context)) {
       _playing = true;
+      _c.duration = Duration(microseconds: (effectSeconds(widget.effect) * 1e6).round());
       _c.forward(from: 0);
     }
   }
@@ -286,7 +295,7 @@ class _EffectLayerState extends State<EffectLayer> with SingleTickerProviderStat
             water: widget.water, foam: widget.foam);
         return CustomPaint(
             size: Size.infinite,
-            painter: EffectPainter(particles, _c.value * EffectLayer.seconds, surface: widget.surface));
+            painter: EffectPainter(particles, _c.value * effectSeconds(widget.effect), surface: widget.surface));
       }),
     );
   }

@@ -34,6 +34,7 @@ enum WaterEffect {
   ripple('ripple', 'Ripple'),
   bubbles('bubbles', 'Bubbles'),
   splash('splash', 'Splash'),
+  wavePool('wavePool', 'Wave pool'),
   still('still', 'Still');
 
   const WaterEffect(this.storageName, this.displayName);

@@ -2,6 +2,8 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
+import 'wave_pool.dart';
+
 /// Swimmers and floaters on the water, ported from the mockups' `people()`.
 /// Positions are fractions of the lane: 0 is the left end, 1 the right.
 
@@ -184,11 +186,16 @@ double cssEaseInOut(double u) {
 
 /// Draws everyone on the water. The surface is the bottom edge of the canvas;
 /// the lane runs from [laneStart] to [laneEnd] of the width (8% to 92% in Deep).
+/// While a [wave] plays ([waveT] s in), everyone rides it: lifted by its height
+/// where they are and tipped with its slope, about their bottom centre.
 class PeoplePainter extends CustomPainter {
-  PeoplePainter(this.people, this.t, this.waterColor, {this.laneStart = 0.08, this.laneEnd = 0.92});
+  PeoplePainter(this.people, this.t, this.waterColor,
+      {this.laneStart = 0.08, this.laneEnd = 0.92, this.wave, this.waveT});
   final People people;
   final double t;
   final Color waterColor;
+  final WavePool? wave;
+  final double? waveT;
 
   /// Where the lane starts and ends, as fractions of the width.
   final double laneStart, laneEnd;
@@ -231,6 +238,14 @@ class PeoplePainter extends CustomPainter {
 
   void _figure(Canvas canvas, Offset at, Size box, bool right, double tilt, void Function(Canvas) draw) {
     canvas.save();
+    final pool = wave;
+    if (pool != null && pool.playing(waveT)) {
+      final x = at.dx + box.width / 2;
+      final pivot = Offset(x, at.dy + box.height);
+      canvas.translate(pivot.dx, pivot.dy - pool.heightAt(x, waveT!));
+      canvas.rotate(pool.tiltAt(x, waveT!));
+      canvas.translate(-pivot.dx, -pivot.dy);
+    }
     canvas.translate(at.dx + box.width / 2, at.dy + box.height / 2);
     if (!right) canvas.scale(-1, 1);
     if (tilt != 0) canvas.rotate(tilt);
@@ -339,14 +354,18 @@ class PeoplePainter extends CustomPainter {
 
   @override
   bool shouldRepaint(PeoplePainter old) =>
-      old.t != t || old.people != people || old.waterColor != waterColor || old.laneStart != laneStart || old.laneEnd != laneEnd;
+      old.t != t || old.people != people || old.waterColor != waterColor || old.laneStart != laneStart || old.laneEnd != laneEnd ||
+      old.wave != wave || old.waveT != waveT;
 }
 
 /// Everyone's fish, drawn in the water body: the canvas's top edge is the surface.
+/// While a [wave] plays, a fish a trough would leave in the air swims lower.
 class FishPainter extends CustomPainter {
-  FishPainter(this.fish, this.t);
+  FishPainter(this.fish, this.t, {this.wave, this.waveT});
   final List<Fish> fish;
   final double t;
+  final WavePool? wave;
+  final double? waveT;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -355,8 +374,10 @@ class FishPainter extends CustomPainter {
     canvas.clipRect(Offset.zero & size);
     for (final f in fish) {
       final x = fishAt(f, t, width: size.width);
-      final y = f.depth * size.height - 2 * PeoplePainter._wave(t / f.wiggleSeconds);
       final w = Fish.width * f.scale;
+      var y = f.depth * size.height - 2 * PeoplePainter._wave(t / f.wiggleSeconds);
+      final pool = wave;
+      if (pool != null && pool.playing(waveT)) y = math.max(y, 2 - pool.heightAt(x + w / 2, waveT!));
       canvas.save();
       canvas.translate(x, y);
       if (!f.facingRight) {
@@ -380,5 +401,5 @@ class FishPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(FishPainter old) => old.t != t || old.fish != fish;
+  bool shouldRepaint(FishPainter old) => old.t != t || old.fish != fish || old.wave != wave || old.waveT != waveT;
 }
