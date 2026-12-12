@@ -16,6 +16,9 @@ Iterable<PartyPainter> partyIn(WidgetTester tester) =>
 Iterable<PeoplePainter> peopleIn(WidgetTester tester) =>
     tester.widgetList<CustomPaint>(find.byType(CustomPaint)).map((c) => c.painter).whereType<PeoplePainter>();
 
+/// The looks with a party.
+const partyLooks = [Look.deep, Look.hill, Look.clear, Look.pool];
+
 void main() {
   testWidgets('below the goal: no party', (tester) async {
     await pumpScene(tester, fraction: .9);
@@ -23,7 +26,7 @@ void main() {
     expect(peopleIn(tester), isNotEmpty);
   });
 
-  for (final look in Look.values) {
+  for (final look in partyLooks) {
     testWidgets('at or over the goal on open: the party, no burst: $look', (tester) async {
       await pumpScene(tester, look: look, fraction: 1.2, reduced: false);
       final party = partyIn(tester).single;
@@ -106,7 +109,7 @@ void main() {
     });
 
     testWidgets('no ticker runs at the party in any look', (tester) async {
-      for (final look in Look.values) {
+      for (final look in partyLooks) {
         await pumpScene(tester, look: look, fraction: .9);
         await pumpScene(tester, look: look, fraction: 1.05, burstCount: 1);
         await tester.pump(const Duration(seconds: 2));
@@ -116,7 +119,7 @@ void main() {
     });
   });
 
-  for (final look in Look.values) {
+  for (final look in partyLooks) {
     for (final b in Brightness.values) {
       for (final people in [0, AppSettings.maxPeople]) {
         testWidgets('the party draws without trouble: $look $b $people people', (tester) async {
@@ -134,7 +137,7 @@ void main() {
     }
   }
 
-  for (final look in Look.values) {
+  for (final look in partyLooks) {
     testWidgets('the party repaints only the scene: $look', (tester) async {
       await pumpScene(tester, look: look, fraction: 1.2);
       final paint = find.byWidgetPredicate((w) => w is CustomPaint && w.painter is PartyPainter);

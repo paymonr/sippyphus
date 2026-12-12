@@ -4,7 +4,7 @@
 
 A private, open-source water tracker for Android (iOS later), built with Flutter.
 
-<img src="assets/icon/icon.png" width="96" alt="Sippyphus icon: a water drop on an uphill slope">
+<img src="assets/icon/icon.png" width="96" alt="Sippyphus icon: a figure pushing a glass of water up a hill">
 
 ## Features
 

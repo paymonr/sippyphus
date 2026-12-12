@@ -33,7 +33,7 @@ Future<void> pumpScene(WidgetTester tester,
         body: Center(
           child: SizedBox(
             width: 390,
-            height: look == Look.pool ? 760 : 300,
+            height: look == Look.pool || look == Look.ocean ? 760 : 300,
             child: TodayScene(
                 fraction: fraction, goalMl: goalMl, unit: unit, settings: s ?? settings(), burstCount: burstCount, seed: 5),
           ),
@@ -83,6 +83,12 @@ void main() {
       expect(wavesIn(tester).level, lessThan(1.0));
     });
   }
+
+  testWidgets('over the goal fills to the top without overflow: Look.ocean', (tester) async {
+    await pumpScene(tester, look: Look.ocean, fraction: 1.6);
+    expect(tester.takeException(), isNull);
+    expect(wavesIn(tester).level, 1.0);
+  });
 
   testWidgets('Hill over the goal puts the boulder at the top', (tester) async {
     await pumpScene(tester, look: Look.hill, fraction: 1.6);

@@ -25,13 +25,17 @@ double chartY(num ml, int top, double height) => height - math.min(ml / top, 1) 
 /// The top of a Pool tube: as tall as that day's goal, or its total if higher.
 double poolTubeTop(DaySummary d, int top, double height) => chartY(math.max(d.goalMl, d.totalMl), top, height);
 
+/// The top of an Ocean tide column: that day's total.
+double oceanTideTop(DaySummary d, int top, double height) => chartY(d.totalMl, top, height);
+
 String tickLabel(int ml, VolumeUnit unit) => switch (unit) {
       VolumeUnit.ml => '${(ml / 1000).toStringAsFixed(1).replaceFirst(RegExp(r'\.0$'), '')}L',
       VolumeUnit.flOz => '${(ml / mlPerFlOz).round()} oz',
     };
 
 /// Each day against its goal, drawn in the look's own style: Deep bars, Hill
-/// peaks with flags, Clear's striped short days, Pool's tubes with badges.
+/// peaks with flags, Clear's striped short days, Pool's tubes with badges,
+/// Ocean's tide columns with a buoy on the days that reached high tide.
 class HistoryChart extends StatelessWidget {
   const HistoryChart({super.key, required this.days, required this.unit, required this.today});
   final List<DaySummary> days;
@@ -79,6 +83,7 @@ class HistoryChart extends StatelessWidget {
                 Look.hill => _HillPeaks(days, top, ticks, t),
                 Look.clear => _ClearBars(days, top, ticks, t),
                 Look.pool => _PoolTubes(days, top, ticks, t),
+                Look.ocean => OceanTides(days, top, ticks, t),
               },
             ),
           ),
@@ -302,6 +307,55 @@ class _PoolTubes extends _ChartPainter {
         final centre = Offset(cx(i), tube.top);
         c.drawCircle(centre, r, fill(t.highlight));
         c.drawCircle(centre, r, line(t.text, week ? 1.5 : 1));
+      }
+    }
+  }
+}
+
+/// Ocean: each day a column of sea with a small wave on top, teal when short
+/// of the goal and the look's coral when it reached high tide, where a buoy
+/// floats. That day's goal is a dashed line.
+class OceanTides extends _ChartPainter {
+  OceanTides(super.days, super.top, super.ticks, super.t);
+
+  @override
+  void draw(Canvas c) {
+    for (final ml in ticks) {
+      dashed(c, Offset(0, y(ml)), Offset(size.width, y(ml)), line(t.muted.withValues(alpha: .25), 1), on: 2, off: 4);
+    }
+    final w = slot * (week ? .6 : .74);
+    final r = Radius.circular(week ? 9 : 2);
+    for (var i = 0; i < days.length; i++) {
+      final d = days[i], x0 = cx(i) - w / 2;
+      if (d.totalMl > 0) {
+        final top = oceanTideTop(d, this.top, size.height);
+        final column = RRect.fromLTRBAndCorners(x0, top, x0 + w, size.height, topLeft: r, topRight: r);
+        final colour = d.goalMet ? t.chartMet : t.chartShort;
+        c.drawRRect(
+            column,
+            Paint()
+              ..shader = LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [colour, Color.lerp(colour, t.waterStops.last, .45)!],
+              ).createShader(column.outerRect));
+        if (week && column.height > 6) {
+          // A small crest along the top.
+          c.drawPath(
+              Path()
+                ..moveTo(x0 + 3, top + 4)
+                ..quadraticBezierTo(x0 + w / 4, top + 1.5, x0 + w / 2, top + 4)
+                ..quadraticBezierTo(x0 + w * 3 / 4, top + 6.5, x0 + w - 3, top + 4),
+              line(const Color.fromRGBO(255, 255, 255, .6), 1.5));
+        }
+      }
+      dashed(c, Offset(x0 - 2, y(d.goalMl)), Offset(x0 + w + 2, y(d.goalMl)), line(t.goalLine, 1.5)..strokeCap = StrokeCap.butt,
+          on: 3, off: 2);
+      if (d.goalMet) {
+        final centre = Offset(cx(i), oceanTideTop(d, top, size.height));
+        final rad = week ? 5.0 : 2.5;
+        c.drawCircle(centre, rad + (week ? 1.5 : .8), fill(t.card));
+        c.drawCircle(centre, rad, fill(t.chartMet));
       }
     }
   }

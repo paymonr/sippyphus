@@ -9,6 +9,7 @@ import '../theme/sip_theme.dart';
 import 'party.dart';
 import 'people.dart';
 import 'scene_clock.dart';
+import 'wave_pool.dart';
 import 'waves.dart';
 
 /// Pool: the whole screen is a tiled pool that fills from the bottom. Marks on
@@ -40,44 +41,62 @@ class PoolScene extends StatelessWidget {
       final h = box.maxHeight;
       double surfaceFor(double l) => WavesPainter.surfaceHeight(h, l, base: base, headroom: headroom);
       final markColour = (dark ? const Color(0xFF7FA6BC) : const Color(0xFF5D8AA0)).withValues(alpha: .75);
+      final pool = WaveStyle.pool.wavePool(box.maxWidth, burstCount);
+      // The float's middle, for riding the wave pool.
+      final floatX = box.maxWidth - 26 - _Float.width / 2;
       return ClipRect(
-        child: Stack(children: [
-          Positioned.fill(child: CustomPaint(painter: _TilesPainter(dark))),
-          for (final ml in poolMarksMl(goalMl, unit))
-            Positioned(
-              left: 8,
-              bottom: surfaceFor(ml / goalMl),
-              child: ExcludeSemantics(
-                child: Text(markLabel(ml, unit),
-                    style: t.body(10, weight: FontWeight.w700, color: markColour)
-                        .copyWith(letterSpacing: .4, fontFeatures: const [FontFeature.tabularFigures()])),
+        child: WavePoolPlayer(
+          burstCount: burstCount,
+          effect: effect,
+          child: Stack(children: [
+            Positioned.fill(child: CustomPaint(painter: _TilesPainter(dark))),
+            for (final ml in poolMarksMl(goalMl, unit))
+              Positioned(
+                left: 8,
+                bottom: surfaceFor(ml / goalMl),
+                child: ExcludeSemantics(
+                  child: Text(markLabel(ml, unit),
+                      style: t.body(10, weight: FontWeight.w700, color: markColour)
+                          .copyWith(letterSpacing: .4, fontFeatures: const [FontFeature.tabularFigures()])),
+                ),
+              ),
+            Positioned.fill(
+              child: WaterLayers(
+                level: level,
+                base: base,
+                headroom: headroom,
+                style: WaveStyle.pool,
+                people: people,
+                effect: effect,
+                burstCount: burstCount,
+                party: party,
+                partyPlacement: PartyPlacement.pool,
+                laneStart: .06,
+                laneEnd: .94,
               ),
             ),
-          Positioned.fill(
-            child: WaterLayers(
-              level: level,
-              base: base,
-              headroom: headroom,
-              style: WaveStyle.pool,
-              people: people,
-              effect: effect,
-              burstCount: burstCount, party: party, partyPlacement: PartyPlacement.pool,
-              laneStart: .06,
-              laneEnd: .94,
-            ),
-          ),
-          GlidingLevel(level: level, builder: (context, shown) => Positioned(
-            right: 26,
-            bottom: surfaceFor(shown) - 15,
-            child: SceneTimeBuilder(builder: (context, time) {
-              final wave = still ? 0.0 : (1 - math.cos(time / 3.2 * 2 * math.pi)) / 2;
-              return Transform.translate(
-                offset: Offset(0, -5 * wave),
-                child: Transform.rotate(angle: (-2.5 + 5 * wave) * math.pi / 180, child: _Float(fraction: fraction)),
-              );
-            }),
-          )),
-        ]),
+            GlidingLevel(level: level, effect: effect, builder: (context, shown) => Positioned(
+              right: 26,
+              bottom: surfaceFor(shown) - 15,
+              child: WaveTimeBuilder(builder: (context, wt) {
+                final ride = pool.playing(wt);
+                return Transform(
+                  key: const ValueKey('pool-float-ride'),
+                  alignment: Alignment.bottomCenter,
+                  transform: Matrix4.translationValues(0, ride ? -pool.heightAt(floatX, wt!) : 0, 0)
+                    ..rotateZ(ride ? pool.tiltAt(floatX, wt!) : 0),
+                  child: SceneTimeBuilder(builder: (context, time) {
+                    final wave = still ? 0.0 : (1 - math.cos(time / 3.2 * 2 * math.pi)) / 2;
+                    return Transform.translate(
+                      offset: Offset(0, -5 * wave),
+                      child: Transform.rotate(angle: (-2.5 + 5 * wave) * math.pi / 180, child: _Float(fraction: fraction)),
+                    );
+                  }),
+                );
+              }),
+            )),
+          ]),
+        ),
       );
     });
   }
@@ -86,6 +105,9 @@ class PoolScene extends StatelessWidget {
 class _Float extends StatelessWidget {
   const _Float({required this.fraction});
   final double fraction;
+
+  /// About how wide it is with a two-digit percentage.
+  static const width = 60.0;
 
   @override
   Widget build(BuildContext context) {

@@ -15,12 +15,12 @@ Color firstStop(SipTheme t) => t.background.colors.first;
 void main() {
   final all = [for (final l in Look.values) for (final b in Brightness.values) SipTheme.resolve(l, b)];
 
-  test('all eight look and mode pairs resolve', () {
-    expect(all.length, 8);
+  test('all ten look and mode pairs resolve', () {
+    expect(all.length, 10);
     for (final t in all) {
       expect(t.waterStops.length, greaterThanOrEqualTo(2));
     }
-    expect(all.map((t) => '${t.look}/${t.brightness}').toSet().length, 8);
+    expect(all.map((t) => '${t.look}/${t.brightness}').toSet().length, 10);
   });
 
   test('dark themes have a dark background and light text', () {
@@ -42,6 +42,8 @@ void main() {
     expect(SipTheme.resolve(Look.hill, Brightness.light).displayFont, 'Fraunces');
     expect(SipTheme.resolve(Look.clear, Brightness.light).displayFont, 'PlusJakartaSans');
     expect(SipTheme.resolve(Look.pool, Brightness.dark).displayFont, 'BricolageGrotesque');
+    expect(SipTheme.resolve(Look.ocean, Brightness.light).displayFont, 'ZillaSlab');
+    expect(SipTheme.resolve(Look.ocean, Brightness.dark).displayFont, 'ZillaSlab');
     for (final t in all) {
       expect(t.bodyFont, 'Inter');
     }
@@ -66,6 +68,34 @@ void main() {
       expect(data.textTheme.bodyMedium?.fontFamily, 'Inter');
       expect(data.textTheme.headlineMedium?.fontFamily, t.displayFont);
     }
+  });
+
+  test('light Ocean takes its colours from the mockup', () {
+    final t = SipTheme.resolve(Look.ocean, Brightness.light);
+    expect(t.text, const Color(0xFF12324A));
+    expect(t.muted, const Color(0xFF2E5B6B));
+    expect(t.primary, const Color(0xFFB4462F));
+    expect(t.onPrimary, const Color(0xFFFFFFFF));
+    expect(t.accent, const Color(0xFF0B6E7D));
+    expect(t.streakBg, const Color(0xFFFBE4DA));
+    expect(t.streakFg, const Color(0xFF8E3422));
+    expect(t.navBg, const Color(0xFFFFF9EF));
+    expect(t.navActive, const Color(0xFFB4462F));
+    expect(t.navInactive, const Color(0xFF3E5F72));
+    expect(t.waterStops, const [Color(0xFF0E8A9A), Color(0xFF095D7A), Color(0xFF062D4F)]);
+    expect(t.foam, const Color(0xFF5FC9D1));
+    expect(t.cardRadius, 18);
+    expect(t.background.colors,
+        const [Color(0xFFB5DFF0), Color(0xFFD8EEF4), Color(0xFFEDF5EE), Color(0xFFF7EFE0), Color(0xFFE5D7BC)]);
+    expect(t.background.stops, const [0, .28, .5, .66, 1]);
+  });
+
+  test('Ocean has no yellow: its highlight is the coral accent in both modes', () {
+    expect(SipTheme.resolve(Look.ocean, Brightness.light).highlight, const Color(0xFFB4462F));
+    final night = SipTheme.resolve(Look.ocean, Brightness.dark);
+    expect(night.highlight, night.navActive);
+    final hsl = HSLColor.fromColor(night.highlight);
+    expect(hsl.hue, lessThan(30), reason: 'coral, not yellow');
   });
 
   testWidgets('SipTheme.of finds the theme in the tree', (tester) async {

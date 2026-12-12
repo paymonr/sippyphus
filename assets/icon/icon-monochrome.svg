@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024"><g transform="translate(512 512) scale(0.86) translate(-483 -579)">
+  <defs>
+    <clipPath id="inside"><path d="M416.3 424 L624.8 340.2 L710 636.4 L556.8 698.1 Z"/></clipPath>
+  </defs>
+  <g clip-path="url(#inside)">
+    
+    <path d="M400 590 C460 572 520 562 560 565 C595 568 610 578 630 577 C650 576 668 566 720 552 L760 760 L380 760 Z" fill="#000000"/>
+  </g>
+  <path d="M416.3 424 L624.8 340.2 L710 636.4 L556.8 698.1 Z" fill="none" stroke="#000000" stroke-width="30" stroke-linejoin="round"/>
+  <g fill="none" stroke="#000000" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M388 610 L255 822" stroke-width="28"/>
+    <path d="M338 700 L382 738 L357 785" stroke-width="28"/>
+    <path d="M390 608 L502 612" stroke-width="24"/>
+    <path d="M392 620 L526 648" stroke-width="24"/>
+  </g>
+  <circle cx="413" cy="565" r="30" fill="#000000"/>
+</g></svg>
