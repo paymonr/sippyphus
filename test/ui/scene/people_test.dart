@@ -12,13 +12,49 @@ const hair = [0xFF2B1B10, 0xFF7A4A1E, 0xFFC9A227, 0xFF1A1A1A, 0xFFB5532A, 0xFFE8
 int argb(Color c) => c.toARGB32();
 
 void main() {
-  test('generatePeople makes the asked counts and clamps to 0..8', () {
-    final p = generatePeople(seed: 1, swimmers: 2, floaters: 5);
+  test('generatePeople makes the asked counts and clamps to 0..9', () {
+    final p = generatePeople(seed: 1, swimmers: 2, floaters: 5, fish: 4);
     expect(p.swimmers.length, 2);
     expect(p.floaters.length, 5);
-    final big = generatePeople(seed: 1, swimmers: 20, floaters: -3);
-    expect(big.swimmers.length, 8);
+    expect(p.fish.length, 4);
+    final big = generatePeople(seed: 1, swimmers: 20, floaters: -3, fish: 12);
+    expect(big.swimmers.length, 9);
     expect(big.floaters, isEmpty);
+    expect(big.fish.length, 9);
+    expect(generatePeople(seed: 1, swimmers: 1, floaters: 1).fish, isEmpty);
+  });
+
+  test('same seed gives the same fish; a new seed changes them', () {
+    String key(int seed) => [
+          for (final f in generatePeople(seed: seed, swimmers: 0, floaters: 0, fish: 5).fish)
+            '${argb(f.body)} ${f.depth} ${f.seconds} ${f.facingRight}'
+        ].join(',');
+    expect(key(7), key(7));
+    expect({for (final s in [1, 2, 3, 4]) key(s)}.length, greaterThan(1));
+  });
+
+  test('fish stay 15–65% down in the water, at the mockup sizes and speeds', () {
+    for (final seed in [1, 2, 3, 4, 5]) {
+      for (final f in generatePeople(seed: seed, swimmers: 0, floaters: 0, fish: 9).fish) {
+        expect(f.depth, inInclusiveRange(.15, .65));
+        expect(f.seconds, inInclusiveRange(16, 30));
+        expect(f.scale, inInclusiveRange(.75, 1.2));
+        expect(f.opacity, inInclusiveRange(.7, .95));
+      }
+    }
+  });
+
+  test('fish cross the whole width in the way they face, then come round again', () {
+    for (final f in generatePeople(seed: 9, swimmers: 0, floaters: 0, fish: 9).fish) {
+      final xs = [for (var i = 0; i < 20; i++) fishAt(f, f.seconds * i / 20, width: 300)];
+      // From just off one edge to just off the other.
+      for (final x in xs) {
+        expect(x, inInclusiveRange(-30, 306));
+      }
+      final a = fishAt(f, 1, width: 300), b = fishAt(f, 1.5, width: 300);
+      if ((b - a).abs() < 100) expect(b > a, f.facingRight);
+      expect(fishAt(f, 3, width: 300), closeTo(fishAt(f, 3 + f.seconds, width: 300), 1e-6));
+    }
   });
 
   test('same seed gives the same people', () {

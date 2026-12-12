@@ -133,20 +133,28 @@ class EffectsScreen extends StatelessWidget {
               title: 'People in the water',
               note: 'Tiny people keep you company in the water. Everyone gets random colours each time you open the app.',
               child: Column(children: [
-                _Stepper(
+                _CountSlider(
+                  id: 'swimmers',
                   name: 'Swimmers',
                   description: 'Doing laps along the waterline',
                   value: s.swimmers,
-                  onStep: (d) => state.editSettings((c) => c.copyWith(
-                      swimmers: (c.swimmers + d).clamp(AppSettings.minPeople, AppSettings.maxPeople))),
+                  onChanged: (n) => state.editSettings((c) => c.copyWith(swimmers: n)),
                 ),
                 Divider(height: 1, color: t.cardBorder.withValues(alpha: .5)),
-                _Stepper(
+                _CountSlider(
+                  id: 'floaters',
                   name: 'Floaters',
                   description: 'Lounging in tubes, on floats and in arm floaties',
                   value: s.floaters,
-                  onStep: (d) => state.editSettings((c) => c.copyWith(
-                      floaters: (c.floaters + d).clamp(AppSettings.minPeople, AppSettings.maxPeople))),
+                  onChanged: (n) => state.editSettings((c) => c.copyWith(floaters: n)),
+                ),
+                Divider(height: 1, color: t.cardBorder.withValues(alpha: .5)),
+                _CountSlider(
+                  id: 'fish',
+                  name: 'Fish',
+                  description: 'Swimming under the surface',
+                  value: s.fish,
+                  onChanged: (n) => state.editSettings((c) => c.copyWith(fish: n)),
                 ),
               ]),
             ),
@@ -201,48 +209,44 @@ class _Section extends StatelessWidget {
   }
 }
 
-class _Stepper extends StatelessWidget {
-  const _Stepper({required this.name, required this.description, required this.value, required this.onStep});
-  final String name, description;
+/// A count from [AppSettings.minPeople] to [AppSettings.maxPeople], one notch per step.
+class _CountSlider extends StatelessWidget {
+  const _CountSlider(
+      {required this.id, required this.name, required this.description, required this.value, required this.onChanged});
+  final String id, name, description;
   final int value;
-
-  /// Called with -1 or +1.
-  final ValueChanged<int> onStep;
+  final ValueChanged<int> onChanged;
 
   @override
   Widget build(BuildContext context) {
     final t = SipTheme.of(context);
-    final lower = name.toLowerCase();
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 8, 8, 8),
-      child: Row(children: [
-        Expanded(
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(name, style: t.body(15, weight: FontWeight.w600)),
-            Text(description, style: t.body(12, color: t.muted)),
-          ]),
-        ),
-        IconButton(
-          tooltip: 'Fewer $lower',
-          icon: const Icon(Icons.remove_rounded),
-          color: t.accent,
-          onPressed: value > AppSettings.minPeople ? () => onStep(-1) : null,
-        ),
-        Semantics(
-          liveRegion: true,
-          label: '$name: $value',
-          child: ExcludeSemantics(
-            child: SizedBox(
-              width: 28,
-              child: Text('$value', textAlign: TextAlign.center, style: t.display(20)),
-            ),
+      padding: const EdgeInsets.fromLTRB(16, 8, 12, 0),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Row(children: [
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(name, style: t.body(15, weight: FontWeight.w600)),
+              Text(description, style: t.body(12, color: t.muted)),
+            ]),
           ),
-        ),
-        IconButton(
-          tooltip: 'More $lower',
-          icon: const Icon(Icons.add_rounded),
-          color: t.accent,
-          onPressed: value < AppSettings.maxPeople ? () => onStep(1) : null,
+          ExcludeSemantics(
+            child: SizedBox(width: 28, child: Text('$value', textAlign: TextAlign.center, style: t.display(20))),
+          ),
+        ]),
+        Slider(
+          key: ValueKey('people-$id'),
+          min: AppSettings.minPeople.toDouble(),
+          max: AppSettings.maxPeople.toDouble(),
+          divisions: AppSettings.maxPeople - AppSettings.minPeople,
+          value: value.toDouble(),
+          label: '$value',
+          semanticFormatterCallback: (v) => '$name: ${v.round()}',
+          activeColor: t.strong,
+          inactiveColor: t.cardBorder,
+          onChanged: (v) {
+            if (v.round() != value) onChanged(v.round());
+          },
         ),
       ]),
     );

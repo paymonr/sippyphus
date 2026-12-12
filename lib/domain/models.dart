@@ -124,6 +124,7 @@ class AppSettings {
     this.waterEffect = WaterEffect.ripple,
     this.swimmers = defaultPeople,
     this.floaters = defaultPeople,
+    this.fish = defaultPeople,
     this.stringLights = StringLights.colourful,
   });
 
@@ -152,12 +153,15 @@ class AppSettings {
 
   /// How many people swim laps and float in the water, [minPeople] to [maxPeople].
   final int swimmers, floaters;
+
+  /// How many fish swim under the surface, [minPeople] to [maxPeople].
+  final int fish;
   final StringLights stringLights;
 
   static const minAmountMl = 1, maxAmountMl = 5000;
   static const minQuickAdd = 1, maxQuickAdd = 4;
   static const minIntervalHours = 1, maxIntervalHours = 6;
-  static const minPeople = 0, maxPeople = 8, defaultPeople = 3;
+  static const minPeople = 0, maxPeople = 9, defaultPeople = 3;
 
   /// Throws [ArgumentError] when any value is outside the allowed bounds.
   void validate() {
@@ -176,7 +180,7 @@ class AppSettings {
     for (final m in [r.startMinutes, r.endMinutes]) {
       if (m < 0 || m >= 24 * 60) throw ArgumentError('Reminder time out of range');
     }
-    for (final n in [swimmers, floaters]) {
+    for (final n in [swimmers, floaters, fish]) {
       if (n < minPeople || n > maxPeople) throw ArgumentError('People count out of range: $n');
     }
   }
@@ -198,6 +202,7 @@ class AppSettings {
         'waterEffect': waterEffect.storageName,
         'swimmers': swimmers,
         'floaters': floaters,
+        'fish': fish,
         'stringLights': stringLights.storageName,
       };
 
@@ -224,6 +229,7 @@ class AppSettings {
         waterEffect: WaterEffect.fromStorageName(m['waterEffect'], WaterEffect.ripple),
         swimmers: _people(m['swimmers']),
         floaters: _people(m['floaters']),
+        fish: _people(m['fish']),
         stringLights: StringLights.fromStorageName(m['stringLights'], StringLights.colourful),
       );
       s.validate();
@@ -249,6 +255,7 @@ class AppSettings {
           WaterEffect? waterEffect,
           int? swimmers,
           int? floaters,
+          int? fish,
           StringLights? stringLights}) =>
       AppSettings(
         unit: unit ?? this.unit,
@@ -263,6 +270,7 @@ class AppSettings {
         waterEffect: waterEffect ?? this.waterEffect,
         swimmers: swimmers ?? this.swimmers,
         floaters: floaters ?? this.floaters,
+        fish: fish ?? this.fish,
         stringLights: stringLights ?? this.stringLights,
       );
 
@@ -279,6 +287,7 @@ class AppSettings {
       other.waterEffect == waterEffect &&
       other.swimmers == swimmers &&
       other.floaters == floaters &&
+      other.fish == fish &&
       other.stringLights == stringLights &&
       other.quickAddMl.length == quickAddMl.length &&
       Iterable.generate(quickAddMl.length)
@@ -287,7 +296,7 @@ class AppSettings {
   @override
   int get hashCode =>
       Object.hash(unit, reminders, autoUpdateCheck, drinkSound, reminderSound,
-          Object.hashAll(quickAddMl), look, brightness, waterEffect, swimmers, floaters, stringLights);
+          Object.hashAll(quickAddMl), look, brightness, waterEffect, swimmers, floaters, fish, stringLights);
 }
 
 String? _string(Object? v) => v is String ? v : null;

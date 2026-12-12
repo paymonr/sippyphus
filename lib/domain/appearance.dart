@@ -1,6 +1,6 @@
-/// The four looks the app can wear.
+/// The looks the app can wear. Deep is shown as Beaker; its stored name stays 'deep'.
 enum Look {
-  deep('deep', 'Deep'),
+  deep('deep', 'Beaker'),
   hill('hill', 'Hill'),
   clear('clear', 'Flask'),
   pool('pool', 'Pool');

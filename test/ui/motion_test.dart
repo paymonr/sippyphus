@@ -55,7 +55,7 @@ void main() {
     tester.platformDispatcher.platformBrightnessTestValue = Brightness.light;
     final h = await Harness.create();
     await h.state.updateSettings(
-        h.state.settings.copyWith(waterEffect: WaterEffect.still, swimmers: 0, floaters: 0));
+        h.state.settings.copyWith(waterEffect: WaterEffect.still, swimmers: 0, floaters: 0, fish: 0));
     await pumpApp(tester, h, motion: true);
     expect(tester.binding.hasScheduledFrame, isFalse);
   });

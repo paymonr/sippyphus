@@ -144,6 +144,14 @@ class WaterLayers extends StatelessWidget {
               ),
             ),
           ),
+          if (people.fish.isNotEmpty)
+            Positioned(
+              left: 0,
+              right: 0,
+              bottom: 0,
+              height: surface,
+              child: SceneTimeBuilder(builder: (context, t) => CustomPaint(painter: FishPainter(people.fish, t))),
+            ),
           Positioned(
             left: 0,
             right: 0,

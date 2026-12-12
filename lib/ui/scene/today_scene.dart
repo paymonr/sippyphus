@@ -11,7 +11,7 @@ import 'people.dart';
 import 'pool_scene.dart';
 import 'scene_clock.dart';
 
-/// Today's picture for the current look: Deep's tank, the Hill, Clear's flask
+/// Today's picture for the current look: Beaker's tank, the Hill, Clear's flask
 /// or the Pool. [fraction] is today's total over the goal; it can pass 1 (the
 /// Clear and Pool percentages show it) but everything is drawn clamped to 0–1.
 /// [seed] picks the swimmers' and floaters' colours and routes; [burstCount]
@@ -33,14 +33,16 @@ class _TodaySceneState extends State<TodayScene> {
   late People _people = _make();
 
   People _make() =>
-      generatePeople(seed: widget.seed, swimmers: widget.settings.swimmers, floaters: widget.settings.floaters);
+      generatePeople(
+      seed: widget.seed, swimmers: widget.settings.swimmers, floaters: widget.settings.floaters, fish: widget.settings.fish);
 
   @override
   void didUpdateWidget(TodayScene old) {
     super.didUpdateWidget(old);
     if (old.seed != widget.seed ||
         old.settings.swimmers != widget.settings.swimmers ||
-        old.settings.floaters != widget.settings.floaters) {
+        old.settings.floaters != widget.settings.floaters ||
+        old.settings.fish != widget.settings.fish) {
       _people = _make();
     }
   }
@@ -49,7 +51,7 @@ class _TodaySceneState extends State<TodayScene> {
   Widget build(BuildContext context) {
     final s = widget.settings;
     final effect = s.waterEffect;
-    final hasPeople = _people.swimmers.isNotEmpty || _people.floaters.isNotEmpty;
+    final hasPeople = !_people.isEmpty;
     final fraction = widget.fraction.isFinite ? widget.fraction.clamp(0.0, 10.0) : 0.0;
     final scene = switch (SipTheme.of(context).look) {
       Look.deep => Center(child: DeepScene(fraction: fraction, people: _people, effect: effect, burstCount: widget.burstCount)),

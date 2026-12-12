@@ -4,13 +4,14 @@ import 'package:sippyphus/domain/appearance.dart';
 import 'package:sippyphus/domain/models.dart';
 import 'package:sippyphus/domain/units.dart';
 import 'package:sippyphus/ui/scene/hill_scene.dart';
+import 'package:sippyphus/ui/scene/people.dart';
 import 'package:sippyphus/ui/scene/today_scene.dart';
 import 'package:sippyphus/ui/scene/pool_scene.dart';
 import 'package:sippyphus/ui/scene/waves.dart';
 import 'package:sippyphus/ui/theme/sip_theme.dart';
 
-AppSettings settings({int people = 3, WaterEffect effect = WaterEffect.ripple}) =>
-    AppSettings.defaults().copyWith(swimmers: people, floaters: people, waterEffect: effect);
+AppSettings settings({int people = 3, int fish = 0, WaterEffect effect = WaterEffect.ripple}) =>
+    AppSettings.defaults().copyWith(swimmers: people, floaters: people, fish: fish, waterEffect: effect);
 
 Future<void> pumpScene(WidgetTester tester,
     {Look look = Look.deep,
@@ -46,11 +47,23 @@ Future<void> pumpScene(WidgetTester tester,
 WavesPainter wavesIn(WidgetTester tester) =>
     tester.widgetList<CustomPaint>(find.byType(CustomPaint)).map((c) => c.painter).whereType<WavesPainter>().first;
 
+Iterable<FishPainter> fishIn(WidgetTester tester) =>
+    tester.widgetList<CustomPaint>(find.byType(CustomPaint)).map((c) => c.painter).whereType<FishPainter>();
+
 void main() {
   for (final look in Look.values) {
+    testWidgets('every look has the chosen number of fish under the surface: $look', (tester) async {
+      await pumpScene(tester, look: look, s: settings(fish: 6));
+      expect(fishIn(tester).single.fish.length, 6);
+      await pumpScene(tester, look: look, s: settings(fish: 0));
+      expect(fishIn(tester), isEmpty);
+    });
+  }
+
+  for (final look in Look.values) {
     for (final b in Brightness.values) {
-      for (final people in [0, 8]) {
-        testWidgets('each look renders in light and dark with 0 and 8 people: $look $b $people', (tester) async {
+      for (final people in [0, 9]) {
+        testWidgets('each look renders in light and dark with 0 and 9 people: $look $b $people', (tester) async {
           await pumpScene(tester, look: look, brightness: b, s: settings(people: people));
           expect(tester.takeException(), isNull);
           expect(find.byType(TodayScene), findsOneWidget);

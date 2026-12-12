@@ -315,7 +315,7 @@ class SettingsScreen extends StatelessWidget {
             leading: const Icon(Icons.waves_rounded),
             title: const Text('Water, people and lights'),
             subtitle: Text('${s.waterEffect.displayName} · ${_count(s.swimmers, 'swimmer')}, '
-                '${_count(s.floaters, 'floater')}'),
+                '${_count(s.floaters, 'floater')}, ${s.fish} fish'),
             trailing: const Icon(Icons.chevron_right_rounded),
             onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => EffectsScreen(state: state))),
           ),

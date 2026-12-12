@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:sippyphus/domain/appearance.dart';
+import 'package:sippyphus/domain/models.dart';
 import 'package:sippyphus/domain/units.dart';
 import 'package:sippyphus/ui/settings_screen.dart';
 import 'package:sippyphus/ui/sound_effects_screen.dart';
@@ -69,28 +70,34 @@ void main() {
     expect(h.repo.settings.waterEffect, WaterEffect.bubbles);
   });
 
-  testWidgets('swimmers stepper goes 3→4 and stops at 8 and 0', (tester) async {
-    final h = await Harness.create();
-    await pumpApp(tester, h);
-    await openEffects(tester);
-    final more = find.byTooltip('More swimmers'), fewer = find.byTooltip('Fewer swimmers');
-    await tapShown(tester, more);
-    expect(h.state.settings.swimmers, 4);
-    expect(h.repo.settings.swimmers, 4);
-    for (var i = 0; i < 6; i++) {
-      await tapShown(tester, more);
-    }
-    expect(h.state.settings.swimmers, 8);
-    expect(buttonOf(tester, more).onPressed, isNull);
-    for (var i = 0; i < 8; i++) {
-      await tapShown(tester, fewer);
-    }
-    expect(h.state.settings.swimmers, 0);
-    expect(buttonOf(tester, fewer).onPressed, isNull);
-    expect(h.state.settings.floaters, 3);
-    await tapShown(tester, find.byTooltip('Fewer floaters'));
-    expect(h.state.settings.floaters, 2);
-  });
+  for (final (key, name) in [('swimmers', 'Swimmers'), ('floaters', 'Floaters'), ('fish', 'Fish')]) {
+    testWidgets('$name is a slider from 0 to 9 and the choice is saved', (tester) async {
+      final h = await Harness.create();
+      await pumpApp(tester, h);
+      await openEffects(tester);
+      final finder = find.byKey(ValueKey('people-$key'));
+      await tester.scrollUntilVisible(finder, 100, scrollable: find.byType(Scrollable).first);
+      await tester.ensureVisible(finder);
+      await tester.pumpAndSettle();
+      final slider = tester.widget<Slider>(finder);
+      expect(slider.min, 0);
+      expect(slider.max, 9);
+      expect(slider.divisions, 9);
+      expect(slider.value, 3);
+      expect(find.text(name), findsOneWidget);
+      // All the way right is 9.
+      await tester.drag(finder, const Offset(600, 0));
+      await tester.pumpAndSettle();
+      int now(AppSettings s) => switch (key) { 'swimmers' => s.swimmers, 'floaters' => s.floaters, _ => s.fish };
+      expect(now(h.state.settings), 9);
+      expect(now(h.repo.settings), 9);
+      // All the way left is 0.
+      await tester.drag(finder, const Offset(-600, 0));
+      await tester.pumpAndSettle();
+      expect(now(h.state.settings), 0);
+      expect(now(h.repo.settings), 0);
+    });
+  }
 
   testWidgets('string lights choice is saved and the note is shown', (tester) async {
     final h = await Harness.create();
@@ -153,20 +160,6 @@ void main() {
     });
   }
 
-  testWidgets('two quick taps on a stepper count twice', (tester) async {
-    final h = await Harness.create();
-    await pumpApp(tester, h);
-    await openEffects(tester);
-    final more = find.byTooltip('More floaters');
-    await tester.ensureVisible(more);
-    await tester.pumpAndSettle();
-    await tester.tap(more);
-    await tester.tap(more);
-    await tester.pumpAndSettle();
-    expect(h.state.settings.floaters, 5);
-    expect(h.repo.settings.floaters, 5);
-  });
-
   testWidgets('the theme swatches show the short names', (tester) async {
     final h = await Harness.create();
     await pumpApp(tester, h);
@@ -175,7 +168,8 @@ void main() {
     for (final look in Look.values) {
       expect(tester.getSemantics(find.byKey(ValueKey('look-${look.name}'))).label, look.displayName);
     }
-    expect(find.text('Deep'), findsOneWidget);
+    expect(find.text('Beaker'), findsOneWidget);
+    expect(find.text('Deep'), findsNothing);
     expect(find.text('Hill'), findsOneWidget);
     expect(find.text('Flask'), findsOneWidget);
   });
@@ -210,10 +204,10 @@ void main() {
 
   testWidgets('the Effects row says the water effect and how many people are in the water', (tester) async {
     final h = await Harness.create();
-    await h.state.updateSettings(h.state.settings.copyWith(swimmers: 1, floaters: 4, waterEffect: WaterEffect.bubbles));
+    await h.state.updateSettings(h.state.settings.copyWith(swimmers: 1, floaters: 4, fish: 1, waterEffect: WaterEffect.bubbles));
     await pumpApp(tester, h);
     await openSettings(tester);
     await tester.scrollUntilVisible(find.text('Water, people and lights'), 100, scrollable: find.byType(Scrollable).first);
-    expect(find.text('Bubbles · 1 swimmer, 4 floaters'), findsOneWidget);
+    expect(find.text('Bubbles · 1 swimmer, 4 floaters, 1 fish'), findsOneWidget);
   });
 }

@@ -19,7 +19,7 @@ const _arm = [Color(0xFFFF8A00), Color(0xFFFF5A5F), Color(0xFFFFD23F), Color(0xF
 const _hair = [Color(0xFF2B1B10), Color(0xFF7A4A1E), Color(0xFFC9A227), Color(0xFF1A1A1A), Color(0xFFB5532A), Color(0xFFE8D8B0)];
 const _shades = Color(0xFF1A1A1A);
 
-const maxPeople = 8;
+const maxPeople = 9;
 
 class Swimmer {
   const Swimmer({required this.skin, required this.cap, required this.lapSeconds, required this.phase,
@@ -52,11 +52,39 @@ class Floater {
   final double phase, bobSeconds;
 }
 
+/// A small fish crossing under the surface, from just off one side to just off the other.
+class Fish {
+  const Fish({required this.tail, required this.body, required this.depth, required this.seconds, required this.phase,
+      required this.facingRight, required this.scale, required this.wiggleSeconds, required this.opacity});
+  final Color tail, body;
+
+  /// How far down the water it swims, 0 at the surface and 1 at the bottom.
+  final double depth;
+
+  /// One crossing.
+  final double seconds;
+  final double phase;
+  final bool facingRight;
+  final double scale, wiggleSeconds, opacity;
+
+  static const width = 24.0, height = 12.0;
+}
+
 class People {
-  const People({required this.swimmers, required this.floaters});
+  const People({required this.swimmers, required this.floaters, this.fish = const []});
   final List<Swimmer> swimmers;
   final List<Floater> floaters;
+  final List<Fish> fish;
+
+  bool get isEmpty => swimmers.isEmpty && floaters.isEmpty && fish.isEmpty;
 }
+
+/// Tail and body colours, from the mockups.
+const _fishColours = [
+  (Color(0xFFF4C96B), Color(0xFFF6D587)), (Color(0xFFE8856A), Color(0xFFF29E84)), (Color(0xFF7DE0DD), Color(0xFF9EEBE8)),
+  (Color(0xFFF28DB2), Color(0xFFFFB3CC)), (Color(0xFFA99BF0), Color(0xFFC3B8FF)), (Color(0xFFFFA552), Color(0xFFFFC285)),
+];
+const fishEye = Color(0xFF062D4F);
 
 /// mulberry32, seeded per person as in the mockups.
 double Function() _rng(int base, int i) {
@@ -72,13 +100,30 @@ double Function() _rng(int base, int i) {
 
 T _pick<T>(double Function() r, List<T> a) => a[(r() * a.length).floor()];
 
-People generatePeople({required int seed, required int swimmers, required int floaters}) {
+People generatePeople({required int seed, required int swimmers, required int floaters, int fish = 0}) {
   final base = seed & 0xFFFFFFFF;
-  final nSwim = swimmers.clamp(0, maxPeople), nFloat = floaters.clamp(0, maxPeople);
+  final nSwim = swimmers.clamp(0, maxPeople), nFloat = floaters.clamp(0, maxPeople), nFish = fish.clamp(0, maxPeople);
   return People(
     swimmers: [for (var i = 0; i < nSwim; i++) _swimmer(_rng(base, i))],
     floaters: [for (var i = 0; i < nFloat; i++) _floater(_rng(base, 100 + i))],
+    fish: [for (var i = 0; i < nFish; i++) _fish(_rng(base, 200 + i))],
   );
+}
+
+Fish _fish(double Function() r) {
+  final back = r() < 0.5, seconds = 16 + r() * 14, scale = 0.75 + r() * 0.45;
+  final (tail, body) = _pick(r, _fishColours);
+  return Fish(
+      tail: tail, body: body, depth: 0.15 + r() * 0.5, seconds: seconds, phase: r(), facingRight: !back,
+      scale: scale, wiggleSeconds: 1.1 + r() * 0.8, opacity: 0.7 + r() * 0.25);
+}
+
+/// The fish's left edge at [t] in water [width] px wide: it starts 30 px off
+/// one side and swims at an even pace to 6 px past the other.
+double fishAt(Fish f, double t, {required double width}) {
+  final u = _frac(t / f.seconds + f.phase);
+  final span = width + 36;
+  return f.facingRight ? -30 + u * span : width + 6 - u * span;
 }
 
 Swimmer _swimmer(double Function() r) {
@@ -295,4 +340,45 @@ class PeoplePainter extends CustomPainter {
   @override
   bool shouldRepaint(PeoplePainter old) =>
       old.t != t || old.people != people || old.waterColor != waterColor || old.laneStart != laneStart || old.laneEnd != laneEnd;
+}
+
+/// Everyone's fish, drawn in the water body: the canvas's top edge is the surface.
+class FishPainter extends CustomPainter {
+  FishPainter(this.fish, this.t);
+  final List<Fish> fish;
+  final double t;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (size.height <= 0) return;
+    canvas.save();
+    canvas.clipRect(Offset.zero & size);
+    for (final f in fish) {
+      final x = fishAt(f, t, width: size.width);
+      final y = f.depth * size.height - 2 * PeoplePainter._wave(t / f.wiggleSeconds);
+      final w = Fish.width * f.scale;
+      canvas.save();
+      canvas.translate(x, y);
+      if (!f.facingRight) {
+        canvas.translate(w, 0);
+        canvas.scale(-1, 1);
+      }
+      canvas.scale(f.scale);
+      final a = f.opacity;
+      canvas.drawPath(
+          Path()
+            ..moveTo(2, 6)
+            ..lineTo(7, 2.5)
+            ..lineTo(7, 9.5)
+            ..close(),
+          Paint()..color = f.tail.withValues(alpha: a));
+      canvas.drawOval(Rect.fromCenter(center: const Offset(14, 6), width: 15, height: 8), Paint()..color = f.body.withValues(alpha: a));
+      canvas.drawCircle(const Offset(18, 5.2), 1, Paint()..color = fishEye.withValues(alpha: a));
+      canvas.restore();
+    }
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(FishPainter old) => old.t != t || old.fish != fish;
 }
