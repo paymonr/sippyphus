@@ -8,6 +8,7 @@ import '../../domain/units.dart';
 import '../theme/sip_theme.dart';
 import 'people.dart';
 import 'scene_clock.dart';
+import 'wave_pool.dart';
 import 'waves.dart';
 
 /// 0 at the start of a [seconds]-long loop, 1 halfway, back to 0: an
@@ -117,8 +118,15 @@ class OceanColours {
 /// on the seabed. Depth marks stand at the right edge. The percentage is not
 /// part of the scene: Today pins its buoy under the Daily intake card.
 class OceanScene extends StatelessWidget {
-  const OceanScene({super.key, required this.fraction, required this.goalMl, required this.unit,
-      required this.people, required this.effect, required this.burstCount});
+  const OceanScene({
+    super.key,
+    required this.fraction,
+    required this.goalMl,
+    required this.unit,
+    required this.people,
+    required this.effect,
+    required this.burstCount,
+  });
   final double fraction;
   final int goalMl;
   final VolumeUnit unit;
@@ -142,140 +150,188 @@ class OceanScene extends StatelessWidget {
     final c = dark ? OceanColours.night : OceanColours.day;
     final level = fraction.clamp(0.0, 1.0);
     final still = effect == WaterEffect.still;
-    return LayoutBuilder(builder: (context, box) {
-      final h = box.maxHeight, w = box.maxWidth;
-      final ky = h / _mockHeight, kx = w / _mockWidth;
-      double surfaceFor(double l) => WavesPainter.surfaceHeight(h, l, base: base, headroom: headroom);
-      final horizon = 322 * ky;
-      return ClipRect(
-        child: Stack(children: [
-          Positioned.fill(child: DecoratedBox(decoration: BoxDecoration(gradient: t.background))),
-          if (dark) const Positioned.fill(child: CustomPaint(painter: _StarsPainter())),
-          Positioned(
-            left: 32 * kx - 39,
-            top: 226 * ky - 39,
-            width: 156,
-            height: 156,
-            child: dark ? const _Moon(key: ValueKey('ocean-moon')) : const _Sun(key: ValueKey('ocean-sun')),
-          ),
-          Positioned(
-            key: const ValueKey('ocean-horizon'),
-            left: 0,
-            right: 0,
-            top: horizon,
-            height: 96,
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                    begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: c.band, stops: const [0, .45, .8, 1]),
-              ),
-            ),
-          ),
-          Positioned(
-            left: 0,
-            right: 0,
-            top: horizon,
-            height: 14,
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                border: Border(top: BorderSide(color: c.bandEdge)),
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [c.bandEdge.withValues(alpha: c.bandEdge.a * .54), c.bandEdge.withValues(alpha: 0)],
+    return LayoutBuilder(
+      builder: (context, box) {
+        final h = box.maxHeight, w = box.maxWidth;
+        final ky = h / _mockHeight, kx = w / _mockWidth;
+        double surfaceFor(double l) => WavesPainter.surfaceHeight(h, l, base: base, headroom: headroom);
+        final horizon = 322 * ky;
+        final pool = WaveStyle.ocean.wavePool(w, burstCount);
+        // The boat's middle, for riding the wave pool.
+        const boatX = 54 + 26.0;
+        return ClipRect(
+          child: WavePoolPlayer(
+            burstCount: burstCount,
+            effect: effect,
+            child: Stack(
+              children: [
+                Positioned.fill(
+                  child: DecoratedBox(decoration: BoxDecoration(gradient: t.background)),
                 ),
-              ),
-            ),
-          ),
-          Positioned(
-            right: 8,
-            top: 264 * ky,
-            width: 100,
-            height: 80,
-            child: SceneTimeBuilder(
-              builder: (context, time) => CustomPaint(
-                key: const ValueKey('ocean-lighthouse'),
-                painter: _LighthousePainter(c, oceanBeaconPulse(time)),
-              ),
-            ),
-          ),
-          for (final g in _gulls)
-            Positioned(
-              left: g.left * kx,
-              top: g.top * ky,
-              width: g.size.width,
-              height: g.size.height,
-              child: SceneTimeBuilder(builder: (context, time) {
-                final u = _swing(time, g.seconds, delay: g.delay);
-                return Opacity(
-                  opacity: g.opacity,
-                  child: Transform.translate(
-                    offset: Offset(g.dx * u, g.dy * u),
-                    child: Transform.rotate(
-                      angle: (g.fromDeg + (g.toDeg - g.fromDeg) * u) * math.pi / 180,
-                      child: CustomPaint(
-                          key: ValueKey('ocean-gull-${_gulls.indexOf(g)}'),
-                          painter: _GullPainter(c.gulls[_gulls.indexOf(g)], g.stroke)),
+                if (dark) const Positioned.fill(child: CustomPaint(painter: _StarsPainter())),
+                Positioned(
+                  left: 32 * kx - 39,
+                  top: 226 * ky - 39,
+                  width: 156,
+                  height: 156,
+                  child: dark ? const _Moon(key: ValueKey('ocean-moon')) : const _Sun(key: ValueKey('ocean-sun')),
+                ),
+                Positioned(
+                  key: const ValueKey('ocean-horizon'),
+                  left: 0,
+                  right: 0,
+                  top: horizon,
+                  height: 96,
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        colors: c.band,
+                        stops: const [0, .45, .8, 1],
+                      ),
                     ),
                   ),
-                );
-              }),
-            ),
-          Positioned.fill(
-            child: WaterLayers(
-              level: level,
-              base: base,
-              headroom: headroom,
-              style: WaveStyle.ocean,
-              people: people,
-              effect: effect,
-              burstCount: burstCount,
-              laneStart: .06,
-              laneEnd: .88,
-              floor: SceneTimeBuilder(
-                key: const ValueKey('ocean-seabed'),
-                builder: (context, time) => CustomPaint(painter: _SeabedPainter(c, time)),
-              ),
-            ),
-          ),
-          GlidingLevel(
-            level: level,
-            builder: (context, shown) => Positioned(
-              left: 54,
-              bottom: surfaceFor(shown) - 5,
-              width: 52,
-              height: 44,
-              child: SceneTimeBuilder(builder: (context, time) {
-                final u = still ? 0.0 : _swing(time, 3.8);
-                return Transform.translate(
-                  offset: Offset(0, -4 * u),
-                  child: Transform.rotate(
-                    alignment: Alignment.bottomCenter,
-                    angle: (-2.8 + 5.8 * u) * math.pi / 180,
-                    child: CustomPaint(key: const ValueKey('ocean-boat'), painter: _BoatPainter(c)),
+                ),
+                Positioned(
+                  left: 0,
+                  right: 0,
+                  top: horizon,
+                  height: 14,
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      border: Border(top: BorderSide(color: c.bandEdge)),
+                      gradient: LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        colors: [
+                          c.bandEdge.withValues(alpha: c.bandEdge.a * .54),
+                          c.bandEdge.withValues(alpha: 0),
+                        ],
+                      ),
+                    ),
                   ),
-                );
-              }),
+                ),
+                Positioned(
+                  right: 8,
+                  top: 264 * ky,
+                  width: 100,
+                  height: 80,
+                  child: SceneTimeBuilder(
+                    builder: (context, time) => CustomPaint(
+                      key: const ValueKey('ocean-lighthouse'),
+                      painter: _LighthousePainter(c, oceanBeaconPulse(time)),
+                    ),
+                  ),
+                ),
+                for (final g in _gulls)
+                  Positioned(
+                    left: g.left * kx,
+                    top: g.top * ky,
+                    width: g.size.width,
+                    height: g.size.height,
+                    child: SceneTimeBuilder(
+                      builder: (context, time) {
+                        final u = _swing(time, g.seconds, delay: g.delay);
+                        return Opacity(
+                          opacity: g.opacity,
+                          child: Transform.translate(
+                            offset: Offset(g.dx * u, g.dy * u),
+                            child: Transform.rotate(
+                              angle: (g.fromDeg + (g.toDeg - g.fromDeg) * u) * math.pi / 180,
+                              child: CustomPaint(
+                                key: ValueKey('ocean-gull-${_gulls.indexOf(g)}'),
+                                painter: _GullPainter(c.gulls[_gulls.indexOf(g)], g.stroke),
+                              ),
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+                  ),
+                Positioned.fill(
+                  child: WaterLayers(
+                    level: level,
+                    base: base,
+                    headroom: headroom,
+                    style: WaveStyle.ocean,
+                    people: people,
+                    effect: effect,
+                    burstCount: burstCount,
+                    laneStart: .06,
+                    laneEnd: .88,
+                    floor: SceneTimeBuilder(
+                      key: const ValueKey('ocean-seabed'),
+                      builder: (context, time) => CustomPaint(painter: _SeabedPainter(c, time)),
+                    ),
+                  ),
+                ),
+                GlidingLevel(
+                  level: level,
+                  effect: effect,
+                  builder: (context, shown) => Positioned(
+                    left: 54,
+                    bottom: surfaceFor(shown) - 5,
+                    width: 52,
+                    height: 44,
+                    child: WaveTimeBuilder(
+                      builder: (context, wt) {
+                        final ride = pool.playing(wt);
+                        return Transform(
+                          key: const ValueKey('ocean-boat-ride'),
+                          alignment: Alignment.bottomCenter,
+                          transform: Matrix4.translationValues(0, ride ? -pool.heightAt(boatX, wt!) : 0, 0)
+                            ..rotateZ(ride ? pool.tiltAt(boatX, wt!) : 0),
+                          child: SceneTimeBuilder(
+                            builder: (context, time) {
+                              final u = still ? 0.0 : _swing(time, 3.8);
+                              return Transform.translate(
+                                offset: Offset(0, -4 * u),
+                                child: Transform.rotate(
+                                  alignment: Alignment.bottomCenter,
+                                  angle: (-2.8 + 5.8 * u) * math.pi / 180,
+                                  child: CustomPaint(key: const ValueKey('ocean-boat'), painter: _BoatPainter(c)),
+                                ),
+                              );
+                            },
+                          ),
+                        );
+                      },
+                    ),
+                  ),
+                ),
+                for (final ml in poolMarksMl(goalMl, unit))
+                  GlidingLevel(
+                    level: level,
+                    builder: (context, shown) => Positioned(
+                      right: 14,
+                      bottom: surfaceFor(ml / goalMl),
+                      child: _Mark(label: markLabel(ml, unit), under: ml / goalMl <= shown, dark: dark),
+                    ),
+                  ),
+              ],
             ),
           ),
-          for (final ml in poolMarksMl(goalMl, unit))
-            GlidingLevel(
-              level: level,
-              builder: (context, shown) => Positioned(
-                right: 14,
-                bottom: surfaceFor(ml / goalMl),
-                child: _Mark(label: markLabel(ml, unit), under: ml / goalMl <= shown, dark: dark),
-              ),
-            ),
-        ]),
-      );
-    });
+        );
+      },
+    );
   }
 }
 
 class _Gull {
-  const _Gull(this.left, this.top, this.size, this.stroke, this.opacity, this.seconds, this.delay, this.dx, this.dy,
-      this.fromDeg, this.toDeg);
+  const _Gull(
+    this.left,
+    this.top,
+    this.size,
+    this.stroke,
+    this.opacity,
+    this.seconds,
+    this.delay,
+    this.dx,
+    this.dy,
+    this.fromDeg,
+    this.toDeg,
+  );
   final double left, top;
   final Size size;
   final double stroke, opacity, seconds, delay, dx, dy, fromDeg, toDeg;
@@ -299,20 +355,30 @@ class _Mark extends StatelessWidget {
     final colour = under ? OceanScene.markUnder : (dark ? const Color(0xFFC9DCE4) : OceanScene.markAbove);
     final tick = under ? const Color(0xFFFFFFFF) : (dark ? const Color(0xFFF3A08A) : const Color(0xFFB4462F));
     return ExcludeSemantics(
-      child: Row(mainAxisSize: MainAxisSize.min, children: [
-        Text(label,
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            label,
             textScaler: TextScaler.noScaling,
-            style: t.body(9.5, weight: FontWeight.w800, color: colour).copyWith(
+            style: t
+                .body(9.5, weight: FontWeight.w800, color: colour)
+                .copyWith(
                   letterSpacing: .3,
                   fontFeatures: const [FontFeature.tabularFigures()],
                   shadows: under
                       ? const [Shadow(offset: Offset(0, 1), blurRadius: 2, color: Color.fromRGBO(6, 45, 79, .65))]
                       : null,
-                )),
-        const SizedBox(width: 4),
-        Container(
-            width: 8, height: 2, decoration: BoxDecoration(color: tick, borderRadius: BorderRadius.circular(1))),
-      ]),
+                ),
+          ),
+          const SizedBox(width: 4),
+          Container(
+            width: 8,
+            height: 2,
+            decoration: BoxDecoration(color: tick, borderRadius: BorderRadius.circular(1)),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -323,26 +389,26 @@ class _Sun extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => const Center(
-        child: SizedBox.square(
-          dimension: 78,
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              gradient: RadialGradient(
-                // CSS sizes a circle's gradient to the box's corner: half the side times √2.
-                radius: .707,
-                colors: [
-                  Color.fromRGBO(255, 244, 200, .95),
-                  Color.fromRGBO(255, 244, 200, .95),
-                  Color.fromRGBO(252, 222, 146, .5),
-                  Color.fromRGBO(252, 222, 146, 0),
-                ],
-                stops: [0, .34, .56, 1],
-              ),
-            ),
+    child: SizedBox.square(
+      dimension: 78,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          gradient: RadialGradient(
+            // CSS sizes a circle's gradient to the box's corner: half the side times √2.
+            radius: .707,
+            colors: [
+              Color.fromRGBO(255, 244, 200, .95),
+              Color.fromRGBO(255, 244, 200, .95),
+              Color.fromRGBO(252, 222, 146, .5),
+              Color.fromRGBO(252, 222, 146, 0),
+            ],
+            stops: [0, .34, .56, 1],
           ),
         ),
-      );
+      ),
+    ),
+  );
 }
 
 /// A pale moon with a faint halo, where the sun is by day.
@@ -351,34 +417,45 @@ class _Moon extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => const Center(
-        child: SizedBox.square(
-          dimension: 78,
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              gradient: RadialGradient(
-                radius: .707,
-                colors: [
-                  Color(0xFFEEF0E4),
-                  Color(0xFFEEF0E4),
-                  Color.fromRGBO(206, 222, 242, .3),
-                  Color.fromRGBO(206, 222, 242, 0),
-                ],
-                stops: [0, .2, .26, 1],
-              ),
-            ),
+    child: SizedBox.square(
+      dimension: 78,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          gradient: RadialGradient(
+            radius: .707,
+            colors: [
+              Color(0xFFEEF0E4),
+              Color(0xFFEEF0E4),
+              Color.fromRGBO(206, 222, 242, .3),
+              Color.fromRGBO(206, 222, 242, 0),
+            ],
+            stops: [0, .2, .26, 1],
           ),
         ),
-      );
+      ),
+    ),
+  );
 }
 
 class _StarsPainter extends CustomPainter {
   const _StarsPainter();
 
   static const _stars = [
-    (.08, .05, 1.1), (.22, .12, .8), (.31, .04, 1.0), (.45, .09, .7), (.58, .03, 1.2), (.67, .14, .8),
-    (.79, .07, 1.0), (.92, .11, .8), (.15, .2, .7), (.52, .19, .9), (.72, .24, .7), (.88, .2, 1.0),
-    (.38, .26, .7), (.04, .3, .8),
+    (.08, .05, 1.1),
+    (.22, .12, .8),
+    (.31, .04, 1.0),
+    (.45, .09, .7),
+    (.58, .03, 1.2),
+    (.67, .14, .8),
+    (.79, .07, 1.0),
+    (.92, .11, .8),
+    (.15, .2, .7),
+    (.52, .19, .9),
+    (.72, .24, .7),
+    (.88, .2, 1.0),
+    (.38, .26, .7),
+    (.04, .3, .8),
   ];
 
   @override
@@ -412,8 +489,12 @@ class _LighthousePainter extends CustomPainter {
     canvas.save();
     canvas.translate(62, 9);
     canvas.scale(pulse.scale);
-    canvas.drawCircle(Offset.zero, c.beaconRadius,
-        _fill(c.beacon.withValues(alpha: c.beacon.a * pulse.opacity))..maskFilter = const MaskFilter.blur(BlurStyle.normal, 2));
+    canvas.drawCircle(
+      Offset.zero,
+      c.beaconRadius,
+      _fill(c.beacon.withValues(alpha: c.beacon.a * pulse.opacity))
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 2),
+    );
     canvas.restore();
 
     final rock = Path()
@@ -431,28 +512,33 @@ class _LighthousePainter extends CustomPainter {
     canvas.drawPath(rock, _fill(c.rock));
     canvas.drawPath(rock, _stroke(c.rockInk, 1));
     canvas.drawPath(
-        Path()
-          ..moveTo(12, 69)
-          ..quadraticBezierTo(20, 63, 28, 66)
-          ..moveTo(46, 56)
-          ..quadraticBezierTo(54, 50, 62, 53)
-          ..moveTo(76, 51)
-          ..quadraticBezierTo(84, 53, 88, 60),
-        _stroke(c.rockLight, 1.4));
+      Path()
+        ..moveTo(12, 69)
+        ..quadraticBezierTo(20, 63, 28, 66)
+        ..moveTo(46, 56)
+        ..quadraticBezierTo(54, 50, 62, 53)
+        ..moveTo(76, 51)
+        ..quadraticBezierTo(84, 53, 88, 60),
+      _stroke(c.rockLight, 1.4),
+    );
     canvas.drawPath(
-        Path()
-          ..moveTo(30, 80)
-          ..quadraticBezierTo(34, 70, 44, 70)
-          ..quadraticBezierTo(54, 69, 58, 80)
-          ..close(),
-        _fill(c.rockShade));
-    canvas.drawOval(Rect.fromCenter(center: const Offset(50, 81), width: 108, height: 8),
-        _fill(const Color(0xFF2F5566).withValues(alpha: .22)));
+      Path()
+        ..moveTo(30, 80)
+        ..quadraticBezierTo(34, 70, 44, 70)
+        ..quadraticBezierTo(54, 69, 58, 80)
+        ..close(),
+      _fill(c.rockShade),
+    );
+    canvas.drawOval(
+      Rect.fromCenter(center: const Offset(50, 81), width: 108, height: 8),
+      _fill(const Color(0xFF2F5566).withValues(alpha: .22)),
+    );
     canvas.drawPath(
-        Path()
-          ..moveTo(-2, 80)
-          ..quadraticBezierTo(50, 76, 102, 80),
-        _stroke(c.surf.withValues(alpha: c.surf.a * .8), 1.6));
+      Path()
+        ..moveTo(-2, 80)
+        ..quadraticBezierTo(50, 76, 102, 80),
+      _stroke(c.surf.withValues(alpha: c.surf.a * .8), 1.6),
+    );
 
     // The keeper's hut.
     final ink = _stroke(c.rockInk, 1);
@@ -488,8 +574,10 @@ class _LighthousePainter extends CustomPainter {
       ..addPath(band(16, 23.2, 57.5, 66.5, 56.9, 67.1), Offset.zero);
     canvas.drawPath(bands, _fill(c.roof));
     canvas.drawPath(tower, ink);
-    canvas.drawRRect(RRect.fromRectAndRadius(const Rect.fromLTWH(54.5, 13.5, 15, 2.8), const Radius.circular(1)),
-        _fill(c.rockInk));
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(const Rect.fromLTWH(54.5, 13.5, 15, 2.8), const Radius.circular(1)),
+      _fill(c.rockInk),
+    );
     const lamp = Rect.fromLTWH(58.5, 6.5, 7, 7);
     canvas.drawRect(lamp, _fill(c.lamp));
     canvas.drawRect(lamp, ink);
@@ -502,14 +590,15 @@ class _LighthousePainter extends CustomPainter {
     canvas.drawPath(cap, ink);
 
     canvas.drawPath(
-        Path()
-          ..moveTo(-4, 73)
-          ..quadraticBezierTo(2, 69, 8, 73)
-          ..moveTo(90, 70)
-          ..quadraticBezierTo(95, 66, 101, 70)
-          ..moveTo(20, 76)
-          ..quadraticBezierTo(25, 73, 30, 76),
-        _stroke(c.surf.withValues(alpha: c.surf.a * .85), 1.4));
+      Path()
+        ..moveTo(-4, 73)
+        ..quadraticBezierTo(2, 69, 8, 73)
+        ..moveTo(90, 70)
+        ..quadraticBezierTo(95, 66, 101, 70)
+        ..moveTo(20, 76)
+        ..quadraticBezierTo(25, 73, 30, 76),
+      _stroke(c.surf.withValues(alpha: c.surf.a * .85), 1.4),
+    );
   }
 
   @override
@@ -526,11 +615,12 @@ class _GullPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     canvas.scale(size.width / 26, size.height / 12);
     canvas.drawPath(
-        Path()
-          ..moveTo(1, 8)
-          ..quadraticBezierTo(6.5, 2, 13, 6.5)
-          ..quadraticBezierTo(19.5, 2, 25, 8),
-        _stroke(colour, stroke));
+      Path()
+        ..moveTo(1, 8)
+        ..quadraticBezierTo(6.5, 2, 13, 6.5)
+        ..quadraticBezierTo(19.5, 2, 25, 8),
+      _stroke(colour, stroke),
+    );
   }
 
   @override
@@ -578,23 +668,25 @@ class _SeabedPainter extends CustomPainter {
     canvas.save();
     canvas.scale(w / 390, 1);
     canvas.drawPath(
-        Path()
-          ..moveTo(0, 44)
-          ..quadraticBezierTo(95, 24, 195, 40)
-          ..quadraticBezierTo(295, 56, 390, 32)
-          ..lineTo(390, 84)
-          ..lineTo(0, 84)
-          ..close(),
-        _fill(c.dunes[0]));
+      Path()
+        ..moveTo(0, 44)
+        ..quadraticBezierTo(95, 24, 195, 40)
+        ..quadraticBezierTo(295, 56, 390, 32)
+        ..lineTo(390, 84)
+        ..lineTo(0, 84)
+        ..close(),
+      _fill(c.dunes[0]),
+    );
     canvas.drawPath(
-        Path()
-          ..moveTo(0, 54)
-          ..quadraticBezierTo(110, 38, 220, 52)
-          ..quadraticBezierTo(330, 66, 390, 46)
-          ..lineTo(390, 84)
-          ..lineTo(0, 84)
-          ..close(),
-        _fill(c.dunes[1]));
+      Path()
+        ..moveTo(0, 54)
+        ..quadraticBezierTo(110, 38, 220, 52)
+        ..quadraticBezierTo(330, 66, 390, 46)
+        ..lineTo(390, 84)
+        ..lineTo(0, 84)
+        ..close(),
+      _fill(c.dunes[1]),
+    );
     canvas.restore();
 
     void sway(Offset pivot, double seconds, double delay, void Function() draw) {
@@ -609,49 +701,54 @@ class _SeabedPainter extends CustomPainter {
 
     sway(const Offset(18, 66), 5.5, 0, () {
       canvas.drawPath(
-          Path()
-            ..moveTo(18, 66)
-            ..quadraticBezierTo(10, 44, 19, 24)
-            ..quadraticBezierTo(25, 12, 16, 2),
-          _stroke(c.kelp[0], 3.6));
+        Path()
+          ..moveTo(18, 66)
+          ..quadraticBezierTo(10, 44, 19, 24)
+          ..quadraticBezierTo(25, 12, 16, 2),
+        _stroke(c.kelp[0], 3.6),
+      );
       canvas.drawPath(
-          Path()
-            ..moveTo(26, 68)
-            ..quadraticBezierTo(34, 50, 26, 32)
-            ..quadraticBezierTo(21, 20, 29, 10),
-          _stroke(c.kelp[1], 2.8));
+        Path()
+          ..moveTo(26, 68)
+          ..quadraticBezierTo(34, 50, 26, 32)
+          ..quadraticBezierTo(21, 20, 29, 10),
+        _stroke(c.kelp[1], 2.8),
+      );
     });
     canvas.drawPath(
-        Path()
-          ..moveTo(44, 62)
-          ..lineTo(44, 46)
-          ..moveTo(44, 54)
-          ..lineTo(36, 46)
-          ..moveTo(44, 52)
-          ..lineTo(52, 44)
-          ..moveTo(52, 62)
-          ..lineTo(52, 50),
-        _stroke(c.coral[0], 3.2));
+      Path()
+        ..moveTo(44, 62)
+        ..lineTo(44, 46)
+        ..moveTo(44, 54)
+        ..lineTo(36, 46)
+        ..moveTo(44, 52)
+        ..lineTo(52, 44)
+        ..moveTo(52, 62)
+        ..lineTo(52, 50),
+      _stroke(c.coral[0], 3.2),
+    );
 
     // The right-hand kelp and coral, kept by the right edge.
     canvas.translate(w - 390, 0);
     sway(const Offset(364, 62), 6.2, -2, () {
       canvas.drawPath(
-          Path()
-            ..moveTo(364, 62)
-            ..quadraticBezierTo(356, 42, 366, 24)
-            ..quadraticBezierTo(372, 14, 363, 4),
-          _stroke(c.kelp[0], 3.4));
+        Path()
+          ..moveTo(364, 62)
+          ..quadraticBezierTo(356, 42, 366, 24)
+          ..quadraticBezierTo(372, 14, 363, 4),
+        _stroke(c.kelp[0], 3.4),
+      );
     });
     canvas.drawPath(
-        Path()
-          ..moveTo(336, 60)
-          ..lineTo(336, 47)
-          ..moveTo(336, 53)
-          ..lineTo(329, 46)
-          ..moveTo(336, 52)
-          ..lineTo(343, 45),
-        _stroke(c.coral[1], 3));
+      Path()
+        ..moveTo(336, 60)
+        ..lineTo(336, 47)
+        ..moveTo(336, 53)
+        ..lineTo(329, 46)
+        ..moveTo(336, 52)
+        ..lineTo(343, 45),
+      _stroke(c.coral[1], 3),
+    );
     canvas.restore();
   }
 

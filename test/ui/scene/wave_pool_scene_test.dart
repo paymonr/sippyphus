@@ -141,6 +141,17 @@ void main() {
     await finish(tester);
   });
 
+  testWidgets('Ocean\'s sailboat rides the wave, as in the mockup', (tester) async {
+    await drink(tester, Look.ocean);
+    await tester.pump(const Duration(milliseconds: 4400));
+    final w = wavesIn(tester);
+    final ride = tester.widget<Transform>(find.byKey(const ValueKey('ocean-boat-ride')));
+    const x = 54 + 26.0;
+    expect(w.wave!.heightAt(x, w.waveT!).abs(), greaterThan(1), reason: 'a moment when the water there is moving');
+    expect(ride.transform.getTranslation().y, closeTo(-w.wave!.heightAt(x, w.waveT!), .01));
+    await finish(tester);
+  });
+
   for (final look in Look.values) {
     for (final b in Brightness.values) {
       testWidgets('plays through without errors: $look $b', (tester) async {
