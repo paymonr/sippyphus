@@ -80,21 +80,18 @@ class SipCard extends StatelessWidget {
   final Widget child;
   final EdgeInsetsGeometry padding;
 
-  /// The card's look, also for slivers drawn as a card. Ocean's are sea glass:
-  /// a translucent panel with a pale edge and a soft shadow.
-  static BoxDecoration decoration(SipTheme t) {
+  /// The card's look, also for slivers drawn as a card. Ocean's are sea glass.
+  static Decoration decoration(SipTheme t) {
     if (t.look == Look.ocean) {
-      return BoxDecoration(
-        color: t.card.withValues(alpha: t.isDark ? .82 : .86),
-        borderRadius: BorderRadius.circular(t.cardRadius),
-        border: Border.all(color: Color.fromRGBO(255, 255, 255, t.isDark ? .14 : .7)),
-        boxShadow: [
-          BoxShadow(
-              offset: const Offset(0, 14),
-              blurRadius: 30,
-              spreadRadius: -16,
-              color: t.isDark ? const Color.fromRGBO(0, 0, 0, .5) : const Color.fromRGBO(18, 50, 74, .5)),
-        ],
+      return SeaGlassDecoration(
+        fill: t.card.withValues(alpha: t.isDark ? .82 : .86),
+        edge: Color.fromRGBO(255, 255, 255, t.isDark ? .14 : .7),
+        radius: t.cardRadius,
+        shadow: BoxShadow(
+            offset: const Offset(0, 14),
+            blurRadius: 30,
+            spreadRadius: -16,
+            color: t.isDark ? const Color.fromRGBO(0, 0, 0, .5) : const Color.fromRGBO(18, 50, 74, .5)),
       );
     }
     final pool = t.look == Look.pool;
@@ -114,6 +111,61 @@ class SipCard extends StatelessWidget {
       decoration: decoration(SipTheme.of(context)),
       child: Material(type: MaterialType.transparency, child: child),
     );
+  }
+}
+
+/// Ocean's sea-glass panel: a translucent fill, a pale 1 px edge and a soft
+/// shadow. Unlike a [BoxDecoration]'s, the shadow is drawn only outside the
+/// panel (as CSS does), so it never shows through the glass.
+@immutable
+class SeaGlassDecoration extends Decoration {
+  const SeaGlassDecoration({required this.fill, required this.edge, required this.radius, required this.shadow});
+  final Color fill, edge;
+  final double radius;
+  final BoxShadow shadow;
+
+  @override
+  EdgeInsetsGeometry get padding => const EdgeInsets.all(1);
+
+  @override
+  Path getClipPath(Rect rect, TextDirection textDirection) =>
+      Path()..addRRect(RRect.fromRectAndRadius(rect, Radius.circular(radius)));
+
+  @override
+  BoxPainter createBoxPainter([VoidCallback? onChanged]) => _SeaGlassPainter(this);
+
+  @override
+  bool operator ==(Object other) =>
+      other is SeaGlassDecoration && other.fill == fill && other.edge == edge && other.radius == radius && other.shadow == shadow;
+
+  @override
+  int get hashCode => Object.hash(fill, edge, radius, shadow);
+}
+
+class _SeaGlassPainter extends BoxPainter {
+  _SeaGlassPainter(this.d);
+  final SeaGlassDecoration d;
+
+  @override
+  void paint(Canvas canvas, Offset offset, ImageConfiguration configuration) {
+    final rect = offset & configuration.size!;
+    final panel = RRect.fromRectAndRadius(rect, Radius.circular(d.radius));
+    final s = d.shadow;
+    final reach = s.blurRadius + s.spreadRadius.abs() + s.offset.distance;
+    canvas.save();
+    canvas.clipPath(Path()
+      ..fillType = PathFillType.evenOdd
+      ..addRect(rect.inflate(reach + 8))
+      ..addRRect(panel));
+    canvas.drawRRect(panel.shift(s.offset).inflate(s.spreadRadius), s.toPaint());
+    canvas.restore();
+    canvas.drawRRect(panel, Paint()..color = d.fill);
+    canvas.drawRRect(
+        panel.deflate(.5),
+        Paint()
+          ..color = d.edge
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1);
   }
 }
 

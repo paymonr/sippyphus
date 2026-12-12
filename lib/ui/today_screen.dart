@@ -283,7 +283,6 @@ class _Buoy extends StatelessWidget {
         key: const ValueKey('ocean-buoy'),
         height: 32,
         padding: const EdgeInsets.symmetric(horizontal: 14),
-        alignment: Alignment.center,
         decoration: BoxDecoration(
           color: const Color(0xFFB4462F),
           borderRadius: BorderRadius.circular(999),
@@ -292,10 +291,14 @@ class _Buoy extends StatelessWidget {
             BoxShadow(offset: Offset(0, 6), blurRadius: 12, spreadRadius: -6, color: Color.fromRGBO(18, 50, 74, .6)),
           ],
         ),
-        child: Text('$pct%',
-            textScaler: TextScaler.noScaling,
-            style: t.display(14, weight: FontWeight.w700, color: const Color(0xFFFFFFFF))
-                .copyWith(height: 1, fontFeatures: const [FontFeature.tabularFigures()])),
+        // As wide as the number, not the row.
+        child: Center(
+          widthFactor: 1,
+          child: Text('$pct%',
+              textScaler: TextScaler.noScaling,
+              style: t.display(14, weight: FontWeight.w700, color: const Color(0xFFFFFFFF))
+                  .copyWith(height: 1, fontFeatures: const [FontFeature.tabularFigures()])),
+        ),
       ),
     );
   }
