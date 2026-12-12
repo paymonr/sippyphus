@@ -23,8 +23,11 @@ void main() {
     expect(w.headroom, OceanScene.headroom);
     expect(OceanScene.base, 72);
     expect(OceanScene.headroom, 80);
+    await pumpScene(tester, look: Look.ocean, fraction: .999);
+    expect(wavesIn(tester).level, .999);
+    // Over the goal the pool party is on and the sea settles to make room for it.
     await pumpScene(tester, look: Look.ocean, fraction: 1.4);
-    expect(wavesIn(tester).level, 1.0);
+    expect(wavesIn(tester).level, lessThan(1.0));
   });
 
   testWidgets('the sea has a pale back wave and a front wave with a white crest', (tester) async {

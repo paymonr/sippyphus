@@ -230,7 +230,31 @@ class PartyPlacement {
     toyScale: 1.4, beachBall: 15, ballLift: 18, partyFill: .51,
   );
 
-  static const all = [deep, hill, flask, pool];
+  /// Ocean: Pool's party out at sea (gold and sky-blue beams, no outlines). The %
+  /// buoy isn't in the scene, so people spread right; they keep clear of the sailboat on the left.
+  static const ocean = PartyPlacement(
+    name: 'ocean',
+    kinds: [
+      ToyKind.doughnut, ToyKind.flamingo, ToyKind.pizza, ToyKind.crocodile, ToyKind.twinLounger, ToyKind.watermelon,
+      ToyKind.boat, ToyKind.unicorn, ToyKind.turtle, ToyKind.clamshell, ToyKind.pineapple, ToyKind.starfish,
+      ToyKind.swan, ToyKind.duck, ToyKind.whale, ToyKind.tube, ToyKind.lounger,
+    ],
+    discoX: .5, discoSize: 68, discoRest: 318, glowOpacity: (.65, .32),
+    beamColours: [
+      (Color.fromRGBO(244, 201, 107, .88), Color.fromRGBO(255, 224, 140, .42), Color(0xFFF4C96B)),
+      (Color.fromRGBO(255, 90, 95, .82), Color.fromRGBO(255, 140, 145, .36), Color(0xFFFF5A5F)),
+      (Color.fromRGBO(20, 184, 166, .82), Color.fromRGBO(94, 234, 212, .38), Color(0xFF14B8A6)),
+      (Color.fromRGBO(56, 189, 248, .80), Color.fromRGBO(125, 211, 252, .40), Color(0xFF38BDF8)),
+      (Color.fromRGBO(255, 138, 0, .82), Color.fromRGBO(255, 190, 92, .38), Color(0xFFFF8A00)),
+      (Color.fromRGBO(255, 122, 182, .80), Color.fromRGBO(255, 180, 214, .36), Color(0xFFFF7AB6)),
+    ],
+    beamWidth: (64, 14), beamLength: (310, 80), spotDistance: (110, 48), spotSize: (16, 7),
+    beamOpacity: (.28, .13), spotOpacity: (.42, .20), sweep: (24, 6.4),
+    peopleFrom: 34, peopleTo: 88, peopleMin: 32, peopleMax: 90, jump: 32, stagger: (.2, .13, 5),
+    toyScale: 1.6, beachBall: 17, ballLift: 20, partyFill: .42,
+  );
+
+  static const all = [deep, hill, flask, pool, ocean];
 }
 
 const _toyColours = [Color(0xFFFFD23F), Color(0xFF14B8A6), Color(0xFFFF5A5F), Color(0xFFFF8A00)];

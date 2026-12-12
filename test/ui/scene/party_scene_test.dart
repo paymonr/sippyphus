@@ -6,8 +6,10 @@ import 'package:sippyphus/ui/scene/party.dart';
 import 'package:sippyphus/ui/scene/party_layer.dart';
 import 'package:sippyphus/ui/scene/people.dart';
 import 'package:sippyphus/ui/scene/today_scene.dart';
+import 'package:sippyphus/ui/scene/waves.dart';
 
 import '../repaint_test.dart' show boundaryOf;
+import 'ocean_scene_test.dart' show positionedAround;
 import 'scenes_test.dart' show pumpScene, settings, wavesIn;
 
 Iterable<PartyPainter> partyIn(WidgetTester tester) =>
@@ -16,9 +18,6 @@ Iterable<PartyPainter> partyIn(WidgetTester tester) =>
 Iterable<PeoplePainter> peopleIn(WidgetTester tester) =>
     tester.widgetList<CustomPaint>(find.byType(CustomPaint)).map((c) => c.painter).whereType<PeoplePainter>();
 
-/// The looks with a party.
-const partyLooks = [Look.deep, Look.hill, Look.clear, Look.pool];
-
 void main() {
   testWidgets('below the goal: no party', (tester) async {
     await pumpScene(tester, fraction: .9);
@@ -26,7 +25,7 @@ void main() {
     expect(peopleIn(tester), isNotEmpty);
   });
 
-  for (final look in partyLooks) {
+  for (final look in Look.values) {
     testWidgets('at or over the goal on open: the party, no burst: $look', (tester) async {
       await pumpScene(tester, look: look, fraction: 1.2, reduced: false);
       final party = partyIn(tester).single;
@@ -62,7 +61,7 @@ void main() {
     expect(peopleIn(tester), isNotEmpty);
   });
 
-  for (final (look, placement) in [(Look.deep, PartyPlacement.deep), (Look.clear, PartyPlacement.flask), (Look.pool, PartyPlacement.pool)]) {
+  for (final (look, placement) in [(Look.deep, PartyPlacement.deep), (Look.clear, PartyPlacement.flask), (Look.pool, PartyPlacement.pool), (Look.ocean, PartyPlacement.ocean)]) {
     testWidgets('at the party the water settles to make room for the toys and the ball: $look', (tester) async {
       await pumpScene(tester, look: look, fraction: 1.4);
       expect(placement.partyFill, lessThan(.6));
@@ -79,6 +78,22 @@ void main() {
     await pumpScene(tester, look: Look.clear, fraction: 1.2);
     expect(tester.getCenter(find.text('120%')).dy, greaterThan(flask.dy + 60));
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('at Ocean\'s party the sailboat stays on the water as it settles', (tester) async {
+    await pumpScene(tester, look: Look.ocean, fraction: 1.2);
+    final boat = positionedAround(tester, find.byKey(const ValueKey('ocean-boat')));
+    expect(boat.bottom,
+        moreOrLessEquals(WavesPainter.surfaceHeight(760, PartyPlacement.ocean.partyFill, base: 72, headroom: 80) - 5,
+            epsilon: .01));
+  });
+
+  testWidgets('Ocean\'s party floats below the horizon, so the lighthouse stays clear', (tester) async {
+    await pumpScene(tester, look: Look.ocean, fraction: 1.2);
+    final band = tester.getRect(find.byKey(const ValueKey('ocean-horizon')));
+    final scene = tester.getRect(find.byType(TodayScene));
+    final surface = scene.bottom - WavesPainter.surfaceHeight(760, PartyPlacement.ocean.partyFill, base: 72, headroom: 80);
+    expect(surface, greaterThan(band.bottom));
   });
 
   testWidgets('the guests are the swimmers and floaters', (tester) async {
@@ -109,7 +124,7 @@ void main() {
     });
 
     testWidgets('no ticker runs at the party in any look', (tester) async {
-      for (final look in partyLooks) {
+      for (final look in Look.values) {
         await pumpScene(tester, look: look, fraction: .9);
         await pumpScene(tester, look: look, fraction: 1.05, burstCount: 1);
         await tester.pump(const Duration(seconds: 2));
@@ -119,7 +134,7 @@ void main() {
     });
   });
 
-  for (final look in partyLooks) {
+  for (final look in Look.values) {
     for (final b in Brightness.values) {
       for (final people in [0, AppSettings.maxPeople]) {
         testWidgets('the party draws without trouble: $look $b $people people', (tester) async {
@@ -137,7 +152,7 @@ void main() {
     }
   }
 
-  for (final look in partyLooks) {
+  for (final look in Look.values) {
     testWidgets('the party repaints only the scene: $look', (tester) async {
       await pumpScene(tester, look: look, fraction: 1.2);
       final paint = find.byWidgetPredicate((w) => w is CustomPaint && w.painter is PartyPainter);

@@ -92,7 +92,7 @@ class _TodaySceneState extends State<TodayScene> {
               burstCount: widget.burstCount, party: party),
           Look.ocean => OceanScene(
               fraction: fraction, goalMl: widget.goalMl, unit: widget.unit, people: _people, effect: effect,
-              burstCount: widget.burstCount),
+              burstCount: widget.burstCount, party: party),
         };
     // Its own layer, so the moving water doesn't repaint the rest of Today.
     return RepaintBoundary(

@@ -6,6 +6,7 @@ import '../../domain/appearance.dart';
 import '../../domain/marks.dart';
 import '../../domain/units.dart';
 import '../theme/sip_theme.dart';
+import 'party.dart';
 import 'people.dart';
 import 'scene_clock.dart';
 import 'wave_pool.dart';
@@ -126,6 +127,7 @@ class OceanScene extends StatelessWidget {
     required this.people,
     required this.effect,
     required this.burstCount,
+    this.party = Party.off,
   });
   final double fraction;
   final int goalMl;
@@ -133,6 +135,9 @@ class OceanScene extends StatelessWidget {
   final People people;
   final WaterEffect effect;
   final int burstCount;
+
+  /// The goal's been met: the pool party is on.
+  final Party party;
 
   /// The water never drops below [base] px or rises above [headroom] px from the top.
   static const base = 72.0, headroom = 80.0;
@@ -148,7 +153,7 @@ class OceanScene extends StatelessWidget {
     final t = SipTheme.of(context);
     final dark = t.isDark;
     final c = dark ? OceanColours.night : OceanColours.day;
-    final level = fraction.clamp(0.0, 1.0);
+    final level = PartyPlacement.ocean.levelFor(fraction.clamp(0.0, 1.0), party);
     final still = effect == WaterEffect.still;
     return LayoutBuilder(
       builder: (context, box) {
@@ -258,6 +263,8 @@ class OceanScene extends StatelessWidget {
                     people: people,
                     effect: effect,
                     burstCount: burstCount,
+                    party: party,
+                    partyPlacement: PartyPlacement.ocean,
                     laneStart: .06,
                     laneEnd: .88,
                     floor: SceneTimeBuilder(
