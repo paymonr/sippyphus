@@ -1,5 +1,4 @@
 import 'dart:math' as math;
-import 'dart:ui' as ui;
 
 import 'package:material_ui/material_ui.dart';
 
@@ -63,27 +62,6 @@ class PoolScene extends StatelessWidget {
               laneEnd: .94,
             ),
           ),
-          // Light dancing on the water just under the surface.
-          GlidingLevel(level: level, builder: (context, shown) => Positioned(
-            left: -12,
-            right: -12,
-            bottom: surfaceFor(shown) - 30,
-            height: 22,
-            child: SceneTimeBuilder(builder: (context, time) {
-              final wave = still ? 0.0 : (1 - math.cos(time / 4.5 * 2 * math.pi)) / 2;
-              return Transform.translate(
-                offset: Offset(-8 + 16 * wave, 0),
-                child: Opacity(
-                  opacity: .22 + .16 * wave,
-                  child: ImageFiltered(
-                    imageFilter: ui.ImageFilter.blur(sigmaX: 3, sigmaY: 3),
-                    child: CustomPaint(
-                        painter: _CausticPainter(dark ? const Color.fromRGBO(1, 57, 95, 1) : const Color.fromRGBO(168, 214, 255, 1))),
-                  ),
-                ),
-              );
-            }),
-          )),
           GlidingLevel(level: level, builder: (context, shown) => Positioned(
             right: 26,
             bottom: surfaceFor(shown) - 15,
@@ -152,18 +130,3 @@ class _TilesPainter extends CustomPainter {
   bool shouldRepaint(_TilesPainter old) => old.dark != dark;
 }
 
-class _CausticPainter extends CustomPainter {
-  _CausticPainter(this.colour);
-  final Color colour;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final p = Paint()..color = colour.withValues(alpha: .35);
-    for (var x = 0.0; x < size.width; x += 64) {
-      canvas.drawRect(Rect.fromLTWH(x, 0, 28, size.height), p);
-    }
-  }
-
-  @override
-  bool shouldRepaint(_CausticPainter old) => old.colour != colour;
-}

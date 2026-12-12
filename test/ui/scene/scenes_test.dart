@@ -80,6 +80,16 @@ void main() {
     expect(find.text('84.5 fl oz'), findsOneWidget);
   });
 
+  // The old "light under the surface" was evenly spaced blurred bars, which read as squares in the water.
+  for (final look in Look.values) {
+    for (final b in Brightness.values) {
+      testWidgets('no blurred square stripes under the surface: $look $b', (tester) async {
+        await pumpScene(tester, look: look, brightness: b);
+        expect(find.byType(ImageFiltered), findsNothing);
+      });
+    }
+  }
+
   testWidgets('Pool shows marks from poolMarksMl', (tester) async {
     await pumpScene(tester, look: Look.pool);
     for (final label in ['0.5L', '1.0L', '1.5L', '2.0L']) {
