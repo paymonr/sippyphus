@@ -114,12 +114,15 @@ class AppState extends ChangeNotifier {
 
   Future<Entry> addDrink(int amountMl, {DateTime? atLocal}) async {
     _checkAmount(amountMl);
+    final wasBelowGoal = todayTotalMl < todayGoalMl;
     final saved = await _repo.addEntry(Entry.at(atLocal ?? _clock(), amountMl));
     // Right after saving, before rescheduling reminders, so the sound keeps
     // up with the tap. Not awaited: logging never waits on the speaker.
     final sound = _settings.drinkSound;
     if (sound != null) unawaited(previewSound(sound));
     _entries = await _repo.allEntries();
+    // This drink reached the goal: the party starts, with its chime.
+    if (sound != null && wasBelowGoal && todayTotalMl >= todayGoalMl) unawaited(_partyChime());
     await _afterChange();
     return saved;
   }
@@ -128,6 +131,12 @@ class AppState extends ChangeNotifier {
   Future<void> previewSound(AppSound sound) async {
     try {
       await _sounds.play(sound);
+    } catch (_) {}
+  }
+
+  Future<void> _partyChime() async {
+    try {
+      await _sounds.playPartyChime();
     } catch (_) {}
   }
 

@@ -175,7 +175,14 @@ ReleaseInfo fakeRelease([String v = '1.2.0']) => ReleaseInfo(AppVersion.tryParse
 
 class FakeSoundPlayer implements SoundPlayer {
   final played = <AppSound>[];
+  int chimes = 0;
   bool fail = false;
+
+  @override
+  Future<void> playPartyChime() async {
+    if (fail) throw StateError('audio failed');
+    chimes++;
+  }
 
   @override
   Future<void> play(AppSound sound) async {

@@ -2,6 +2,8 @@
 //
 // Bloop, Drip, Gulp and Plip are the redesign mockup's Web Audio recipes.
 // Glug and Pop are ports of Gemini's "cooler glug" and "bubble pop".
+// The party chime is the pool-party mockups' `playPartyChime()`: five rising
+// plips (C5 E5 G5 B5 C6), played when a drink reaches the day's goal.
 // Everything is generated from fixed seeds, so the output is reproducible.
 
 import 'dart:math' as math;
@@ -9,6 +11,9 @@ import 'dart:typed_data';
 
 const sampleRate = 44100;
 const soundNames = ['bloop', 'drip', 'glug', 'gulp', 'plip', 'pop'];
+
+/// The goal-reached chime: an in-app asset only, never a drink or reminder sound.
+const partyChimeName = 'party';
 
 const _twoPi = 2 * math.pi;
 
@@ -25,6 +30,10 @@ Uint8List renderWav(String name) {
       ]),
     'glug' => _glug(math.Random(20260405)),
     'pop' => _pop(math.Random(20260402)),
+    // 0.1 s of lead-in, so the chime lands just after the drink sound.
+    partyChimeName => _plips(0.72, [
+        for (final (i, f) in [523.0, 659.0, 784.0, 988.0, 1046.0].indexed) (0.1 + i * 0.075, f, f * 1.04, 0.2, 0.15),
+      ]),
     _ => throw ArgumentError.value(name, 'name', 'not a Sippyphus sound'),
   };
   return _encodeWav(_finish(samples));

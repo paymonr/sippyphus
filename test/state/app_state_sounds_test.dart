@@ -39,6 +39,34 @@ void main() {
     expect(sounds.played, isEmpty);
   });
 
+  group('party chime', () {
+    test('a drink that reaches the goal plays the drink sound and the party chime', () async {
+      await state.addDrink(2000);
+      expect(sounds.chimes, 0);
+      await state.addDrink(500);
+      expect(sounds.played, [AppSound.plip, AppSound.plip]);
+      expect(sounds.chimes, 1);
+    });
+
+    test('drinks once the goal is met play no chime', () async {
+      await state.addDrink(2600);
+      await state.addDrink(250);
+      expect(sounds.chimes, 1);
+    });
+
+    test('with the drink sound off, reaching the goal is silent', () async {
+      await state.updateSettings(state.settings.copyWith(clearDrinkSound: true));
+      await state.addDrink(2500);
+      expect(sounds.chimes, 0);
+    });
+
+    test('a chime that fails to play does not stop the drink being logged', () async {
+      sounds.fail = true;
+      await state.addDrink(2500);
+      expect(state.todayTotalMl, 2500);
+    });
+  });
+
   test('a sound that fails to play does not stop the drink being logged', () async {
     sounds.fail = true;
     final e = await state.addDrink(250);

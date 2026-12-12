@@ -79,6 +79,34 @@ void main() {
     });
   }
 
+  group('party chime', () {
+    late Wav w;
+    setUpAll(() => w = Wav(renderWav(partyChimeName)));
+
+    test('is 44.1 kHz 16-bit mono PCM WAV, short, peaking at -3 dBFS', () {
+      expect(w.format, 1);
+      expect(w.channels, 1);
+      expect(w.rate, 44100);
+      expect(w.bits, 16);
+      expect(w.hasDataChunk, isTrue);
+      expect(w.seconds, inInclusiveRange(0.4, 1.2));
+      expect(w.peak, inInclusiveRange(23196, 23198));
+    });
+
+    test('starts and ends silent', () {
+      expect(w.samples.first, 0);
+      expect(w.samples.last, 0);
+    });
+
+    test('is not one of the drink or reminder sounds', () {
+      expect(soundNames, isNot(contains(partyChimeName)));
+    });
+
+    test('committed asset matches the generator', () {
+      expect(File('assets/sounds/$partyChimeName.wav').readAsBytesSync(), renderWav(partyChimeName));
+    });
+  });
+
   test('an unknown sound name is refused', () {
     expect(() => renderWav('kazoo'), throwsArgumentError);
   });
