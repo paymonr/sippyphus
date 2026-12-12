@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:sippyphus/domain/appearance.dart';
 import 'package:sippyphus/ui/scene/effects.dart';
+import 'package:sippyphus/ui/scene/wave_pool.dart';
 
 const water = Color(0xFF29AEE0), foam = Color(0xFFA8EEF9);
 
@@ -14,20 +15,35 @@ EffectPainter? painterIn(WidgetTester tester) => tester
     .whereType<EffectPainter>()
     .firstOrNull;
 
-Widget layer(int count, {bool reduced = false}) => MediaQuery(
+/// The effects drawn as particles; Wave pool moves the surface itself.
+final particleEffects = WaterEffect.values.where((e) => e != WaterEffect.still && e != WaterEffect.wavePool);
+
+Widget layer(int count, {bool reduced = false, WaterEffect effect = WaterEffect.splash}) => MediaQuery(
     data: MediaQueryData(disableAnimations: reduced),
     child: SizedBox(
         width: 360,
         height: 300,
-        child: EffectLayer(burstCount: count, effect: WaterEffect.splash, surface: 150, water: water, foam: foam)));
+        child: EffectLayer(burstCount: count, effect: effect, surface: 150, water: water, foam: foam)));
 
 void main() {
   test('still makes no particles', () {
     expect(make(WaterEffect.still), isEmpty);
   });
 
-  test('each other effect makes particles that finish within 2.2 s', () {
-    for (final e in WaterEffect.values.where((e) => e != WaterEffect.still)) {
+  test('wave pool makes no particles: it moves the surface itself', () {
+    expect(make(WaterEffect.wavePool), isEmpty);
+  });
+
+  test('each effect runs for its own time: particles 2.2 s, the wave pool until the water is flat', () {
+    for (final e in particleEffects) {
+      expect(effectSeconds(e), 2.2, reason: '$e');
+    }
+    expect(effectSeconds(WaterEffect.wavePool), WavePool.totalSeconds);
+    expect(WavePool.totalSeconds, greaterThan(5));
+  });
+
+  test('each particle effect makes particles that finish within 2.2 s', () {
+    for (final e in particleEffects) {
       final ps = make(e);
       expect(ps, isNotEmpty, reason: '$e');
       for (final p in ps) {
@@ -90,6 +106,14 @@ void main() {
     await tester.pumpWidget(layer(1));
     await tester.pump(const Duration(milliseconds: 100));
     expect(painterIn(tester), isNull);
+  });
+
+  testWidgets('EffectLayer leaves the wave pool to the water', (tester) async {
+    await tester.pumpWidget(layer(0, effect: WaterEffect.wavePool));
+    await tester.pumpWidget(layer(1, effect: WaterEffect.wavePool));
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(painterIn(tester), isNull);
+    expect(tester.binding.hasScheduledFrame, isFalse);
   });
 
   testWidgets('EffectLayer stays still with reduced motion', (tester) async {
