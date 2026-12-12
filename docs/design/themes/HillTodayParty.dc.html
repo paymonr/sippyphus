@@ -1,0 +1,1259 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Sippyphus Today — Hill Party</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&amp;family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+@keyframes sipFishGo{from{left:-30px}to{left:calc(100% + 6px)}}@keyframes sipFishBack{from{left:calc(100% + 6px)}to{left:-30px}}@keyframes sipFishWiggle{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}
+@keyframes sipTwinkle{0%,100%{opacity:1}40%{opacity:.55}52%{opacity:.95}70%{opacity:.8}}
+@keyframes sipFlashOn{0%{transform:scale(.6);opacity:.3}35%{transform:scale(1.45);opacity:1}65%{transform:scale(1.1);opacity:.9}100%{transform:scale(1);opacity:1}}
+@keyframes sipDiscoHue{to{filter:hue-rotate(360deg)}}@keyframes sipDiscoSpin{to{transform:rotate(360deg)}}
+@keyframes sipFacet{0%,72%,100%{opacity:0}84%{opacity:.95}92%{opacity:.25}}
+@keyframes sipSparkle{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.22;transform:scale(.62)}}
+body{margin:0}
+a{color:#A3401E}a:hover{color:#7E2F14}
+button,input{font:inherit}button{cursor:pointer}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid #A3401E;outline-offset:2px}
+@keyframes ght-waveA{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@keyframes ght-waveB{from{transform:translateX(-50%)}to{transform:translateX(0)}}
+@keyframes ght-flagWave{0%,100%{transform:skewY(0deg) scaleX(1)}50%{transform:skewY(-3deg) scaleX(.96)}}
+@keyframes ght-drop{0%{transform:translate(-50%,-250px) scale(1);opacity:1;animation-timing-function:ease-in}82%{transform:translate(-50%,0) scale(1);opacity:1;animation-timing-function:ease-out}100%{transform:translate(-50%,12px) scale(.55,.25);opacity:0}}
+@keyframes ght-plink{0%{transform:translate(-50%,-14px) scale(.6);opacity:0}30%{opacity:1;transform:translate(-50%,0) scale(1)}100%{transform:translate(-50%,0) scale(1.6);opacity:0}}
+@keyframes ght-wl{0%{transform:translate(-50%,0) scale(.4,.2);transform-origin:50% 100%;opacity:0}15%{opacity:1;transform:translate(calc(-50% + var(--dx) * .15),0) scale(1,1);transform-origin:50% 100%}100%{transform:translate(calc(-50% + var(--dx)),0) scale(1.4,.15);transform-origin:50% 100%;opacity:0}}
+@keyframes ght-ring{0%{width:6px;height:2px;opacity:0;transform:translate(-50%,50%)}10%{opacity:1}100%{width:var(--dx);height:var(--rise);opacity:0;transform:translate(-50%,50%)}}
+@keyframes ght-bub{0%{transform:translate(0,0) scale(.5);opacity:0}8%{opacity:1}25%{transform:translate(var(--dx),calc(var(--rise) * .12)) scale(.7)}50%{transform:translate(calc(var(--dx) * -.6),calc(var(--rise) * .33)) scale(.85)}75%{transform:translate(calc(var(--dx) * .5),calc(var(--rise) * .62)) scale(.95)}92%{transform:translate(0,var(--rise)) scale(1.1);opacity:1}100%{transform:translate(0,var(--rise)) scale(1.9);opacity:0}}
+@keyframes ght-crown{0%{transform:translate(-50%,0) scale(.3,0);transform-origin:50% 100%;opacity:1}45%{transform:translate(-50%,0) scale(1,1);transform-origin:50% 100%}75%{transform:translate(-50%,0) scale(1.15,.6);transform-origin:50% 100%;opacity:.9}100%{transform:translate(-50%,0) scale(1.25,0);transform-origin:50% 100%;opacity:0}}
+@keyframes ght-drip{0%{transform:translate(-50%,0) scale(.6);opacity:0;animation-timing-function:cubic-bezier(.3,.6,.6,1)}6%{opacity:1}50%{transform:translate(calc(-50% + var(--dx) * .55),var(--rise)) scale(1);animation-timing-function:cubic-bezier(.4,0,.7,.4)}90%{opacity:1}100%{transform:translate(calc(-50% + var(--dx)),4px) scale(.7);opacity:0}}
+@keyframes ght-jet{0%{transform:translate(-50%,0) scaleY(0);transform-origin:50% 100%}50%{transform:translate(-50%,0) scaleY(1);transform-origin:50% 100%}100%{transform:translate(-50%,0) scaleY(0);transform-origin:50% 100%}}
+@keyframes ght-jdrop{0%{transform:translate(-50%,-26px);opacity:0;animation-timing-function:ease-out}10%{opacity:1}45%{transform:translate(-50%,-46px);animation-timing-function:ease-in}100%{transform:translate(-50%,2px);opacity:0}}
+@keyframes ght-swell{0%{transform:scaleY(0);transform-origin:50% 100%;background-position:0 0,0 9px}28%{transform:scaleY(1);transform-origin:50% 100%}52%{transform:scaleY(.35);transform-origin:50% 100%}72%{transform:scaleY(.65);transform-origin:50% 100%}100%{transform:scaleY(0);transform-origin:50% 100%;background-position:-96px 0,0 9px}}
+@keyframes ght-sheen{0%{opacity:0;transform:translateY(0)}25%{opacity:1}100%{opacity:0;transform:translateY(80px)}}
+@keyframes ght-fizz{0%{opacity:0;transform:translateY(0) scale(.2)}30%{opacity:1;transform:translateY(-8px) scale(1)}100%{opacity:0;transform:translateY(-18px) scale(.4)}}
+@keyframes ght-sheetIn{from{transform:translateY(28px);opacity:0}to{transform:translateY(0);opacity:1}}
+@keyframes sipWander{0%{left:var(--p0);transform:scaleX(var(--s0))}19.5%{transform:scaleX(var(--s0))}20%{left:var(--p1);transform:scaleX(var(--s1))}39.5%{transform:scaleX(var(--s1))}40%{left:var(--p2);transform:scaleX(var(--s2))}59.5%{transform:scaleX(var(--s2))}60%{left:var(--p3);transform:scaleX(var(--s3))}79.5%{transform:scaleX(var(--s3))}80%{left:var(--p4);transform:scaleX(var(--s4))}99.5%{transform:scaleX(var(--s4))}100%{left:var(--p0);transform:scaleX(var(--s0))}}
+@keyframes sipFloatBob{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-1.5px) rotate(3deg)}}
+@keyframes sipKidBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}
+@keyframes sipSwimLap{0%{left:var(--a);transform:scaleX(1)}49.9%{left:calc(var(--b) - 20px);transform:scaleX(1)}50%{left:calc(var(--b) - 20px);transform:scaleX(-1)}100%{left:var(--a);transform:scaleX(-1)}}
+@keyframes sipSwimArm{0%{transform:rotate(-70deg);opacity:1}45%{transform:rotate(65deg);opacity:1}46%,96%{transform:rotate(-70deg);opacity:0}100%{opacity:1}}
+@keyframes sipSwimBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-1.5px)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; position: relative; overflow: hidden; background: #F4EBDD; color: #1F1914; font-family: Inter, system-ui, sans-serif; display: flex; flex-direction: column">
+  <sc-if value="{{partyActive}}" hint-placeholder-val="{{ false }}">
+    <div aria-hidden="true" style="position: absolute; inset: 0; pointer-events: none; z-index: 0; overflow: hidden">
+      <sc-for list="{{screenBeams}}" as="bm" hint-placeholder-count="6">
+        <div style="position: absolute; left: {{bm.cx}}; top: {{bm.cy}}; width: {{bm.w}}; height: {{bm.len}}; margin-left: {{bm.ml}}; transform-origin: 50% 0%; transform: rotate({{bm.rot}}); background: linear-gradient(180deg, {{bm.c0}} 0%, {{bm.c1}} 38%, transparent 100%); clip-path: polygon(44% 0%, 56% 0%, 100% 100%, 0% 100%); opacity: {{bm.op}}; filter: blur(4px)"></div>
+      </sc-for>
+      <sc-for list="{{screenSpots}}" as="sp" hint-placeholder-count="6">
+        <div style="position: absolute; left: {{sp.x}}; top: {{sp.y}}; width: {{sp.sz}}; height: {{sp.sz}}; margin-left: {{sp.off}}; margin-top: {{sp.off}}; border-radius: 50%; background: {{sp.bg}}; opacity: {{sp.op}}; filter: blur(2px)"></div>
+      </sc-for>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{lightsOn}}" hint-placeholder-val="{{ true }}">
+  <div aria-hidden="true" style="flex: none; position: relative; z-index: 6; height: 22px; pointer-events: none">
+    <svg width="390" height="22" viewBox="0 0 390 22" style="position: absolute; left: 0; top: 0; overflow: visible"><path d="M -10 1 Q 60 28 130 1 Q 195 28 260 1 Q 330 28 400 1" fill="none" stroke="{{wire}}" stroke-width="1.3" stroke-linecap="round"></path></svg>
+    <sc-for list="{{bulbs}}" as="b" hint-placeholder-count="15">
+      <div style="position: absolute; left: {{b.x}}; top: {{b.y}}; width: 0; height: 0">
+        <div style="position: absolute; left: -2.5px; top: -1px; width: 5px; height: 4px; border-radius: 1px; background: {{b.socket}}"></div>
+        <div style="position: absolute; left: -3.5px; top: 2.5px; width: 7px; height: 10px; border-radius: 50% 50% 50% 50% / 40% 40% 60% 60%; background: radial-gradient(circle at 42% 34%, {{b.hi}} 0 16%, {{b.c}} 58%); box-shadow: 0 0 5px 1px {{b.glow}}, 0 2px 18px 6px {{b.halo}}; animation: {{b.anim}}"></div>
+      </div>
+    </sc-for>
+  </div>
+  </sc-if>
+
+  <div style="position: relative; z-index: 1; flex: 1 1 auto; padding: 8px 20px 8px; display: flex; flex-direction: column; gap: 8px; min-height: 0">
+    <div style="display: flex; justify-content: space-between; align-items: center; height: 44px">
+      <div style="display: flex; flex-direction: column; gap: 1px">
+        <span style="font-size: 12px; font-weight: 500; letter-spacing: .02em; color: #5C4E42">{{dateLine}}</span>
+        <h1 style="margin: 0; font-family: Fraunces, Georgia, serif; font-weight: 600; font-size: 27px; line-height: 1.08; letter-spacing: -.02em; color: #1F1914">Today</h1>
+      </div>
+      <div style="display: flex; align-items: center; gap: 6px; height: 34px; padding: 0 12px; border-radius: 999px; border: 1px solid #DFB29B; background: #F8E5D7; color: #8A3316; font-size: 13px; font-weight: 600">
+        <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 19l6.5-10 4 5.5 2.5-3 5 7.5z"></path></svg>
+        6-day streak
+      </div>
+    </div>
+
+    <div style="display: flex; flex-direction: column; align-items: center; gap: 2px; text-align: center">
+      <div style="font-family: Fraunces, Georgia, serif; font-weight: 600; font-size: 46px; line-height: .98; letter-spacing: -1.5px; font-variant-numeric: tabular-nums; color: #1F1914">{{totalText}}<span style="font-family: Inter, system-ui, sans-serif; font-size: 17px; font-weight: 500; color: #5C4E42; letter-spacing: 0"> ml</span></div>
+      <div style="display: flex; align-items: center; gap: 8px; font-size: 13px; color: #5C4E42; font-variant-numeric: tabular-nums">
+        <span>Goal {{goalText}}</span>
+        <span aria-hidden="true" style="width: 3px; height: 3px; border-radius: 50%; background: #A38E78"></span>
+        <span style="font-weight: 600; color: #1F1914">{{pctText}}</span>
+      </div>
+      <div style="margin-top: 2px; display: inline-flex; align-items: center; gap: 6px; padding: 3px 12px; border-radius: 999px; background: {{statusBg}}; color: {{statusFg}}; font-size: 13px; font-weight: 600">{{statusLine}}</div>
+    </div>
+
+    <div role="img" aria-label="{{heroLabel}}" style="position: relative; flex: none; width: 390px; height: 228px; margin: 0 -20px; overflow: hidden; background: linear-gradient(180deg, rgba(244,235,221,0) 0%, rgba(235,216,189,.55) 68%, rgba(226,204,172,.75) 100%)">
+      <svg aria-hidden="true" width="390" height="242" viewBox="0 0 390 242" style="position: absolute; left: 0; top: -10px">
+        <circle cx="72" cy="54" r="40" fill="#F2D7BC" opacity=".35"></circle>
+        <circle cx="72" cy="54" r="24" fill="#F1CFAF"></circle>
+        <path d="M0 242 L0 162 C 58 144, 114 146, 168 162 S 254 176, 298 168 L390 152 L390 242 Z" fill="#E8D6BC"></path>
+        <path d="{{hillD}}" fill="#D8BF9B"></path>
+        <path d="{{contourD}}" fill="none" stroke="#C9AD86" stroke-width="1.4" stroke-dasharray="5 5" opacity=".75"></path>
+        <path d="{{ridgeD}}" fill="none" stroke="#B0926E" stroke-width="2.5" stroke-linecap="round"></path>
+        <path d="{{ridgeTrack}}" fill="none" stroke="#A3401E" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="{{ridgeLen}}" stroke-dashoffset="{{ridgeOffset}}" style="transition: stroke-dashoffset 1.2s cubic-bezier(.3,.7,.2,1)"></path>
+        <line x1="348" y1="{{flagBase}}" x2="348" y2="{{flagTop}}" stroke="#3F342C" stroke-width="2.2" stroke-linecap="round"></line>
+        <g style="transform-origin: 348px {{flagTop}}px; animation: {{flagAnim}}">
+          <path d="M348 {{flagTop}} l20 6 -20 6 z" fill="#A3401E"></path>
+        </g>
+        <text x="374" y="{{flagLabelY}}" text-anchor="end" font-family="Inter, system-ui, sans-serif" font-size="12" font-weight="600" fill="#5C4E42">{{goalText}}</text>
+      </svg>
+
+      <sc-if value="{{partyActive}}" hint-placeholder-val="{{ false }}">
+        <div aria-hidden="true" style="position: absolute; inset: 0; pointer-events: none; z-index: 1">
+          <div style="position: absolute; left: 38%; top: {{discoGlowY}}; width: 100px; height: 100px; margin-left: -50px; margin-top: -50px; border-radius: 50%; background: conic-gradient(from 0deg, #FF4D8D, #FFB020, #FFE14D, #3DDC84, #36C5F0, #8B5CF6, #FF4D8D); -webkit-mask-image: radial-gradient(circle, #000 18%, rgba(0,0,0,.55) 40%, transparent 70%); mask-image: radial-gradient(circle, #000 18%, rgba(0,0,0,.55) 40%, transparent 70%); animation: sipDiscoSpin 5s linear infinite; opacity: {{discoGlowOp}}; filter: blur(4px)"></div>
+          <sc-for list="{{hillBeams}}" as="hb" hint-placeholder-count="6">
+            <div style="position: absolute; left: {{hb.cx}}; top: {{hb.cy}}; width: {{hb.w}}; height: {{hb.len}}; margin-left: {{hb.ml}}; transform-origin: 50% 0%; transform: rotate({{hb.rot}}); background: linear-gradient(180deg, {{hb.c0}} 0%, {{hb.c1}} 42%, transparent 100%); clip-path: polygon(42% 0%, 58% 0%, 100% 100%, 0% 100%); opacity: {{hb.op}}; filter: blur(2.5px)"></div>
+          </sc-for>
+          <sc-for list="{{hillSpots}}" as="hs" hint-placeholder-count="6">
+            <div style="position: absolute; left: {{hs.x}}; top: {{hs.y}}; width: {{hs.sz}}; height: {{hs.sz}}; margin-left: {{hs.off}}; margin-top: {{hs.off}}; border-radius: 50%; background: {{hs.bg}}; opacity: {{hs.op}}; filter: blur(1px)"></div>
+          </sc-for>
+        </div>
+      </sc-if>
+
+      <sc-for list="{{ticks}}" as="t" hint-placeholder-count="3">
+        <div aria-hidden="true" style="position: absolute; left: 0; top: -10px; z-index: 2; width: 7px; height: 7px; border-radius: 50%; background: {{t.bg}}; border: 1.5px solid #F4EBDD; box-sizing: border-box; offset-path: path('{{ridgeTrack}}'); offset-distance: {{t.at}}; offset-rotate: 0deg; offset-anchor: 50% 50%; transition: background .4s ease"></div>
+      </sc-for>
+
+      <sc-if value="{{showPusher}}" hint-placeholder-val="{{ true }}">
+        <div aria-hidden="true" style="position: absolute; left: 0; top: -10px; z-index: 2; width: 22px; height: 24px; offset-path: path('{{ridgeTrack}}'); offset-distance: {{pusherDist}}; offset-rotate: auto; offset-anchor: 50% 95%; transition: offset-distance 1.2s cubic-bezier(.3,.7,.2,1)">
+          <svg width="22" height="24" viewBox="0 0 22 24" style="display: block; overflow: visible">
+            <circle cx="13.5" cy="4.5" r="3" fill="#3A312A"></circle>
+            <path d="M12.5 7.5 L9.5 14.5 L5 21 M9.5 14.5 L14 21 M12 9.5 L18.5 10.5 M11.5 11.5 L18 13" fill="none" stroke="#A3401E" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"></path>
+          </svg>
+        </div>
+      </sc-if>
+
+      <div aria-hidden="true" style="position: absolute; left: 0; top: -10px; z-index: 2; width: 34px; height: 34px; offset-path: path('{{track}}'); offset-distance: {{dist}}; offset-rotate: 0deg; offset-anchor: 50% 50%; transition: offset-distance 1.2s cubic-bezier(.3,.7,.2,1); filter: drop-shadow(0 3px 3px rgba(31,25,20,.22))">
+        <div style="width: 34px; height: 34px; transform: rotate({{spin}}); transition: transform 1.2s cubic-bezier(.3,.7,.2,1)">
+          <svg width="34" height="34" viewBox="0 0 34 34">
+            <circle cx="17" cy="17" r="15.5" fill="#7C6E62" stroke="#3A312A" stroke-width="2"></circle>
+            <path d="M17 1.5 A15.5 15.5 0 0 0 4 25 A14 14 0 0 1 17 1.5 Z" fill="#958679" opacity=".55"></path>
+            <path d="M8 12c4 1 6 4 6.5 8M20 7c-1 3 0 5 3 7M19 25c2-2 5-2 7-1" fill="none" stroke="#3A312A" stroke-width="1.6" stroke-linecap="round"></path>
+            <circle cx="11.5" cy="10.5" r="2.8" fill="#A6978A"></circle>
+          </svg>
+        </div>
+      </div>
+
+      <sc-if value="{{partyActive}}" hint-placeholder-val="{{ false }}">
+        <div aria-hidden="true" style="position: absolute; left: 38%; top: 0; width: 0; height: 0; pointer-events: none; z-index: 4">
+          <div style="position: absolute; left: -0.75px; top: 0; width: 1.5px; height: {{discoCord}}; background: linear-gradient(180deg, #5C4E42, #8A97A6)"></div>
+          <div style="position: absolute; left: -32px; top: {{discoTop}}; width: 64px; height: 64px; filter: drop-shadow(0 0 7px rgba(255,77,141,.55)) drop-shadow(0 0 12px rgba(54,197,240,.45))">
+            <svg width="64" height="64" viewBox="0 0 40 40" aria-hidden="true" style="display: block; animation: sipDiscoHue 6s linear infinite">
+              <line x1="20" y1="0" x2="20" y2="5" stroke="#8A97A6" stroke-width="0.8"></line>
+              <rect x="18" y="4.2" width="4" height="2.4" rx="0.6" fill="#8A97A6"></rect>
+              <circle cx="20" cy="21" r="15" fill="#2B1846"></circle>
+              <path d="M20.00 36.00 L20.00 36.00 L15.00 35.10 L14.87 35.10 Z" fill="#900606" stroke="#1A1030" stroke-width="0.35"></path><path d="M20.00 36.00 L20.00 36.00 L15.38 35.10 L15.00 35.10 Z" fill="#A79006" stroke="#1A1030" stroke-width="0.35"></path><path d="M20.00 36.00 L20.00 36.00 L15.99 35.10 L15.38 35.10 Z" fill="#2E9306" stroke="#1A1030" stroke-width="0.35"></path><path d="M20.00 36.00 L20.00 36.00 L16.80 35.10 L15.99 35.10 Z" fill="#05834D" stroke="#1A1030" stroke-width="0.35"></path><path d="M20.00 36.00 L20.00 36.00 L17.77 35.10 L16.80 35.10 Z" fill="#065A99" stroke="#1A1030" stroke-width="0.35"></path><path d="M20.00 36.00 L20.00 36.00 L18.86 35.10 L17.77 35.10 Z" fill="#28057F" stroke="#1A1030" stroke-width="0.35"></path><path d="M20.00 36.00 L20.00 36.00 L20.00 35.10 L18.86 35.10 Z" fill="#7E056D" stroke="#1A1030" stroke-width="0.35"></path><path d="M20.00 36.00 L20.00 36.00 L21.14 35.10 L20.00 35.10 Z" fill="#FFFFFF" stroke="#1A1030" stroke-width="0.35"></path><path d="M20.00 36.00 L20.00 36.00 L22.23 35.10 L21.14 35.10 Z" fill="#AA9307" stroke="#1A1030" stroke-width="0.35"></path><path d="M20.00 36.00 L20.00 36.00 L23.20 35.10 L22.23 35.10 Z" fill="#309A06" stroke="#1A1030" stroke-width="0.35"></path><path d="M20.00 36.00 L20.00 36.00 L24.01 35.10 L23.20 35.10 Z" fill="#FFFFFF" stroke="#1A1030" stroke-width="0.35"></path><path d="M20.00 36.00 L20.00 36.00 L24.62 35.10 L24.01 35.10 Z" fill="#FFFFFF" stroke="#1A1030" stroke-width="0.35"></path><path d="M20.00 36.00 L20.00 36.00 L25.00 35.10 L24.62 35.10 Z" fill="#290583" stroke="#1A1030" stroke-width="0.35"></path><path d="M20.00 36.00 L20.00 36.00 L25.13 35.10 L25.00 35.10 Z" fill="#7B056A" stroke="#1A1030" stroke-width="0.35"></path><path d="M14.87 35.10 L15.00 35.10 L10.60 32.49 L10.36 32.49 Z" fill="#8F3D05" stroke="#1A1030" stroke-width="0.35"></path><path d="M15.00 35.10 L15.38 35.10 L11.31 32.49 L10.60 32.49 Z" fill="#6F9306" stroke="#1A1030" stroke-width="0.35"></path><path d="M15.38 35.10 L15.99 35.10 L12.46 32.49 L11.31 32.49 Z" fill="#069216" stroke="#1A1030" stroke-width="0.35"></path><path d="M15.99 35.10 L16.80 35.10 L13.99 32.49 L12.46 32.49 Z" fill="#06908C" stroke="#1A1030" stroke-width="0.35"></path><path d="M16.80 35.10 L17.77 35.10 L15.82 32.49 L13.99 32.49 Z" fill="#0723AB" stroke="#1A1030" stroke-width="0.35"></path><path d="M17.77 35.10 L18.86 35.10 L17.85 32.49 L15.82 32.49 Z" fill="#7206A3" stroke="#1A1030" stroke-width="0.35"></path><path d="M18.86 35.10 L20.00 35.10 L20.00 32.49 L17.85 32.49 Z" fill="#890542" stroke="#1A1030" stroke-width="0.35"></path><path d="M20.00 35.10 L21.14 35.10 L22.15 32.49 L20.00 32.49 Z" fill="#883A05" stroke="#1A1030" stroke-width="0.35"></path><path d="M21.14 35.10 L22.23 35.10 L24.18 32.49 L22.15 32.49 Z" fill="#789F06" stroke="#1A1030" stroke-width="0.35"></path><path d="M22.23 35.10 L23.20 35.10 L26.01 32.49 L24.18 32.49 Z" fill="#06A318" stroke="#1A1030" stroke-width="0.35"></path><path d="M23.20 35.10 L24.01 35.10 L27.54 32.49 L26.01 32.49 Z" fill="#07A9A4" stroke="#1A1030" stroke-width="0.35"></path><path d="M24.01 35.10 L24.62 35.10 L28.69 32.49 L27.54 32.49 Z" fill="#05197A" stroke="#1A1030" stroke-width="0.35"></path><path d="M24.62 35.10 L25.00 35.10 L29.40 32.49 L28.69 32.49 Z" fill="#7406A6" stroke="#1A1030" stroke-width="0.35"></path><path d="M25.00 35.10 L25.13 35.10 L29.64 32.49 L29.40 32.49 Z" fill="#AA0751" stroke="#1A1030" stroke-width="0.35"></path><path d="M10.36 32.49 L10.60 32.49 L7.34 28.50 L7.01 28.50 Z" fill="#886E05" stroke="#1A1030" stroke-width="0.35"></path><path d="M10.60 32.49 L11.31 32.49 L8.30 28.50 L7.34 28.50 Z" fill="#47C108" stroke="#1A1030" stroke-width="0.35"></path><path d="M11.31 32.49 L12.46 32.49 L9.84 28.50 L8.30 28.50 Z" fill="#07AF5E" stroke="#1A1030" stroke-width="0.35"></path><path d="M12.46 32.49 L13.99 32.49 L11.90 28.50 L9.84 28.50 Z" fill="#0993E4" stroke="#1A1030" stroke-width="0.35"></path><path d="M13.99 32.49 L15.82 32.49 L14.36 28.50 L11.90 28.50 Z" fill="#3107BE" stroke="#1A1030" stroke-width="0.35"></path><path d="M15.82 32.49 L17.85 32.49 L17.11 28.50 L14.36 28.50 Z" fill="#FFFFFF" stroke="#1A1030" stroke-width="0.35"></path><path d="M17.85 32.49 L20.00 32.49 L20.00 28.50 L17.11 28.50 Z" fill="#D10814" stroke="#1A1030" stroke-width="0.35"></path><path d="M20.00 32.49 L22.15 32.49 L22.89 28.50 L20.00 28.50 Z" fill="#B49207" stroke="#1A1030" stroke-width="0.35"></path><path d="M22.15 32.49 L24.18 32.49 L25.64 28.50 L22.89 28.50 Z" fill="#338C05" stroke="#1A1030" stroke-width="0.35"></path><path d="M24.18 32.49 L26.01 32.49 L28.10 28.50 L25.64 28.50 Z" fill="#058044" stroke="#1A1030" stroke-width="0.35"></path><path d="M26.01 32.49 L27.54 32.49 L30.16 28.50 L28.10 28.50 Z" fill="#055280" stroke="#1A1030" stroke-width="0.35"></path><path d="M27.54 32.49 L28.69 32.49 L31.70 28.50 L30.16 28.50 Z" fill="#220584" stroke="#1A1030" stroke-width="0.35"></path><path d="M28.69 32.49 L29.40 32.49 L32.66 28.50 L31.70 28.50 Z" fill="#A9079B" stroke="#1A1030" stroke-width="0.35"></path><path d="M29.40 32.49 L29.64 32.49 L32.99 28.50 L32.66 28.50 Z" fill="#89050D" stroke="#1A1030" stroke-width="0.35"></path><path d="M7.01 28.50 L7.34 28.50 L5.60 23.60 L5.23 23.60 Z" fill="#A1C808" stroke="#1A1030" stroke-width="0.35"></path><path d="M7.34 28.50 L8.30 28.50 L6.69 23.60 L5.60 23.60 Z" fill="#17F524" stroke="#1A1030" stroke-width="0.35"></path><path d="M8.30 28.50 L9.84 28.50 L8.45 23.60 L6.69 23.60 Z" fill="#0AF1DD" stroke="#1A1030" stroke-width="0.35"></path><path d="M9.84 28.50 L11.90 28.50 L10.79 23.60 L8.45 23.60 Z" fill="#194BF5" stroke="#1A1030" stroke-width="0.35"></path><path d="M11.90 28.50 L14.36 28.50 L13.59 23.60 L10.79 23.60 Z" fill="#B038F6" stroke="#1A1030" stroke-width="0.35"></path><path d="M14.36 28.50 L17.11 28.50 L16.71 23.60 L13.59 23.60 Z" fill="#F51C8C" stroke="#1A1030" stroke-width="0.35"></path><path d="M17.11 28.50 L20.00 28.50 L20.00 23.60 L16.71 23.60 Z" fill="#EF5809" stroke="#1A1030" stroke-width="0.35"></path><path d="M20.00 28.50 L22.89 28.50 L23.29 23.60 L20.00 23.60 Z" fill="#B7E209" stroke="#1A1030" stroke-width="0.35"></path><path d="M22.89 28.50 L25.64 28.50 L26.41 23.60 L23.29 23.60 Z" fill="#08CD13" stroke="#1A1030" stroke-width="0.35"></path><path d="M25.64 28.50 L28.10 28.50 L29.21 23.60 L26.41 23.60 Z" fill="#08C9B8" stroke="#1A1030" stroke-width="0.35"></path><path d="M28.10 28.50 L30.16 28.50 L31.55 23.60 L29.21 23.60 Z" fill="#062796" stroke="#1A1030" stroke-width="0.35"></path><path d="M30.16 28.50 L31.70 28.50 L33.31 23.60 L31.55 23.60 Z" fill="#540583" stroke="#1A1030" stroke-width="0.35"></path><path d="M31.70 28.50 L32.66 28.50 L34.40 23.60 L33.31 23.60 Z" fill="#A60659" stroke="#1A1030" stroke-width="0.35"></path><path d="M32.66 28.50 L32.99 28.50 L34.77 23.60 L34.40 23.60 Z" fill="#863105" stroke="#1A1030" stroke-width="0.35"></path><path d="M5.23 23.60 L5.60 23.60 L5.60 18.40 L5.23 18.40 Z" fill="#7AF627" stroke="#1A1030" stroke-width="0.35"></path><path d="M5.60 23.60 L6.69 23.60 L6.69 18.40 L5.60 18.40 Z" fill="#29F687" stroke="#1A1030" stroke-width="0.35"></path><path d="M6.69 23.60 L8.45 23.60 L8.45 18.40 L6.69 18.40 Z" fill="#60C8F8" stroke="#1A1030" stroke-width="0.35"></path><path d="M8.45 23.60 L10.79 23.60 L10.79 18.40 L8.45 18.40 Z" fill="#7357F8" stroke="#1A1030" stroke-width="0.35"></path><path d="M10.79 23.60 L13.59 23.60 L13.59 18.40 L10.79 18.40 Z" fill="#F749F2" stroke="#1A1030" stroke-width="0.35"></path><path d="M13.59 23.60 L16.71 23.60 L16.71 18.40 L13.59 18.40 Z" fill="#F74D61" stroke="#1A1030" stroke-width="0.35"></path><path d="M16.71 23.60 L20.00 23.60 L20.00 18.40 L16.71 18.40 Z" fill="#F7C840" stroke="#1A1030" stroke-width="0.35"></path><path d="M20.00 23.60 L23.29 23.60 L23.29 18.40 L20.00 18.40 Z" fill="#86F63B" stroke="#1A1030" stroke-width="0.35"></path><path d="M23.29 23.60 L26.41 23.60 L26.41 18.40 L23.29 18.40 Z" fill="#0AF374" stroke="#1A1030" stroke-width="0.35"></path><path d="M26.41 23.60 L29.21 23.60 L29.21 18.40 L26.41 18.40 Z" fill="#088ECB" stroke="#1A1030" stroke-width="0.35"></path><path d="M29.21 23.60 L31.55 23.60 L31.55 18.40 L29.21 18.40 Z" fill="#2607BC" stroke="#1A1030" stroke-width="0.35"></path><path d="M31.55 23.60 L33.31 23.60 L33.31 18.40 L31.55 18.40 Z" fill="#980694" stroke="#1A1030" stroke-width="0.35"></path><path d="M33.31 23.60 L34.40 23.60 L34.40 18.40 L33.31 18.40 Z" fill="#A70619" stroke="#1A1030" stroke-width="0.35"></path><path d="M34.40 23.60 L34.77 23.60 L34.77 18.40 L34.40 18.40 Z" fill="#7B5C05" stroke="#1A1030" stroke-width="0.35"></path><path d="M5.23 18.40 L5.60 18.40 L7.34 13.50 L7.01 13.50 Z" fill="#3BF63B" stroke="#1A1030" stroke-width="0.35"></path><path d="M5.60 18.40 L6.69 18.40 L8.30 13.50 L7.34 13.50 Z" fill="#49F7DE" stroke="#1A1030" stroke-width="0.35"></path><path d="M6.69 18.40 L8.45 18.40 L9.84 13.50 L8.30 13.50 Z" fill="#7198F9" stroke="#1A1030" stroke-width="0.35"></path><path d="M8.45 18.40 L10.79 18.40 L11.90 13.50 L9.84 13.50 Z" fill="#BF73F9" stroke="#1A1030" stroke-width="0.35"></path><path d="M10.79 18.40 L13.59 18.40 L14.36 13.50 L11.90 13.50 Z" fill="#FA95CF" stroke="#1A1030" stroke-width="0.35"></path><path d="M13.59 18.40 L16.71 18.40 L17.11 13.50 L14.36 13.50 Z" fill="#F9A482" stroke="#1A1030" stroke-width="0.35"></path><path d="M16.71 18.40 L20.00 18.40 L20.00 13.50 L17.11 13.50 Z" fill="#FFFFFF" stroke="#1A1030" stroke-width="0.35"></path><path d="M20.00 18.40 L23.29 18.40 L22.89 13.50 L20.00 13.50 Z" fill="#3FF73F" stroke="#1A1030" stroke-width="0.35"></path><path d="M23.29 18.40 L26.41 18.40 L25.64 13.50 L22.89 13.50 Z" fill="#45F7DD" stroke="#1A1030" stroke-width="0.35"></path><path d="M26.41 18.40 L29.21 18.40 L28.10 13.50 L25.64 13.50 Z" fill="#094BEE" stroke="#1A1030" stroke-width="0.35"></path><path d="M29.21 18.40 L31.55 18.40 L30.16 13.50 L28.10 13.50 Z" fill="#8409E0" stroke="#1A1030" stroke-width="0.35"></path><path d="M31.55 18.40 L33.31 18.40 L31.70 13.50 L30.16 13.50 Z" fill="#B10768" stroke="#1A1030" stroke-width="0.35"></path><path d="M33.31 18.40 L34.40 18.40 L32.66 13.50 L31.70 13.50 Z" fill="#7F2805" stroke="#1A1030" stroke-width="0.35"></path><path d="M34.40 18.40 L34.77 18.40 L32.99 13.50 L32.66 13.50 Z" fill="#889E06" stroke="#1A1030" stroke-width="0.35"></path><path d="M7.01 13.50 L7.34 13.50 L10.60 9.51 L10.36 9.51 Z" fill="#5AF899" stroke="#1A1030" stroke-width="0.35"></path><path d="M7.34 13.50 L8.30 13.50 L11.31 9.51 L10.60 9.51 Z" fill="#73D6F9" stroke="#1A1030" stroke-width="0.35"></path><path d="M8.30 13.50 L9.84 13.50 L12.46 9.51 L11.31 9.51 Z" fill="#7D6EF8" stroke="#1A1030" stroke-width="0.35"></path><path d="M9.84 13.50 L11.90 13.50 L13.99 9.51 L12.46 9.51 Z" fill="#F793FA" stroke="#1A1030" stroke-width="0.35"></path><path d="M11.90 13.50 L14.36 13.50 L15.82 9.51 L13.99 9.51 Z" fill="#F97E93" stroke="#1A1030" stroke-width="0.35"></path><path d="M14.36 13.50 L17.11 13.50 L17.85 9.51 L15.82 9.51 Z" fill="#FAD990" stroke="#1A1030" stroke-width="0.35"></path><path d="M17.11 13.50 L20.00 13.50 L20.00 9.51 L17.85 9.51 Z" fill="#B4F97A" stroke="#1A1030" stroke-width="0.35"></path><path d="M20.00 13.50 L22.89 13.50 L22.15 9.51 L20.00 9.51 Z" fill="#67F8A1" stroke="#1A1030" stroke-width="0.35"></path><path d="M22.89 13.50 L25.64 13.50 L24.18 9.51 L22.15 9.51 Z" fill="#38C5F6" stroke="#1A1030" stroke-width="0.35"></path><path d="M25.64 13.50 L28.10 13.50 L26.01 9.51 L24.18 9.51 Z" fill="#5D49F7" stroke="#1A1030" stroke-width="0.35"></path><path d="M28.10 13.50 L30.16 13.50 L27.54 9.51 L26.01 9.51 Z" fill="#EF1FF5" stroke="#1A1030" stroke-width="0.35"></path><path d="M30.16 13.50 L31.70 13.50 L28.69 9.51 L27.54 9.51 Z" fill="#EA0930" stroke="#1A1030" stroke-width="0.35"></path><path d="M31.70 13.50 L32.66 13.50 L29.40 9.51 L28.69 9.51 Z" fill="#BD8407" stroke="#1A1030" stroke-width="0.35"></path><path d="M32.66 13.50 L32.99 13.50 L29.64 9.51 L29.40 9.51 Z" fill="#448E05" stroke="#1A1030" stroke-width="0.35"></path><path d="M10.36 9.51 L10.60 9.51 L15.00 6.90 L14.87 6.90 Z" fill="#34F6CF" stroke="#1A1030" stroke-width="0.35"></path><path d="M10.60 9.51 L11.31 9.51 L15.38 6.90 L15.00 6.90 Z" fill="#588FF8" stroke="#1A1030" stroke-width="0.35"></path><path d="M11.31 9.51 L12.46 9.51 L15.99 6.90 L15.38 6.90 Z" fill="#B56DF8" stroke="#1A1030" stroke-width="0.35"></path><path d="M12.46 9.51 L13.99 9.51 L16.80 6.90 L15.99 6.90 Z" fill="#F970C6" stroke="#1A1030" stroke-width="0.35"></path><path d="M13.99 9.51 L15.82 9.51 L17.77 6.90 L16.80 6.90 Z" fill="#FFFFFF" stroke="#1A1030" stroke-width="0.35"></path><path d="M15.82 9.51 L17.85 9.51 L18.86 6.90 L17.77 6.90 Z" fill="#EBF860" stroke="#1A1030" stroke-width="0.35"></path><path d="M17.85 9.51 L20.00 9.51 L20.00 6.90 L18.86 6.90 Z" fill="#5EF754" stroke="#1A1030" stroke-width="0.35"></path><path d="M20.00 9.51 L22.15 9.51 L21.14 6.90 L20.00 6.90 Z" fill="#6CF8DC" stroke="#1A1030" stroke-width="0.35"></path><path d="M22.15 9.51 L24.18 9.51 L22.23 6.90 L21.14 6.90 Z" fill="#4683F7" stroke="#1A1030" stroke-width="0.35"></path><path d="M24.18 9.51 L26.01 9.51 L23.20 6.90 L22.23 6.90 Z" fill="#952FF6" stroke="#1A1030" stroke-width="0.35"></path><path d="M26.01 9.51 L27.54 9.51 L24.01 6.90 L23.20 6.90 Z" fill="#F515A2" stroke="#1A1030" stroke-width="0.35"></path><path d="M27.54 9.51 L28.69 9.51 L24.62 6.90 L24.01 6.90 Z" fill="#F5501F" stroke="#1A1030" stroke-width="0.35"></path><path d="M28.69 9.51 L29.40 9.51 L25.00 6.90 L24.62 6.90 Z" fill="#E1F40E" stroke="#1A1030" stroke-width="0.35"></path><path d="M29.40 9.51 L29.64 9.51 L25.13 6.90 L25.00 6.90 Z" fill="#14D708" stroke="#1A1030" stroke-width="0.35"></path><path d="M14.87 6.90 L15.00 6.90 L20.00 6.00 L20.00 6.00 Z" fill="#21CBF5" stroke="#1A1030" stroke-width="0.35"></path><path d="M15.00 6.90 L15.38 6.90 L20.00 6.00 L20.00 6.00 Z" fill="#5349F7" stroke="#1A1030" stroke-width="0.35"></path><path d="M15.38 6.90 L15.99 6.90 L20.00 6.00 L20.00 6.00 Z" fill="#E846F7" stroke="#1A1030" stroke-width="0.35"></path><path d="M15.99 6.90 L16.80 6.90 L20.00 6.00 L20.00 6.00 Z" fill="#F63360" stroke="#1A1030" stroke-width="0.35"></path><path d="M16.80 6.90 L17.77 6.90 L20.00 6.00 L20.00 6.00 Z" fill="#F6B13D" stroke="#1A1030" stroke-width="0.35"></path><path d="M17.77 6.90 L18.86 6.90 L20.00 6.00 L20.00 6.00 Z" fill="#96F630" stroke="#1A1030" stroke-width="0.35"></path><path d="M18.86 6.90 L20.00 6.90 L20.00 6.00 L20.00 6.00 Z" fill="#42F780" stroke="#1A1030" stroke-width="0.35"></path><path d="M20.00 6.90 L21.14 6.90 L20.00 6.00 L20.00 6.00 Z" fill="#2FCEF6" stroke="#1A1030" stroke-width="0.35"></path><path d="M21.14 6.90 L22.23 6.90 L20.00 6.00 L20.00 6.00 Z" fill="#544AF7" stroke="#1A1030" stroke-width="0.35"></path><path d="M22.23 6.90 L23.20 6.90 L20.00 6.00 L20.00 6.00 Z" fill="#FFFFFF" stroke="#1A1030" stroke-width="0.35"></path><path d="M23.20 6.90 L24.01 6.90 L20.00 6.00 L20.00 6.00 Z" fill="#FFFFFF" stroke="#1A1030" stroke-width="0.35"></path><path d="M24.01 6.90 L24.62 6.90 L20.00 6.00 L20.00 6.00 Z" fill="#F6AA29" stroke="#1A1030" stroke-width="0.35"></path><path d="M24.62 6.90 L25.00 6.90 L20.00 6.00 L20.00 6.00 Z" fill="#85F40E" stroke="#1A1030" stroke-width="0.35"></path><path d="M25.00 6.90 L25.13 6.90 L20.00 6.00 L20.00 6.00 Z" fill="#09E454" stroke="#1A1030" stroke-width="0.35"></path>
+              <path d="M12.46 32.49 L13.99 32.49 L11.90 28.50 L9.84 28.50 Z" fill="#FFFFFF" opacity="0" style="animation: {{discoF1}}"></path>
+              <path d="M11.90 28.50 L14.36 28.50 L13.59 23.60 L10.79 23.60 Z" fill="#FFFFFF" opacity="0" style="animation: {{discoF2}}"></path>
+              <path d="M20.00 28.50 L22.89 28.50 L23.29 23.60 L20.00 23.60 Z" fill="#FFFFFF" opacity="0" style="animation: {{discoF3}}"></path>
+              <path d="M8.45 23.60 L10.79 23.60 L10.79 18.40 L8.45 18.40 Z" fill="#FFFFFF" opacity="0" style="animation: {{discoF4}}"></path>
+              <path d="M20.00 23.60 L23.29 23.60 L23.29 18.40 L20.00 18.40 Z" fill="#FFFFFF" opacity="0" style="animation: {{discoF5}}"></path>
+              <path d="M13.59 18.40 L16.71 18.40 L17.11 13.50 L14.36 13.50 Z" fill="#FFFFFF" opacity="0" style="animation: {{discoF6}}"></path>
+              <path d="M26.41 18.40 L29.21 18.40 L28.10 13.50 L25.64 13.50 Z" fill="#FFFFFF" opacity="0" style="animation: {{discoF7}}"></path>
+              <path d="M22.89 13.50 L25.64 13.50 L24.18 9.51 L22.15 9.51 Z" fill="#FFFFFF" opacity="0" style="animation: {{discoF8}}"></path>
+              <circle cx="20" cy="21" r="15" fill="none" stroke="#1B2A3A" stroke-width="0.8"></circle>
+              <path d="M13.5 13.2 l0.9 2.3 l2.3 0.9 l-2.3 0.9 l-0.9 2.3 l-0.9 -2.3 l-2.3 -0.9 l2.3 -0.9 Z" fill="#FFFFFF" style="transform-origin: 13.5px 16.4px; animation: {{discoSp1}}"></path>
+              <path d="M26.5 25 l0.6 1.5 l1.5 0.6 l-1.5 0.6 l-0.6 1.5 l-0.6 -1.5 l-1.5 -0.6 l1.5 -0.6 Z" fill="#FFFFFF" opacity="0.9" style="transform-origin: 26.5px 27.1px; animation: {{discoSp2}}"></path>
+            </svg>
+          </div>
+        </div>
+      </sc-if>
+
+      <div aria-hidden="true" style="position: absolute; left: 0; right: 0; bottom: 0; height: 34px; z-index: 3; background: linear-gradient(180deg, #2B6CB0 0%, #215791 100%)"></div>
+      <div aria-hidden="true" style="position: absolute; left: 0; right: 0; bottom: 0; height: 34px; overflow: hidden; pointer-events: none; z-index: 3;">
+        <sc-for list="{{fishList}}" as="fh" hint-placeholder-count="0">
+          <div style="position: absolute; left: 0; top: {{fh.top}}; animation: {{fh.swim}}">
+            <div style="animation: sipFishWiggle {{fh.wig}} ease-in-out infinite">
+              <svg width="{{fh.w}}" height="{{fh.h}}" viewBox="0 0 24 12" style="display: block; opacity: {{fh.op}}; transform: {{fh.flip}}"><path d="M2 6 L7 2.5 L7 9.5 Z" fill="{{fh.tail}}"></path><ellipse cx="14" cy="6" rx="7.5" ry="4" fill="{{fh.body}}"></ellipse><circle cx="18" cy="5.2" r="1" fill="#062D4F"></circle></svg>
+            </div>
+          </div>
+        </sc-for>
+      </div>
+      <div aria-hidden="true" style="position: absolute; left: 0; bottom: 34px; width: 780px; height: 14px; margin-bottom: -1px; z-index: 3; animation: {{waveB}}">
+        <svg width="780" height="14" viewBox="0 0 780 14" preserveAspectRatio="none"><path d="{{waveBackD}}" fill="#6FA4DA" opacity=".62"></path></svg>
+      </div>
+      <div aria-hidden="true" style="position: absolute; left: 0; bottom: 34px; width: 780px; height: 12px; margin-bottom: -1px; z-index: 3; animation: {{waveA}}">
+        <svg width="780" height="12" viewBox="0 0 780 12" preserveAspectRatio="none"><path d="{{waveFrontD}}" fill="#2B6CB0"></path></svg>
+      </div>
+
+      <sc-if value="{{partyIdle}}" hint-placeholder-val="{{ true }}">
+      <div aria-hidden="true" style="position: absolute; left: 0; right: 0; bottom: 34px; height: 0; z-index: 5; pointer-events: none; --a: 4%; --b: 96%">
+        <sc-for list="{{swimmers}}" as="w" hint-placeholder-count="0">
+          <div style="position: absolute; bottom: 0; animation: sipSwimLap {{w.lap}} linear {{w.delay}} infinite">
+            <div style="animation: sipSwimBob {{w.bob}} ease-in-out infinite">
+              <svg width="20" height="12" viewBox="0 0 20 12" style="display: block; overflow: visible">
+                <path d="M1 8.6 Q4 6.6 7 8.6 T13 8.6" fill="none" stroke="rgba(255,255,255,.8)" stroke-width="1.3" stroke-linecap="round"></path>
+                <g style="transform-origin: 12px 8px; animation: sipSwimArm {{w.stroke}} linear {{w.armA}} infinite"><path d="M12 8 L12 2.6" stroke="{{w.skin}}" stroke-width="1.8" stroke-linecap="round"></path></g>
+                <g style="transform-origin: 12px 8px; animation: sipSwimArm {{w.stroke}} linear {{w.armB}} infinite"><path d="M12 8 L12 2.6" stroke="{{w.skin}}" stroke-width="1.8" stroke-linecap="round"></path></g>
+                <circle cx="15.5" cy="7.6" r="2.7" fill="{{w.skin}}"></circle>
+                <path d="M12.8 7.4 A2.7 2.7 0 0 1 18.2 7.4 Z" fill="{{w.cap}}"></path>
+              </svg>
+            </div>
+          </div>
+        </sc-for>
+        <sc-for list="{{floaters}}" as="f" hint-placeholder-count="0">
+          <div style="position: absolute; bottom: {{f.sink}}; --p0: {{f.p0}}; --p1: {{f.p1}}; --p2: {{f.p2}}; --p3: {{f.p3}}; --p4: {{f.p4}}; --s0: {{f.s0}}; --s1: {{f.s1}}; --s2: {{f.s2}}; --s3: {{f.s3}}; --s4: {{f.s4}}; animation: sipWander {{f.dur}} ease-in-out {{f.delay}} infinite">
+            <div style="animation: {{f.bobAnim}} {{f.bob}} ease-in-out infinite">
+              <sc-if value="{{f.isTube}}" hint-placeholder-val="{{ false }}">
+                <svg width="45" height="30" viewBox="0 0 28 19" style="display: block; overflow: visible">
+                  <path d="M18 12.5 L25.5 9.6 M18.6 13.4 L26.2 11.6" stroke="{{f.skin}}" stroke-width="1.9" stroke-linecap="round"></path>
+                  <ellipse cx="14" cy="14" rx="11" ry="4.6" fill="{{f.ring}}"></ellipse>
+                  <path d="M4 12.6 Q14 8.6 24 12.6" fill="none" stroke="rgba(255,255,255,.7)" stroke-width="1.1" stroke-linecap="round"></path>
+                  <ellipse cx="14" cy="13.4" rx="5.6" ry="2" fill="rgba(0,0,0,.25)"></ellipse>
+                  <rect x="10.4" y="6.6" width="6" height="7.4" rx="2.6" fill="{{f.suit}}" transform="rotate(-14 13 10)"></rect>
+                  <path d="M10.8 8.4 Q6.5 9.8 4.6 12.2 M16 8.4 Q20 9.6 22.6 11.8" fill="none" stroke="{{f.skin}}" stroke-width="1.7" stroke-linecap="round"></path>
+                  <circle cx="12.2" cy="4.6" r="2.7" fill="{{f.skin}}"></circle>
+                  <path d="M9.5 4 A2.7 2.7 0 0 1 14.9 4 Z" fill="{{f.hair}}"></path>
+                  <rect x="10.6" y="3.8" width="3.4" height="1.1" rx=".5" fill="{{f.shades}}"></rect>
+                  <rect x="0" y="14.6" width="28" height="6" fill="#2B6CB0" opacity=".6"></rect>
+                </svg>
+              </sc-if>
+              <sc-if value="{{f.isLounger}}" hint-placeholder-val="{{ false }}">
+                <svg width="62" height="21" viewBox="0 0 40 13" style="display: block; overflow: visible">
+                  <rect x="2" y="7.2" width="34" height="4.4" rx="2.2" fill="{{f.mat}}"></rect>
+                  <path d="M4 8 H34" stroke="rgba(255,255,255,.55)" stroke-width="1" stroke-linecap="round"></path>
+                  <rect x="29.5" y="5.6" width="6.5" height="3" rx="1.5" fill="rgba(255,255,255,.6)"></rect>
+                  <path d="M13 6.4 L4.5 6.8 M13 7.1 L5 7.6" stroke="{{f.skin}}" stroke-width="1.8" stroke-linecap="round"></path>
+                  <rect x="12" y="4.6" width="18" height="3.2" rx="1.6" fill="{{f.suit}}"></rect>
+                  <path d="M29.5 4.6 Q31 1.2 33.6 2.4" fill="none" stroke="{{f.skin}}" stroke-width="1.6" stroke-linecap="round"></path>
+                  <circle cx="32.6" cy="4.4" r="2.4" fill="{{f.skin}}"></circle>
+                  <path d="M30.2 4 A2.4 2.4 0 0 1 35 4 Z" fill="{{f.hair}}"></path>
+                  <rect x="31.4" y="3.6" width="3" height="1" rx=".5" fill="{{f.shades}}"></rect>
+                  <rect x="0" y="10.8" width="40" height="4" fill="#2B6CB0" opacity=".6"></rect>
+                </svg>
+              </sc-if>
+              <sc-if value="{{f.isKid}}" hint-placeholder-val="{{ false }}">
+                <svg width="32" height="24" viewBox="0 0 20 15" style="display: block; overflow: visible">
+                  <path d="M3 10.6 H17" stroke="{{f.skin}}" stroke-width="2" stroke-linecap="round"></path>
+                  <rect x="1.4" y="8" width="4.6" height="5.4" rx="2.2" fill="{{f.arm}}"></rect>
+                  <rect x="14" y="8" width="4.6" height="5.4" rx="2.2" fill="{{f.arm}}"></rect>
+                  <path d="M2 9.6 H5.4 M14.6 9.6 H18" stroke="rgba(255,255,255,.75)" stroke-width=".9" stroke-linecap="round"></path>
+                  <circle cx="10" cy="6.4" r="3" fill="{{f.skin}}"></circle>
+                  <path d="M7 5.6 A3 3 0 0 1 13 5.6 Z" fill="{{f.hair}}"></path>
+                  <rect x="0" y="11.4" width="20" height="5" fill="#2B6CB0" opacity=".6"></rect>
+                </svg>
+              </sc-if>
+            </div>
+          </div>
+        </sc-for>
+      </div>
+      </sc-if>
+
+      <sc-if value="{{partyActive}}" hint-placeholder-val="{{ false }}">
+      <div aria-hidden="true" style="position: absolute; inset: 0; pointer-events: none; z-index: 5">
+        <sc-for list="{{partyPeople}}" as="p" hint-placeholder-count="5">
+          <div style="position: absolute; left: {{p.x}}; bottom: {{p.y}}; transform: translateX(-50%) scaleX({{p.flip}}) rotate({{p.tilt}})">
+            <sc-if value="{{p.showPusherJump}}" hint-placeholder-val="{{ false }}">
+              <svg width="26" height="26" viewBox="0 0 22 22" style="display: block; overflow: visible">
+                <circle cx="11" cy="4.5" r="3" fill="#3A312A"></circle>
+                <path d="M11 7.5 L11 14 M11 9.5 L5 5.5 M11 9.5 L17 5.5 M11 14 L7 20 M11 14 L15 20" fill="none" stroke="#A3401E" stroke-width="2.2" stroke-linecap="round"></path>
+              </svg>
+            </sc-if>
+            <sc-if value="{{p.showSwimmer}}" hint-placeholder-val="{{ false }}">
+              <svg width="30" height="21" viewBox="0 0 20 14" style="display: block; overflow: visible">
+                <path d="M4 9 L12 7 L16 11" fill="none" stroke="{{p.skin}}" stroke-width="2" stroke-linecap="round"></path>
+                <circle cx="13" cy="4.5" r="2.7" fill="{{p.skin}}"></circle>
+                <path d="M10.3 4.2 A2.7 2.7 0 0 1 15.7 4.2 Z" fill="{{p.cap}}"></path>
+              </svg>
+            </sc-if>
+            <sc-if value="{{p.isTube}}" hint-placeholder-val="{{ false }}">
+              <svg width="45" height="30" viewBox="0 0 28 19" style="display: block; overflow: visible">
+                <ellipse cx="14" cy="14" rx="11" ry="4.6" fill="{{p.ring}}" stroke="#3A312A" stroke-width="1"></ellipse>
+                <path d="M4 12.6 Q14 8.6 24 12.6" fill="none" stroke="rgba(255,255,255,.7)" stroke-width="1" stroke-linecap="round"></path>
+                <ellipse cx="14" cy="13.4" rx="5.2" ry="1.8" fill="rgba(0,0,0,.22)"></ellipse>
+                <rect x="10.4" y="6.6" width="6" height="7.4" rx="2.6" fill="{{p.suit}}" transform="rotate(-14 13 10)"></rect>
+                <circle cx="12.2" cy="4.6" r="2.7" fill="{{p.skin}}"></circle>
+                <path d="M9.5 4 A2.7 2.7 0 0 1 14.9 4 Z" fill="{{p.hair}}"></path>
+              </svg>
+            </sc-if>
+            <sc-if value="{{p.isLounger}}" hint-placeholder-val="{{ false }}">
+              <svg width="58" height="21" viewBox="0 0 40 13" style="display: block; overflow: visible">
+                <rect x="2" y="7.2" width="34" height="4.4" rx="2.2" fill="{{p.mat}}" stroke="#3A312A" stroke-width="1"></rect>
+                <rect x="29.5" y="5.6" width="6.5" height="3" rx="1.5" fill="rgba(255,255,255,.65)"></rect>
+                <rect x="12" y="4.6" width="18" height="3.2" rx="1.6" fill="{{p.suit}}"></rect>
+                <circle cx="32.6" cy="4.4" r="2.4" fill="{{p.skin}}"></circle>
+                <path d="M30.2 4 A2.4 2.4 0 0 1 35 4 Z" fill="{{p.hair}}"></path>
+              </svg>
+            </sc-if>
+            <sc-if value="{{p.isDuck}}" hint-placeholder-val="{{ false }}">
+              <svg width="51" height="35" viewBox="0 0 32 22" style="display: block; overflow: visible">
+                <path d="M6 16 Q6 10 15 11 Q23 11 25 15 Q26 19 15 19 Q6 19 6 16 Z" fill="{{p.toy}}" stroke="#3A312A" stroke-width="1"></path>
+                <path d="M4 13 L8 14 L6 16 Z" fill="{{p.toy}}"></path>
+                <circle cx="23.5" cy="9.5" r="4.2" fill="{{p.toy}}" stroke="#3A312A" stroke-width="1"></circle>
+                <path d="M27.3 8.8 L31 10 L27.3 11.4 Z" fill="#C8553D"></path>
+                <circle cx="24.8" cy="8.6" r=".8" fill="#1F1914"></circle>
+                <rect x="12" y="7.5" width="5.2" height="6" rx="2.2" fill="{{p.suit}}"></rect>
+                <circle cx="14.6" cy="5.2" r="2.5" fill="{{p.skin}}"></circle>
+                <path d="M12.1 4.6 A2.5 2.5 0 0 1 17.1 4.6 Z" fill="{{p.hair}}"></path>
+              </svg>
+            </sc-if>
+            <sc-if value="{{p.isWhale}}" hint-placeholder-val="{{ false }}">
+              <svg width="54" height="34" viewBox="0 0 34 21" style="display: block; overflow: visible">
+                <path d="M7 15 C7 9 14 8 22 9 C27 9.5 29 12.5 29 15 C29 18 23 19 16 19 C10 19 7 17.5 7 15 Z" fill="{{p.toy}}" stroke="#3A312A" stroke-width="1"></path>
+                <path d="M8 14 L2.5 10.5 L4.5 15 L2 18 L8 16 Z" fill="{{p.toy}}" stroke="#3A312A" stroke-width=".9"></path>
+                <circle cx="24.8" cy="13.2" r=".9" fill="#1F1914"></circle>
+                <path d="M23.5 8.5 Q23 5.5 21 5.2 M24.2 8.5 Q25.2 5.5 27 5.6" fill="none" stroke="#6FA4DA" stroke-width="1.1" stroke-linecap="round"></path>
+                <rect x="13" y="6.2" width="5.2" height="5.8" rx="2.2" fill="{{p.suit}}"></rect>
+                <circle cx="15.6" cy="4.2" r="2.5" fill="{{p.skin}}"></circle>
+                <path d="M13.1 3.7 A2.5 2.5 0 0 1 18.1 3.7 Z" fill="{{p.hair}}"></path>
+              </svg>
+            </sc-if>
+            <sc-if value="{{p.isDoughnut}}" hint-placeholder-val="{{ false }}">
+              <svg width="48" height="32" viewBox="0 0 30 20" style="display: block; overflow: visible">
+                <ellipse cx="15" cy="14.2" rx="12" ry="4.8" fill="#DFB07A" stroke="#3A312A" stroke-width="1"></ellipse>
+                <path d="M4.2 13.5 C5 10 10 9.4 15 9.4 C20 9.4 25 10 25.8 13.5 C24 14.8 21.5 13.8 19.5 14.8 C17.5 15.6 12.5 15.6 10.5 14.8 C8.5 13.8 6 14.8 4.2 13.5 Z" fill="#E38295"></path>
+                <ellipse cx="15" cy="13.2" rx="5.2" ry="1.9" fill="rgba(31,25,20,.28)"></ellipse>
+                <path d="M7.5 12 L9.2 11.4 M10.5 15 L12.2 14.6 M19 15 L20.8 14.4 M22 12.2 L23.6 12.8" stroke-width="1.2" stroke-linecap="round" stroke="#F4D35E"></path>
+                <path d="M8.5 13.8 L10 13.3 M20.6 11.4 L22.2 11" stroke-width="1.2" stroke-linecap="round" stroke="#4D8B7A"></path>
+                <path d="M12.2 10.5 L13.8 10.3 M17.5 10.8 L19 10.4" stroke-width="1.1" stroke-linecap="round" stroke="#FCF7EF"></path>
+                <rect x="12.2" y="6.8" width="5.6" height="6.8" rx="2.4" fill="{{p.suit}}"></rect>
+                <circle cx="15" cy="4.8" r="2.5" fill="{{p.skin}}"></circle>
+                <path d="M12.5 4.2 A2.5 2.5 0 0 1 17.5 4.2 Z" fill="{{p.hair}}"></path>
+              </svg>
+            </sc-if>
+            <sc-if value="{{p.isFlamingo}}" hint-placeholder-val="{{ false }}">
+              <svg width="54" height="40" viewBox="0 0 34 26" style="display: block; overflow: visible">
+                <path d="M4.5 18.5 L1.5 15.2 L7 16.5 Z" fill="#E0738A" stroke="#3A312A" stroke-width=".9" stroke-linejoin="round"></path>
+                <ellipse cx="14" cy="19.5" rx="10" ry="4.7" fill="#E0738A" stroke="#3A312A" stroke-width="1"></ellipse>
+                <path d="M9 18.4 Q14 16.2 19 18.8" fill="none" stroke="rgba(255,255,255,.65)" stroke-width="1.1" stroke-linecap="round"></path>
+                <path d="M22.2 18.5 C24.8 14.8 22 9 25 6.4 C26.4 5.2 28.2 5.6 28.6 7" fill="none" stroke="#3A312A" stroke-width="4.6" stroke-linecap="round"></path>
+                <path d="M22.2 18.5 C24.8 14.8 22 9 25 6.4 C26.4 5.2 28.2 5.6 28.6 7" fill="none" stroke="#E0738A" stroke-width="2.8" stroke-linecap="round"></path>
+                <circle cx="27.4" cy="6.8" r="2.6" fill="#E0738A" stroke="#3A312A" stroke-width=".9"></circle>
+                <path d="M29.6 6.8 Q32.6 7 32.2 10.2 L30 9.1 Z" fill="#FCF7EF" stroke="#3A312A" stroke-width=".7"></path>
+                <path d="M31.2 8.2 Q32.6 8.6 32.2 10.4 L30.6 9.5 Z" fill="#1F1914"></path>
+                <circle cx="27.9" cy="6.2" r=".7" fill="#1F1914"></circle>
+                <rect x="11.2" y="10.2" width="5.4" height="6.2" rx="2.3" fill="{{p.suit}}"></rect>
+                <circle cx="13.9" cy="8" r="2.5" fill="{{p.skin}}"></circle>
+                <path d="M11.4 7.4 A2.5 2.5 0 0 1 16.4 7.4 Z" fill="{{p.hair}}"></path>
+              </svg>
+            </sc-if>
+            <sc-if value="{{p.isSwan}}" hint-placeholder-val="{{ false }}">
+              <svg width="54" height="40" viewBox="0 0 34 25" style="display: block; overflow: visible">
+                <path d="M5.5 18 L2 13 L8.5 15.5 Z" fill="#FCF7EF" stroke="#3A312A" stroke-width=".9" stroke-linejoin="round"></path>
+                <path d="M5 19 Q5 13.5 14 14.5 Q22 14.5 24 18.5 Q25 22.5 14.5 22.5 Q5 22.5 5 19 Z" fill="#FCF7EF" stroke="#3A312A" stroke-width="1"></path>
+                <path d="M8.5 18.5 Q14 15.6 19.5 18.5" fill="none" stroke="#C9AD86" stroke-width="1.1" stroke-linecap="round"></path>
+                <path d="M22 17.5 C24.5 13.5 22.5 8 25.5 6 C27 5 28.5 5.5 28.8 7" fill="none" stroke="#3A312A" stroke-width="4.6" stroke-linecap="round"></path>
+                <path d="M22 17.5 C24.5 13.5 22.5 8 25.5 6 C27 5 28.5 5.5 28.8 7" fill="none" stroke="#FCF7EF" stroke-width="2.9" stroke-linecap="round"></path>
+                <circle cx="27.4" cy="6.8" r="2.5" fill="#FCF7EF" stroke="#3A312A" stroke-width=".9"></circle>
+                <path d="M29.6 6.6 L33 7.8 L29.6 8.8 Z" fill="#D97B38" stroke="#3A312A" stroke-width=".7"></path>
+                <circle cx="29.5" cy="7.2" r=".8" fill="#1F1914"></circle>
+                <circle cx="27.8" cy="6.2" r=".7" fill="#1F1914"></circle>
+                <rect x="11.2" y="9.8" width="5.4" height="6.2" rx="2.3" fill="{{p.suit}}"></rect>
+                <circle cx="13.9" cy="7.6" r="2.5" fill="{{p.skin}}"></circle>
+                <path d="M11.4 7 A2.5 2.5 0 0 1 16.4 7 Z" fill="{{p.hair}}"></path>
+              </svg>
+            </sc-if>
+            <sc-if value="{{p.isWatermelon}}" hint-placeholder-val="{{ false }}">
+              <svg width="56" height="30" viewBox="0 0 36 19" style="display: block; overflow: visible">
+                <path d="M2 13.5 Q18 20.5 34 13.5 L32 10.5 Q18 16.5 4 10.5 Z" fill="#3D7A5A" stroke="#3A312A" stroke-width="1" stroke-linejoin="round"></path>
+                <path d="M4.2 11.2 Q18 17 31.8 11.2" fill="none" stroke="#FCF7EF" stroke-width="1.5" stroke-linecap="round"></path>
+                <path d="M4.5 10.6 L18 5.5 L31.5 10.6 Q18 16 4.5 10.6 Z" fill="#D4504C" stroke="#3A312A" stroke-width=".9" stroke-linejoin="round"></path>
+                <circle cx="11.5" cy="10.8" r=".9" fill="#1F1914"></circle>
+                <circle cx="16.5" cy="9.5" r=".9" fill="#1F1914"></circle>
+                <circle cx="21.5" cy="9.8" r=".9" fill="#1F1914"></circle>
+                <circle cx="25.5" cy="10.8" r=".9" fill="#1F1914"></circle>
+                <path d="M15.5 9.8 L9 10.6" stroke="{{p.skin}}" stroke-width="1.7" stroke-linecap="round"></path>
+                <rect x="15" y="5.5" width="5.4" height="5.8" rx="2.2" fill="{{p.suit}}"></rect>
+                <circle cx="17.7" cy="3.6" r="2.4" fill="{{p.skin}}"></circle>
+                <path d="M15.3 3.1 A2.4 2.4 0 0 1 20.1 3.1 Z" fill="{{p.hair}}"></path>
+              </svg>
+            </sc-if>
+            <sc-if value="{{p.isPizza}}" hint-placeholder-val="{{ false }}">
+              <svg width="58" height="29" viewBox="0 0 38 18" style="display: block; overflow: visible">
+                <polygon points="3,12.5 31.5,8.2 30.5,15.8" fill="#EBB746" stroke="#3A312A" stroke-width="1" stroke-linejoin="round"></polygon>
+                <rect x="30" y="7.5" width="5.5" height="8.5" rx="2.6" fill="#C6823A" stroke="#3A312A" stroke-width="1" transform="rotate(10 32.5 11.5)"></rect>
+                <circle cx="12" cy="12.2" r="1.5" fill="#B84231"></circle>
+                <circle cx="19.5" cy="11.2" r="1.6" fill="#B84231"></circle>
+                <circle cx="25.5" cy="12.8" r="1.5" fill="#B84231"></circle>
+                <path d="M16.5 8.2 L9.5 9.6" stroke="{{p.skin}}" stroke-width="1.7" stroke-linecap="round"></path>
+                <rect x="16" y="6.2" width="11" height="3.2" rx="1.6" fill="{{p.suit}}"></rect>
+                <circle cx="28.8" cy="5.8" r="2.4" fill="{{p.skin}}"></circle>
+                <path d="M26.4 5.3 A2.4 2.4 0 0 1 31.2 5.3 Z" fill="{{p.hair}}"></path>
+              </svg>
+            </sc-if>
+            <sc-if value="{{p.isTurtle}}" hint-placeholder-val="{{ false }}">
+              <svg width="54" height="34" viewBox="0 0 34 21" style="display: block; overflow: visible">
+                <ellipse cx="9" cy="17.5" rx="4.2" ry="1.8" fill="#6AA878" stroke="#3A312A" stroke-width=".9"></ellipse>
+                <ellipse cx="22" cy="17.5" rx="4.2" ry="1.8" fill="#6AA878" stroke="#3A312A" stroke-width=".9"></ellipse>
+                <path d="M24.5 14.5 Q29 12.5 30.5 13.5 C32 14.5 31.5 16.8 29 17 L24.5 16.5 Z" fill="#6AA878" stroke="#3A312A" stroke-width=".9"></path>
+                <path d="M6 16.5 C6 10 11 8.5 16 8.5 C21 8.5 25.5 10.5 25.5 16.5 Z" fill="#3D7A5A" stroke="#3A312A" stroke-width="1"></path>
+                <path d="M11 11 L16 10 L21 11 M16 10 L16 16 M10.5 14 L21.5 14" fill="none" stroke="#B7DFC2" stroke-width="1" stroke-linecap="round"></path>
+                <circle cx="29.5" cy="14.4" r=".8" fill="#1F1914"></circle>
+                <rect x="13" y="5.6" width="5.2" height="5.8" rx="2.2" fill="{{p.suit}}"></rect>
+                <circle cx="15.6" cy="3.6" r="2.4" fill="{{p.skin}}"></circle>
+                <path d="M13.2 3.1 A2.4 2.4 0 0 1 18 3.1 Z" fill="{{p.hair}}"></path>
+              </svg>
+            </sc-if>
+            <sc-if value="{{p.isCrocodile}}" hint-placeholder-val="{{ false }}">
+              <svg width="61" height="30" viewBox="0 0 40 19" style="display: block; overflow: visible">
+                <path d="M2 15.5 L7 12.5 L24 12 C26.5 12 28 10.5 30.5 11.5 L38 13 C39 13.4 39 15.2 37.5 15.5 L31 16 L8 16.5 Z" fill="#4E8E5D" stroke="#3A312A" stroke-width="1" stroke-linejoin="round"></path>
+                <path d="M8 15.5 H36" stroke="#D3E8CE" stroke-width="1.2" stroke-linecap="round"></path>
+                <path d="M8 12.5 L10 10.5 L12 12.3 L14.5 10.3 L16.5 12.2 L19 10.4 L21 12.2" fill="none" stroke="#3A312A" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round"></path>
+                <circle cx="29.5" cy="11.2" r="1.8" fill="#4E8E5D" stroke="#3A312A" stroke-width=".9"></circle>
+                <circle cx="29.8" cy="11" r=".8" fill="#1F1914"></circle>
+                <circle cx="36.5" cy="13.5" r=".6" fill="#3A312A"></circle>
+                <path d="M31.5 15.2 L33 14.2 L34.5 15.2 L36 14.2" fill="none" stroke="#FCF7EF" stroke-width=".9" stroke-linejoin="round"></path>
+                <rect x="14.5" y="6.2" width="5.4" height="6.2" rx="2.2" fill="{{p.suit}}"></rect>
+                <circle cx="17.2" cy="4.2" r="2.4" fill="{{p.skin}}"></circle>
+                <path d="M14.8 3.7 A2.4 2.4 0 0 1 19.6 3.7 Z" fill="{{p.hair}}"></path>
+              </svg>
+            </sc-if>
+            <sc-if value="{{p.isPineapple}}" hint-placeholder-val="{{ false }}">
+              <svg width="58" height="29" viewBox="0 0 38 18" style="display: block; overflow: visible">
+                <path d="M9 11 L2 7.5 L7 11.5 L1.5 12 L7.5 13 L3 16 L10 13.5 Z" fill="#4D8B5B" stroke="#3A312A" stroke-width=".9" stroke-linejoin="round"></path>
+                <ellipse cx="22.5" cy="12.2" rx="13.5" ry="4.6" fill="#E8B23A" stroke="#3A312A" stroke-width="1"></ellipse>
+                <path d="M14 9 L19 15 M19 8.5 L24 15.5 M24 8.5 L29 15 M14 15 L19 9 M19 15.5 L24 8.5 M24 15 L29 9" stroke="#8C5D18" stroke-width=".85" opacity=".7"></path>
+                <path d="M15.5 8 L9.5 9.2" stroke="{{p.skin}}" stroke-width="1.7" stroke-linecap="round"></path>
+                <rect x="15" y="6.2" width="11.5" height="3.2" rx="1.6" fill="{{p.suit}}"></rect>
+                <circle cx="28.8" cy="5.8" r="2.4" fill="{{p.skin}}"></circle>
+                <path d="M26.4 5.3 A2.4 2.4 0 0 1 31.2 5.3 Z" fill="{{p.hair}}"></path>
+              </svg>
+            </sc-if>
+            <sc-if value="{{p.isStarfish}}" hint-placeholder-val="{{ false }}">
+              <svg width="54" height="32" viewBox="0 0 34 20" style="display: block; overflow: visible">
+                <polygon points="17,8.5 21.5,11.5 31,11.8 24,14.8 26.5,18.5 17,16 7.5,18.5 10,14.8 3,11.8 12.5,11.5" fill="#D96B4C" stroke="#3A312A" stroke-width="1" stroke-linejoin="round"></polygon>
+                <circle cx="17" cy="10.5" r=".9" fill="#F8E5D7"></circle>
+                <circle cx="24.5" cy="12.8" r=".9" fill="#F8E5D7"></circle>
+                <circle cx="9.5" cy="12.8" r=".9" fill="#F8E5D7"></circle>
+                <circle cx="22" cy="16.2" r=".9" fill="#F8E5D7"></circle>
+                <circle cx="12" cy="16.2" r=".9" fill="#F8E5D7"></circle>
+                <rect x="14.3" y="6.8" width="5.4" height="6.4" rx="2.3" fill="{{p.suit}}"></rect>
+                <path d="M14.5 9 L10.8 11.2 M19.5 9 L23.2 11.2" stroke="{{p.skin}}" stroke-width="1.6" stroke-linecap="round"></path>
+                <circle cx="17" cy="4.6" r="2.5" fill="{{p.skin}}"></circle>
+                <path d="M14.5 4 A2.5 2.5 0 0 1 19.5 4 Z" fill="{{p.hair}}"></path>
+              </svg>
+            </sc-if>
+            <sc-if value="{{p.isClamshell}}" hint-placeholder-val="{{ false }}">
+              <svg width="51" height="37" viewBox="0 0 32 23" style="display: block; overflow: visible">
+                <path d="M6 15.5 C5 8 10 4 16 4 C22 4 27 8 26 15.5 Z" fill="#E8B4BC" stroke="#3A312A" stroke-width="1"></path>
+                <path d="M16 15.5 L10 6.5 M16 15.5 L16 4.5 M16 15.5 L22 6.5" stroke="#FCF7EF" stroke-width="1.1" stroke-linecap="round"></path>
+                <ellipse cx="16" cy="17" rx="12" ry="4.2" fill="#D98A99" stroke="#3A312A" stroke-width="1"></ellipse>
+                <circle cx="24.5" cy="15.2" r="1.6" fill="#FCF7EF" stroke="#3A312A" stroke-width=".7"></circle>
+                <rect x="13.2" y="10.2" width="5.6" height="6.4" rx="2.4" fill="{{p.suit}}"></rect>
+                <circle cx="16" cy="8" r="2.5" fill="{{p.skin}}"></circle>
+                <path d="M13.5 7.4 A2.5 2.5 0 0 1 18.5 7.4 Z" fill="{{p.hair}}"></path>
+              </svg>
+            </sc-if>
+            <sc-if value="{{p.isUnicorn}}" hint-placeholder-val="{{ false }}">
+              <svg width="56" height="40" viewBox="0 0 36 26" style="display: block; overflow: visible">
+                <path d="M5 18.5 Q1.5 16 2.5 19.5 Q1 21 5 21 Z" fill="#9E7EB8" stroke="#3A312A" stroke-width=".8"></path>
+                <ellipse cx="15" cy="19.5" rx="10.5" ry="4.8" fill="#FCF7EF" stroke="#3A312A" stroke-width="1"></ellipse>
+                <path d="M22.5 18.5 L24.5 9.5 Q25.5 7 28 8 L31.5 9.8 Q32.5 11 31 12.2 L27.5 12.5 L26 19 Z" fill="#FCF7EF" stroke="#3A312A" stroke-width="1" stroke-linejoin="round"></path>
+                <path d="M23.6 10.4 L21 11.4" stroke="#C8553D" stroke-width="2" stroke-linecap="round"></path>
+                <path d="M23.1 12.5 L20.6 13.5" stroke="#E09F3E" stroke-width="2" stroke-linecap="round"></path>
+                <path d="M22.6 14.6 L20.3 15.6" stroke="#4D8B7A" stroke-width="2" stroke-linecap="round"></path>
+                <polygon points="27.2,7.6 30.8,3.2 29,8.5" fill="#E09F3E" stroke="#3A312A" stroke-width=".8" stroke-linejoin="round"></polygon>
+                <circle cx="28" cy="10" r=".8" fill="#1F1914"></circle>
+                <rect x="11.5" y="10.5" width="5.4" height="6.2" rx="2.3" fill="{{p.suit}}"></rect>
+                <circle cx="14.2" cy="8.2" r="2.5" fill="{{p.skin}}"></circle>
+                <path d="M11.7 7.6 A2.5 2.5 0 0 1 16.7 7.6 Z" fill="{{p.hair}}"></path>
+              </svg>
+            </sc-if>
+            <sc-if value="{{p.isBoat}}" hint-placeholder-val="{{ false }}">
+              <svg width="56" height="32" viewBox="0 0 36 20" style="display: block; overflow: visible">
+                <path d="M3 13 C3 10.5 7 10 18 10 C29 10 33 10.5 33 13 C33 16.5 28 18 18 18 C8 18 3 16.5 3 13 Z" fill="#3B6EA5" stroke="#3A312A" stroke-width="1"></path>
+                <ellipse cx="18" cy="11.8" rx="9.5" ry="2.2" fill="rgba(31,25,20,.3)"></ellipse>
+                <path d="M5 14.2 Q18 16 31 14.2" fill="none" stroke="#E09F3E" stroke-width="1.8" stroke-linecap="round"></path>
+                <rect x="13.5" y="6.2" width="5.6" height="6" rx="2.3" fill="{{p.suit}}"></rect>
+                <circle cx="16.3" cy="4.2" r="2.5" fill="{{p.skin}}"></circle>
+                <path d="M13.8 3.6 A2.5 2.5 0 0 1 18.8 3.6 Z" fill="{{p.hair}}"></path>
+                <path d="M15 11.4 L27 16.8" stroke="#FCF7EF" stroke-width="1.4" stroke-linecap="round"></path>
+                <ellipse cx="28.2" cy="17.3" rx="2.4" ry="1.1" fill="#C8553D" stroke="#3A312A" stroke-width=".7" transform="rotate(22 28.2 17.3)"></ellipse>
+              </svg>
+            </sc-if>
+            <sc-if value="{{p.isTwinLounger}}" hint-placeholder-val="{{ false }}">
+              <svg width="64" height="26" viewBox="0 0 44 17" style="display: block; overflow: visible">
+                <rect x="2" y="9" width="40" height="5.6" rx="2.8" fill="#4D8B7A" stroke="#3A312A" stroke-width="1"></rect>
+                <path d="M5 11.8 H39" stroke="rgba(255,255,255,.55)" stroke-width="1" stroke-linecap="round"></path>
+                <rect x="33.5" y="6.6" width="6.5" height="3.2" rx="1.5" fill="#FCF7EF" stroke="#3A312A" stroke-width=".8"></rect>
+                <rect x="31" y="8.4" width="6.5" height="3" rx="1.5" fill="#F4EBDD" stroke="#3A312A" stroke-width=".8"></rect>
+                <circle cx="9.5" cy="9.2" r="1.9" fill="#326355"></circle>
+                <rect x="8.5" y="6.8" width="2" height="2.6" rx=".5" fill="#E09F3E"></rect>
+                <circle cx="15.5" cy="9.2" r="1.9" fill="#326355"></circle>
+                <rect x="14.5" y="6.8" width="2" height="2.6" rx=".5" fill="#D97B66"></rect>
+                <path d="M18.5 8.2 L12 8.8" stroke="{{p.skin}}" stroke-width="1.6" stroke-linecap="round"></path>
+                <rect x="18" y="6.4" width="13" height="3.2" rx="1.6" fill="{{p.suit}}"></rect>
+                <circle cx="34" cy="5.8" r="2.4" fill="{{p.skin}}"></circle>
+                <path d="M31.6 5.3 A2.4 2.4 0 0 1 36.4 5.3 Z" fill="{{p.hair}}"></path>
+              </svg>
+            </sc-if>
+          </div>
+        </sc-for>
+
+        <sc-for list="{{partySplashes}}" as="sp" hint-placeholder-count="0">
+          <div style="position: absolute; left: {{sp.x}}; bottom: {{sp.y}}; transform: translateX(-50%); opacity: {{sp.op}}; pointer-events: none">
+            <svg width="46" height="22" viewBox="0 0 36 18" style="display: block; overflow: visible">
+              <ellipse cx="18" cy="15" rx="{{sp.rx}}" ry="3" fill="none" stroke="rgba(255,255,255,.9)" stroke-width="1.3"></ellipse>
+              <circle cx="{{sp.d1x}}" cy="{{sp.d1y}}" r="2" fill="#9CC4EC"></circle>
+              <circle cx="{{sp.d2x}}" cy="{{sp.d2y}}" r="1.6" fill="#FFFFFF"></circle>
+              <circle cx="{{sp.d3x}}" cy="{{sp.d3y}}" r="1.8" fill="#6FA4DA"></circle>
+            </svg>
+          </div>
+        </sc-for>
+
+        <sc-if value="{{ballVisible}}" hint-placeholder-val="{{ false }}">
+          <div style="position: absolute; left: 0; right: 0; top: 0; bottom: 0; opacity: {{ballOp}}; pointer-events: none"><div ref="{{ballRef}}" style="position: absolute; left: 0; bottom: 0; width: 16px; height: 16px; margin-left: -8px; will-change: transform; transform: translate(-200px, 0)">
+            <svg width="16" height="16" viewBox="0 0 18 18" style="display: block" aria-hidden="true">
+              <circle cx="9" cy="9" r="8" fill="#FFFFFF"></circle>
+              <path d="M9 1 A8 8 0 0 0 9 17 A4.4 8 0 0 1 9 1 Z" fill="#1E6FE0"></path>
+              <path d="M9 1 A8 8 0 0 1 9 17 A4.4 8 0 0 0 9 1 Z" fill="#F0433A"></path>
+              <path d="M9 1 A1.6 8 0 0 0 9 17 A1.6 8 0 0 0 9 1 Z" fill="#FFC928"></path>
+              <ellipse cx="9" cy="2.3" rx="2.1" ry="1.1" fill="#FFFFFF" stroke="#0B1B33" stroke-width="0.55"></ellipse>
+              <ellipse cx="5.6" cy="5.6" rx="1.7" ry="0.9" fill="#FFFFFF" opacity="0.55" transform="rotate(-40 5.6 5.6)"></ellipse>
+              <circle cx="9" cy="9" r="8" fill="none" stroke="#0B1B33" stroke-width="1.13"></circle>
+            </svg>
+          </div></div>
+        </sc-if>
+      </div>
+      </sc-if>
+
+      <sc-if value="{{burstA}}" hint-placeholder-val="{{ false }}">
+        <div aria-hidden="true" style="position: absolute; inset: 0; z-index: 5; pointer-events: none">
+          <sc-for list="{{parts}}" as="p" hint-placeholder-count="0">
+            <div style="position: absolute; box-sizing: border-box; left: {{p.left}}; bottom: {{p.bottom}}; width: {{p.w}}; height: {{p.h}}; border-radius: {{p.radius}}; border: {{p.border}}; background: {{p.bg}}; animation: {{p.anim}}; --dx: {{p.dx}}; --rise: {{p.rise}}"></div>
+          </sc-for>
+        </div>
+      </sc-if>
+      <sc-if value="{{burstB}}" hint-placeholder-val="{{ false }}">
+        <div aria-hidden="true" style="position: absolute; inset: 0; z-index: 5; pointer-events: none">
+          <sc-for list="{{parts}}" as="p" hint-placeholder-count="0">
+            <div style="position: absolute; box-sizing: border-box; left: {{p.left}}; bottom: {{p.bottom}}; width: {{p.w}}; height: {{p.h}}; border-radius: {{p.radius}}; border: {{p.border}}; background: {{p.bg}}; animation: {{p.anim}}; --dx: {{p.dx}}; --rise: {{p.rise}}"></div>
+          </sc-for>
+        </div>
+      </sc-if>
+    </div>
+
+    <div style="display: flex; gap: 8px; align-items: center">
+      <button type="button" onClick="{{crossGoal}}" style="flex: 1; min-height: 44px; padding: 0 16px; border-radius: 999px; border: none; background: #A3401E; color: #FFFFFF; font-size: 14px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; gap: 7px; box-shadow: 0 2px 0 #7E2F14">
+        <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 19l6.5-10 4 5.5 2.5-3 5 7.5z"></path></svg>
+        <span>Cross the goal</span>
+      </button>
+      <button type="button" onClick="{{resetDemo}}" style="min-height: 44px; min-width: 82px; padding: 0 16px; border-radius: 999px; border: 1.5px solid #B0926E; background: #FCF7EF; color: #1F1914; font-size: 13px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center">Reset</button>
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 4px">
+      <div style="display: flex; justify-content: space-between; align-items: center; min-height: 44px">
+        <h2 style="margin: 0; font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #5C4E42">Quick add</h2>
+        <button type="button" onClick="{{openSheet}}" style="height: 44px; padding: 0 12px; margin-right: -12px; border: none; border-radius: 999px; background: transparent; color: #A3401E; font-size: 14px; font-weight: 600; display: inline-flex; align-items: center; gap: 5px">
+          <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"></path></svg>
+          Custom amount
+        </button>
+      </div>
+      <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px">
+        <sc-for list="{{quick}}" as="q" hint-placeholder-count="4">
+          <button type="button" aria-label="{{q.aria}}" onClick="{{q.add}}" style="height: 66px; padding: 6px 4px; border-radius: 15px; border: 1px solid #DFCEB6; background: #FCF7EF; color: #1F1914; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; box-shadow: 0 2px 0 #DFCEB6">
+            <svg aria-hidden="true" width="20" height="22" viewBox="0 0 22 24" fill="none">
+              <path d="{{q.fillD}}" fill="#C6DEF5"></path>
+              <path d="M4 3h14l-1.8 18H5.8L4 3z" stroke="#2B6CB0" stroke-width="1.8" stroke-linejoin="round"></path>
+              <path d="{{q.lineD}}" stroke="#2B6CB0" stroke-width="1.4" stroke-linecap="round"></path>
+            </svg>
+            <span style="font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; line-height: 1">{{q.num}}<span style="font-size: 11px; font-weight: 500; color: #5C4E42"> ml</span></span>
+          </button>
+        </sc-for>
+      </div>
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 4px">
+      <h2 style="margin: 0; font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #5C4E42">Recent</h2>
+      <div style="border-radius: 15px; border: 1px solid #E3D3BC; background: #FCF7EF; padding: 2px 12px">
+        <sc-if value="{{noRecent}}" hint-placeholder-val="{{ false }}">
+          <p style="margin: 12px 2px; font-size: 14px; color: #5C4E42">Nothing yet today. The boulder waits.</p>
+        </sc-if>
+        <sc-for list="{{recent}}" as="r" hint-placeholder-count="2">
+          <div style="display: flex; align-items: center; gap: 10px; min-height: 46px; border-bottom: {{r.border}}">
+            <span aria-hidden="true" style="width: 7px; height: 7px; border-radius: 50%; background: #2B6CB0; flex: none"></span>
+            <span style="width: 46px; font-size: 13px; color: #5C4E42; font-variant-numeric: tabular-nums">{{r.time}}</span>
+            <span style="flex: 1; font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; color: #1F1914">{{r.amount}}</span>
+            <sc-if value="{{r.first}}" hint-placeholder-val="{{ false }}">
+              <button type="button" onClick="{{undo}}" style="height: 44px; padding: 0 12px; border-radius: 999px; border: 1px solid #D4C0A4; background: #F4EBDD; color: #1F1914; font-size: 13px; font-weight: 600; display: inline-flex; align-items: center; gap: 6px">
+                <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"></path><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"></path></svg>
+                Undo
+              </button>
+            </sc-if>
+          </div>
+        </sc-for>
+      </div>
+    </div>
+  </div>
+
+  <nav aria-label="Main" style="position: relative; z-index: 2; flex: none; height: 64px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 1px solid #E2D3BD; background: #FCF7EF">
+    <a href="GemHillToday.dc.html" aria-current="page" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; text-decoration: none; color: #A3401E; font-size: 12px; font-weight: 700">
+      <span aria-hidden="true" style="display: inline-flex; align-items: center; justify-content: center; width: 48px; height: 28px; border-radius: 999px; background: #F5DFCF">
+        <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c3.5 4.5 6 7.6 6 10.8A6 6 0 0 1 6 13.8C6 10.6 8.5 7.5 12 3z"></path></svg>
+      </span>
+      Today
+    </a>
+    <a href="GemHillHistory.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; text-decoration: none; color: #4A3E34; font-size: 12px; font-weight: 500">
+      <span aria-hidden="true" style="display: inline-flex; align-items: center; justify-content: center; width: 48px; height: 28px">
+        <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 20V11M12 20V5M19 20v-7"></path></svg>
+      </span>
+      History
+    </a>
+    <span title="Not in this mockup" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: #5C4E42; font-size: 12px; font-weight: 500">
+      <span aria-hidden="true" style="display: inline-flex; align-items: center; justify-content: center; width: 48px; height: 28px">
+        <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="3 2.5"><path d="M3 17l5-5 4 4 8-9"></path></svg>
+      </span>
+      Stats
+    </span>
+    <span title="Not in this mockup" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: #5C4E42; font-size: 12px; font-weight: 500">
+      <span aria-hidden="true" style="display: inline-flex; align-items: center; justify-content: center; width: 48px; height: 28px">
+        <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-dasharray="3 2.5"><path d="M4 7h16M4 17h16"></path></svg>
+      </span>
+      Settings
+    </span>
+  </nav>
+
+  <sc-if value="{{sheetOpen}}" hint-placeholder-val="{{ false }}">
+    <div style="position: absolute; inset: 0; z-index: 10; background: rgba(31,25,20,.48); display: flex; flex-direction: column; justify-content: flex-end">
+      <div role="dialog" aria-label="Custom amount" style="background: #FCF7EF; border-radius: 24px 24px 0 0; padding: 12px 20px 26px; display: flex; flex-direction: column; gap: 14px; animation: ght-sheetIn .2s ease-out both">
+        <div aria-hidden="true" style="width: 38px; height: 4px; border-radius: 999px; background: #D4C0A4; align-self: center"></div>
+        <div style="display: flex; justify-content: space-between; align-items: center">
+          <h2 style="margin: 0; font-family: Fraunces, Georgia, serif; font-size: 24px; font-weight: 600; color: #1F1914">Custom amount</h2>
+          <button type="button" aria-label="Close" onClick="{{closeSheet}}" style="width: 44px; height: 44px; border-radius: 999px; border: none; background: transparent; color: #5C4E42; display: inline-flex; align-items: center; justify-content: center; margin-right: -8px">
+            <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg>
+          </button>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 6px">
+          <label for="hill-custom-ml" style="font-size: 13px; font-weight: 600; color: #5C4E42">Amount in ml (1 – 5,000)</label>
+          <div style="position: relative; display: flex; align-items: center">
+            <input id="hill-custom-ml" type="number" inputmode="numeric" min="1" max="5000" value="{{customVal}}" onChange="{{onCustom}}" style="width: 100%; height: 56px; box-sizing: border-box; padding: 0 48px 0 16px; border-radius: 14px; border: 1.5px solid #CBB596; background: #FFFFFF; color: #1F1914; font-size: 24px; font-family: Fraunces, Georgia, serif; font-variant-numeric: tabular-nums">
+            <span aria-hidden="true" style="position: absolute; right: 16px; font-size: 15px; font-weight: 600; color: #5C4E42; pointer-events: none">ml</span>
+          </div>
+        </div>
+        <div style="display: flex; gap: 10px; margin-top: 4px">
+          <button type="button" onClick="{{closeSheet}}" style="flex: 1; height: 48px; border-radius: 999px; border: 1px solid #CBB596; background: transparent; color: #1F1914; font-size: 15px; font-weight: 600">Cancel</button>
+          <button type="button" onClick="{{addCustom}}" style="flex: 1.4; height: 48px; border-radius: 999px; border: none; background: #A3401E; color: #FFFFFF; font-size: 15px; font-weight: 700">Add water</button>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"effect":{"editor":"enum","options":["Tide","Ripple","Bubbles","Splash","Still"],"default":"Ripple","section":"Feel"},"drinkSound":{"editor":"enum","options":["Plip","Bloop","Pour","Gulp","Splash","Off"],"default":"Plip","section":"Feel"},"swimmers":{"editor":"range","min":0,"max":9,"step":1,"default":3,"section":"People"},"floaters":{"editor":"range","min":0,"max":9,"step":1,"default":4,"section":"People"},"fish":{"editor":"range","min":0,"max":9,"step":1,"default":3,"section":"People"},"lights":{"editor":"enum","options":["Colourful","Warm yellow","Off"],"default":"Colourful","section":"Night"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  static INIT_LOG = [{ t: '14:20', ml: 500 }, { t: '12:05', ml: 500 }, { t: '09:40', ml: 500 }, { t: '08:10', ml: 750 }];
+  static FLOAT_KINDS = ['swan', 'pizza', 'turtle', 'pineapple', 'boat', 'starfish', 'twinLounger', 'flamingo', 'doughnut', 'watermelon', 'unicorn', 'crocodile', 'clamshell', 'duck', 'whale', 'tube', 'lounger'];
+  state = { total: 2250, burst: 0, sheetOpen: false, customVal: '400', partyPhase: 'idle', partyElapsed: 0,
+    log: Component.INIT_LOG.slice() };
+
+  componentDidMount() {
+    this._reduced = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    this._lastFrame = 0;
+    const tick = (now) => {
+      this._rafId = requestAnimationFrame(tick);
+      if (this.state.partyPhase === 'idle' || this.state.sheetOpen) return;
+      if (this._reduced) return;
+      this.ballFrame(now);
+      if (now - this._lastFrame < 40) return;
+      this._lastFrame = now;
+      const elapsed = (now - (this._partyT0 || now)) / 1000;
+      if (this.state.partyPhase === 'burst' && elapsed >= 3.6) {
+        this.setState({ partyPhase: 'party', partyElapsed: elapsed });
+      } else {
+        this.setState({ partyElapsed: elapsed });
+      }
+    };
+    this._rafId = requestAnimationFrame(tick);
+  }
+
+  // Beach ball: its own frame loop, moved with transforms only, hopping between random people.
+  ballRefFn = (el) => { this._ballEl = el; };
+  ballFrame(now) {
+    const el = this._ballEl, C = this._ballCoords;
+    if (!el || !el.parentElement || !C || !C.length || this._partyT0 == null) return;
+    const bt = (now - this._partyT0) / 1000 - 2.1;
+    if (bt < 0) return;
+    if (this._ballRun !== this._partyT0) {
+      this._ballRun = this._partyT0; this._ballHops = [];
+      this._ballSeed = (Math.floor(this._partyT0 * 1000) % 2147483646) + 1;
+    }
+    const rnd = () => { this._ballSeed = (this._ballSeed * 16807) % 2147483647; return this._ballSeed / 2147483647; };
+    const hops = this._ballHops, n = C.length;
+    while (!hops.length || hops[hops.length - 1].end <= bt) {
+      const prev = hops[hops.length - 1];
+      const from = prev ? Math.min(prev.to, n - 1) : Math.floor(rnd() * n);
+      let to = from;
+      if (n > 1) { to = Math.floor(rnd() * (n - 1)); if (to >= from) to++; }
+      const dist = Math.abs(C[to].x - C[from].x);
+      const start = prev ? prev.end : 0;
+      hops.push({ from, to, start, end: start + 0.8 + dist * 0.011 + rnd() * 0.2, arc: 32 * (0.8 + rnd() * 0.4) + dist * 0.18 });
+      if (hops.length > 24) hops.shift();
+    }
+    const h = hops.find((q) => bt >= q.start && bt < q.end) || hops[hops.length - 1];
+    const A = C[Math.min(h.from, n - 1)], B = C[Math.min(h.to, n - 1)];
+    const u = Math.min(1, (bt - h.start) / (h.end - h.start));
+    const x = (A.x + (B.x - A.x) * u) / 100 * el.parentElement.offsetWidth;
+    const y = 20 + A.y * (1 - u) + B.y * u + h.arc * 4 * u * (1 - u);
+    const k = Math.max(0, 1 - Math.min(u, 1 - u) / 0.06); // a little squash at each touch
+    el.style.transform = 'translate(' + x.toFixed(2) + 'px,' + (-y).toFixed(2) + 'px) scale(' +
+      (1 + 0.16 * k).toFixed(3) + ',' + (1 - 0.16 * k).toFixed(3) + ') rotate(' + (x * 2.4).toFixed(1) + 'deg)';
+    this._ballBump = { idx: h.from, k: u / 0.16 };
+  }
+  componentWillUnmount() {
+    if (this._rafId) cancelAnimationFrame(this._rafId);
+  }
+
+  ac() {
+    if (!this._ac) { const C = window.AudioContext || window.webkitAudioContext; if (!C) return null; this._ac = new C(); }
+    if (this._ac.state === 'suspended') this._ac.resume();
+    return this._ac;
+  }
+  plip(t, f0, f1, len, vol) {
+    const ac = this._ac, o = ac.createOscillator(), g = ac.createGain();
+    o.type = 'sine';
+    o.frequency.setValueAtTime(f0, t);
+    o.frequency.exponentialRampToValueAtTime(f1, t + len * 0.35);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(vol, t + 0.008);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + len);
+    o.connect(g); g.connect(ac.destination);
+    o.start(t); o.stop(t + len + 0.03);
+  }
+  hiss(t, dur, freq, q, vol, attack) {
+    const ac = this._ac, n = Math.floor(ac.sampleRate * dur), buf = ac.createBuffer(1, n, ac.sampleRate), d = buf.getChannelData(0);
+    for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
+    const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain();
+    s.buffer = buf; f.type = 'bandpass'; f.frequency.value = freq; f.Q.value = q;
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(vol, t + attack);
+    g.gain.linearRampToValueAtTime(vol * 0.7, t + dur * 0.7);
+    g.gain.linearRampToValueAtTime(0.0001, t + dur);
+    s.connect(f); f.connect(g); g.connect(ac.destination);
+    s.start(t); s.stop(t + dur);
+  }
+  play(name) {
+    if (name === 'Off' || !this.ac()) return;
+    const t = this._ac.currentTime + 0.02, r = Math.random;
+    if (name === 'Plip') this.plip(t, 650, 1500, 0.16, 0.4);
+    if (name === 'Bloop') { this.plip(t, 220, 620, 0.22, 0.45); this.plip(t + 0.09, 380, 900, 0.14, 0.2); }
+    if (name === 'Pour') { this.hiss(t, 1.1, 1400, 0.8, 0.18, 0.12); for (let i = 0; i < 7; i++) { const f = 900 + r() * 600; this.plip(t + 0.1 + r() * 0.9, f, f * 1.8, 0.08, 0.06 + r() * 0.08); } }
+    if (name === 'Gulp') { this.plip(t, 300, 110, 0.16, 0.55); this.plip(t + 0.34, 280, 100, 0.16, 0.5); }
+    if (name === 'Splash') { this.hiss(t, 0.45, 2500, 0.6, 0.35, 0.005); [0.05, 0.12, 0.2, 0.27].forEach((d) => { const f = 1100 + r() * 900; this.plip(t + d, f, f * 1.7, 0.09, 0.12); }); }
+  }
+  playPartyChime() {
+    if ((this.props.drinkSound ?? 'Plip') === 'Off' || !this.ac()) return;
+    const t = this._ac.currentTime + 0.12;
+    [440, 554, 659, 880].forEach((f, i) => this.plip(t + i * 0.1, f, f * 1.03, 0.24, 0.15));
+  }
+
+  add(ml) {
+    const d = new Date(), t = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+    const s = this.state, nextTotal = s.total + ml;
+    const patch = { total: nextTotal, burst: s.burst + 1, sheetOpen: false, log: [{ t, ml }, ...s.log] };
+    if (s.total < 2500 && nextTotal >= 2500) {
+      this._reduced = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+      if (this._reduced) {
+        patch.partyPhase = 'party'; patch.partyElapsed = 4.5;
+      } else {
+        this._partyT0 = performance.now();
+        patch.partyPhase = 'burst'; patch.partyElapsed = 0;
+      }
+      this.playPartyChime();
+    }
+    this.setState(patch);
+    this.play(this.props.drinkSound ?? 'Plip');
+  }
+  crossGoal() {
+    const s = this.state;
+    if (s.total < 2500) {
+      this.add(2500 - s.total);
+    } else {
+      this._reduced = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+      if (this._reduced) {
+        this.setState({ partyPhase: 'party', partyElapsed: 4.5 });
+      } else {
+        this._partyT0 = performance.now();
+        this.setState({ partyPhase: 'burst', partyElapsed: 0, burst: s.burst + 1 });
+        this.playPartyChime();
+      }
+    }
+  }
+  resetDemo() {
+    this.setState({ total: 2250, burst: 0, sheetOpen: false, partyPhase: 'idle', partyElapsed: 0, log: Component.INIT_LOG.slice() });
+  }
+  undo() {
+    const s = this.state;
+    if (!s.log.length) return;
+    const nextTotal = Math.max(0, s.total - s.log[0].ml);
+    const patch = { total: nextTotal, log: s.log.slice(1) };
+    if (nextTotal < 2500) { patch.partyPhase = 'idle'; patch.partyElapsed = 0; }
+    this.setState(patch);
+  }
+
+  seed = 7193402;
+  people() {
+    const P = this.props;
+    const count = (v, d) => { const x = parseInt(v ?? d, 10); return Number.isFinite(x) ? Math.max(0, Math.min(12, x)) : d; };
+    const nSwim = count(P.swimmers, 3), nFloat = count(P.floaters, 4);
+    const shift = parseInt(P.shuffle ?? 0, 10) || 0;
+    const base = (this.seed + shift * 7919) >>> 0;
+    const rng = (i) => { let t = (base + Math.imul(i + 1, 2654435761)) >>> 0; return () => { t = (t + 0x6D2B79F5) >>> 0; let r = Math.imul(t ^ (t >>> 15), 1 | t); r ^= r + Math.imul(r ^ (r >>> 7), 61 | r); return ((r ^ (r >>> 14)) >>> 0) / 4294967296; }; };
+    const pick = (r, a) => a[Math.floor(r() * a.length)];
+    const SKIN = ['#F6D7B8', '#E9B98F', '#D49A6A', '#A86B45', '#7A4A2A', '#5A3520'];
+    const BRIGHT = ['#C8553D', '#E09F3E', '#FAF3E7', '#2B6CB0', '#4D8B7A', '#D97B66', '#9A5B36'];
+    const RING = ['#C8553D', '#E09F3E', '#4D8B7A', '#6FA4DA', '#D97B66', '#F4D35E'];
+    const MAT = ['#E09F3E', '#4D8B7A', '#D97B66', '#6FA4DA', '#C8553D'];
+    const TOY = ['#E09F3E', '#4D8B7A', '#D97B66', '#6FA4DA'];
+    const ARM = ['#E09F3E', '#C8553D', '#4D8B7A', '#6FA4DA'];
+    const HAIR = ['#2B1B10', '#7A4A1E', '#C9A227', '#1A1A1A', '#B5532A'];
+    const swimmers = [], floaters = [], roster = [];
+    const kinds = Component.FLOAT_KINDS;
+    let fi = 0;
+    const nextKind = () => kinds[(fi++ + Math.abs(shift)) % kinds.length];
+    for (let i = 0; i < nSwim; i++) {
+      const r = rng(i), stroke = 1 + r() * 0.4, phase = r() * stroke, lap = 14 + r() * 16;
+      const cap = pick(r, BRIGHT), skin = pick(r, SKIN);
+      swimmers.push({ cap, skin, lap: lap.toFixed(1) + 's', delay: (-r() * lap).toFixed(1) + 's',
+        bob: (1 + r() * 0.4).toFixed(2) + 's', stroke: stroke.toFixed(2) + 's', armA: (-phase).toFixed(2) + 's', armB: (-phase - stroke / 2).toFixed(2) + 's' });
+      roster.push({ isPusher: false, wasSwimmer: true, kind: nextKind(), cap, skin, suit: cap, ring: pick(r, RING), mat: pick(r, MAT), toy: pick(r, TOY), hair: pick(r, HAIR), phase: r() * 6.28, speed: 0.35 + r() * 0.2 });
+    }
+    for (let i = 0; i < nFloat; i++) {
+      const r = rng(100 + i), k = r(), kind = k < 0.45 ? 'tube' : k < 0.72 ? 'lounger' : 'kid';
+      const at = [0, 1, 2, 3, 4].map(() => 6 + (90 - 6) * r() * 0.86);
+      const face = at.map((p, j) => (at[(j + 1) % 5] >= p ? '1' : '-1'));
+      const longest = Math.max(...at.map((p, j) => Math.abs(at[(j + 1) % 5] - p))) / (90 - 6);
+      const dur = Math.max(20, 5 * longest * (60 + r() * 30));
+      const skin = pick(r, SKIN), suit = pick(r, BRIGHT), ring = pick(r, RING), mat = pick(r, MAT), arm = pick(r, ARM), hair = pick(r, HAIR), shades = r() < 0.5 ? '#1A1A1A' : 'transparent';
+      floaters.push({
+        isTube: kind === 'tube', isLounger: kind === 'lounger', isKid: kind === 'kid',
+        sink: kind === 'tube' ? '-8px' : '-6px',
+        p0: at[0].toFixed(1) + '%', p1: at[1].toFixed(1) + '%', p2: at[2].toFixed(1) + '%', p3: at[3].toFixed(1) + '%', p4: at[4].toFixed(1) + '%',
+        s0: face[0], s1: face[1], s2: face[2], s3: face[3], s4: face[4],
+        dur: dur.toFixed(1) + 's', delay: (-r() * dur).toFixed(1) + 's',
+        bobAnim: kind === 'kid' ? 'sipKidBob' : 'sipFloatBob', bob: kind === 'kid' ? (0.8 + r() * 0.4).toFixed(2) + 's' : (3 + r() * 1.6).toFixed(2) + 's',
+        skin, suit, ring, mat, arm, hair, shades,
+      });
+      roster.push({ isPusher: false, wasSwimmer: false, kind: nextKind(), cap: suit, skin, suit, ring, mat, toy: pick(r, TOY), hair, phase: r() * 6.28, speed: 0.3 + r() * 0.2 });
+    }
+    // Sisyphus leaps down from the summit to join the sea party at the bottom of the hill
+    roster.push({ isPusher: true, wasSwimmer: false, kind: nextKind(), cap: '#A3401E', skin: '#E9B98F', suit: '#A3401E', ring: '#E09F3E', mat: '#E09F3E', toy: '#E09F3E', hair: '#2B1B10', phase: 0.6, speed: 0.42 });
+    return { swimmers, floaters: floaters.slice(0, 4), roster };
+  }
+
+  floatFlags(kind, show) {
+    return {
+      isTube: show && kind === 'tube',
+      isLounger: show && kind === 'lounger',
+      isDuck: show && kind === 'duck',
+      isWhale: show && kind === 'whale',
+      isDoughnut: show && kind === 'doughnut',
+      isFlamingo: show && kind === 'flamingo',
+      isSwan: show && kind === 'swan',
+      isWatermelon: show && kind === 'watermelon',
+      isPizza: show && kind === 'pizza',
+      isTurtle: show && kind === 'turtle',
+      isCrocodile: show && kind === 'crocodile',
+      isPineapple: show && kind === 'pineapple',
+      isStarfish: show && kind === 'starfish',
+      isClamshell: show && kind === 'clamshell',
+      isUnicorn: show && kind === 'unicorn',
+      isBoat: show && kind === 'boat',
+      isTwinLounger: show && kind === 'twinLounger',
+    };
+  }
+
+  partyState(roster) {
+    const phase = this.state.partyPhase;
+    const t = this.state.partyElapsed;
+    if (phase === 'idle') {
+      return { partyActive: false, partyIdle: true, showPusher: true,
+        discoCord: '0px', discoTop: '-68px', discoGlowY: '-34px', discoGlowOp: '0',
+        discoF1: 'none', discoF2: 'none', discoF3: 'none', discoF4: 'none',
+        discoF5: 'none', discoF6: 'none', discoF7: 'none', discoF8: 'none',
+        discoSp1: 'none', discoSp2: 'none',
+        screenBeams: [], hillBeams: [], screenSpots: [], hillSpots: [],
+        partyPeople: [], partySplashes: [],
+        ballVisible: false, ballX: '50%', ballY: '40px', ballOp: '0', ballRot: '0deg' };
+    }
+    const isBurst = phase === 'burst';
+    const dropU = Math.min(1, t / 1.05);
+    const easeDrop = 1 - Math.pow(1 - dropU, 3);
+    const discoY = -66 + easeDrop * 80; // hangs over the sea at top: 14px
+    const ballCenterHeroX = 148.2; // 38% of 390px
+    const ballCenterHeroY = discoY + 33.6;
+    const ballCenterScreenY = 178 + ballCenterHeroY;
+
+    const fDur = isBurst ? 1.05 : 2.8;
+    const fAnim = (k) => 'sipFacet ' + fDur.toFixed(2) + 's ease-in-out ' + (-((k * fDur) / 8)).toFixed(2) + 's infinite';
+    const discoSp1 = 'sipSparkle ' + (isBurst ? '0.75s' : '1.9s') + ' ease-in-out 0s infinite';
+    const discoSp2 = 'sipSparkle ' + (isBurst ? '0.85s' : '2.2s') + ' ease-in-out ' + (isBurst ? '-0.4s' : '-1.0s') + ' infinite';
+    const discoGlowOp = (isBurst ? 0.62 : 0.30).toFixed(2);
+
+    // Warm party-coloured beams radiating from the mirror ball over the sea and screen
+    const beamCols = [
+      ['rgba(224,159,62,0.85)', 'rgba(244,211,94,0.40)', '#E09F3E'],
+      ['rgba(217,123,102,0.82)', 'rgba(200,85,61,0.36)', '#D97B66'],
+      ['rgba(77,139,122,0.80)', 'rgba(111,164,218,0.36)', '#4D8B7A'],
+      ['rgba(43,108,176,0.78)', 'rgba(111,164,218,0.38)', '#2B6CB0'],
+      ['rgba(244,211,94,0.85)', 'rgba(224,159,62,0.38)', '#F4D35E'],
+      ['rgba(200,85,61,0.78)', 'rgba(217,123,102,0.36)', '#C8553D'],
+    ];
+    const sweepRate = isBurst ? 23 : 6.2;
+    const screenBeams = [], hillBeams = [], screenSpots = [], hillSpots = [];
+    const scrOp = isBurst ? 0.22 : 0.10;
+    const heroOp = isBurst ? 0.32 : 0.15;
+    const scrSpotOp = isBurst ? 0.30 : 0.14;
+    const heroSpotOp = isBurst ? 0.44 : 0.22;
+    for (let i = 0; i < beamCols.length; i++) {
+      const col = beamCols[i];
+      const deg = (i * (360 / beamCols.length) + t * sweepRate + Math.sin(t * 0.4 + i) * 5) % 360;
+      const rad = (deg * Math.PI) / 180;
+      const wScr = 60 + (i % 3) * 14;
+      const lenScr = 330 + (i % 2) * 90;
+      screenBeams.push({
+        cx: ballCenterHeroX.toFixed(1) + 'px', cy: ballCenterScreenY.toFixed(1) + 'px',
+        w: wScr + 'px', ml: (-wScr / 2) + 'px', len: lenScr + 'px',
+        rot: deg.toFixed(1) + 'deg',
+        c0: col[0], c1: col[1],
+        op: (scrOp * (0.88 + (i % 2) * 0.18)).toFixed(2),
+      });
+      const spotR = 140 + (i % 3) * 65;
+      const sx = ballCenterHeroX - Math.sin(rad) * spotR;
+      const sy = ballCenterScreenY + Math.cos(rad) * spotR;
+      const ssz = 20 + (i % 3) * 8;
+      screenSpots.push({
+        x: sx.toFixed(1) + 'px', y: sy.toFixed(1) + 'px',
+        sz: ssz + 'px', off: (-ssz / 2) + 'px',
+        bg: 'radial-gradient(circle, ' + col[2] + ' 0%, transparent 72%)',
+        op: scrSpotOp.toFixed(2),
+      });
+
+      const wHero = 40 + (i % 3) * 10;
+      const lenHero = 195 + (i % 2) * 40;
+      hillBeams.push({
+        cx: ballCenterHeroX.toFixed(1) + 'px', cy: ballCenterHeroY.toFixed(1) + 'px',
+        w: wHero + 'px', ml: (-wHero / 2) + 'px', len: lenHero + 'px',
+        rot: deg.toFixed(1) + 'deg',
+        c0: col[0], c1: col[1],
+        op: (heroOp * (0.88 + (i % 2) * 0.18)).toFixed(2),
+      });
+      const hDist = 88 + (i % 3) * 38;
+      const hx = ballCenterHeroX - Math.sin(rad) * hDist;
+      const hy = ballCenterHeroY + Math.cos(rad) * hDist;
+      const hsz = 13 + (i % 3) * 6;
+      hillSpots.push({
+        x: hx.toFixed(1) + 'px', y: hy.toFixed(1) + 'px',
+        sz: hsz + 'px', off: (-hsz / 2) + 'px',
+        bg: 'radial-gradient(circle, ' + col[2] + ' 0%, transparent 70%)',
+        op: heroSpotOp.toFixed(2),
+      });
+    }
+
+    // All party floaters (up to 5 distinct floats) gather in the sea at the bottom of the hill
+    const lakeRoster = roster.filter((p) => !p.isPusher).slice(0, 4);
+    const pusher = roster.find((p) => p.isPusher);
+    const seaRoster = pusher ? [...lakeRoster, pusher] : lakeRoster;
+    const nSea = seaRoster.length;
+    const partyPeople = [], partySplashes = [], coords = [];
+
+    for (let i = 0; i < nSea; i++) {
+      const p = seaRoster[i];
+      const baseX = nSea === 1 ? 45 : 11 + (78 * i) / (nSea - 1);
+      const drift = isBurst ? 0 : Math.sin(t * p.speed + p.phase) * 3.5;
+      const xNum = Math.max(9, Math.min(91, baseX + drift));
+      const baseY = 27;
+
+      if (p.isPusher) {
+        // Sisyphus leaps from the summit down into the sea!
+        const t0 = 0.18, jumpDur = 1.05;
+        let px = xNum, py = baseY, showPusherJump = false, tilt = 0;
+        if (isBurst) {
+          const u = (t - t0) / jumpDur;
+          if (u < 0) {
+            px = 78; py = 148; showPusherJump = true; tilt = 0;
+          } else if (u < 1) {
+            px = 78 * (1 - u) + baseX * u;
+            py = 148 * (1 - u) + baseY * u + Math.sin(u * Math.PI) * 34;
+            showPusherJump = u < 0.62;
+            tilt = showPusherJump ? (-u * 25) : Math.sin(u * Math.PI) * 10;
+          } else {
+            px = baseX; py = baseY + Math.sin((t - t0) * 2.6) * 2;
+          }
+          const su = (t - (t0 + jumpDur * 0.85)) / 0.7;
+          if (su >= 0 && su <= 1) {
+            partySplashes.push({
+              x: baseX.toFixed(1) + '%', y: '26px', op: (1 - su).toFixed(2), rx: (6 + su * 14).toFixed(1),
+              d1x: (18 - 6 - su * 9).toFixed(1), d1y: (14 - Math.sin(su * Math.PI) * 12).toFixed(1),
+              d2x: (18 + 6 + su * 9).toFixed(1), d2y: (14 - Math.sin(su * Math.PI) * 11).toFixed(1),
+              d3x: (18 + su * 3).toFixed(1), d3y: (13 - Math.sin(su * Math.PI) * 14).toFixed(1),
+            });
+          }
+        } else {
+          py = baseY + Math.sin(t * 2.1 + p.phase) * 2;
+          tilt = Math.sin(t * 1.3 + p.phase) * 3;
+        }
+        coords.push({ x: px, y: py });
+        partyPeople.push({
+          x: px.toFixed(1) + '%', yNum: py, y: py.toFixed(1) + 'px',
+          flip: Math.cos(t * p.speed + p.phase) >= 0 ? '1' : '-1',
+          tilt: tilt.toFixed(1) + 'deg',
+          showPusherJump, showSwimmer: false,
+          ...this.floatFlags(p.kind, !showPusherJump),
+          cap: p.cap, skin: p.skin, suit: p.suit, ring: p.ring, mat: p.mat, toy: p.toy, hair: p.hair,
+        });
+      } else {
+        const t0 = 0.22 + (i % 4) * 0.13;
+        const jumpDur = 0.9;
+        let yNum = baseY, showSwimmer = false, tilt = 0;
+        if (isBurst) {
+          const u = (t - t0) / jumpDur;
+          if (u < 0) { showSwimmer = p.wasSwimmer; }
+          else if (u < 1) { yNum = baseY + Math.sin(u * Math.PI) * 28; showSwimmer = p.wasSwimmer && u < 0.55; tilt = Math.sin(u * Math.PI * 2) * 10; }
+          else { yNum = baseY + Math.sin((t - t0) * 3) * 1.5; }
+          const su = (t - (t0 + jumpDur * 0.85)) / 0.65;
+          if (su >= 0 && su <= 1) {
+            partySplashes.push({
+              x: xNum.toFixed(1) + '%', y: '26px', op: (1 - su).toFixed(2), rx: (5 + su * 13).toFixed(1),
+              d1x: (18 - 6 - su * 9).toFixed(1), d1y: (14 - Math.sin(su * Math.PI) * 11).toFixed(1),
+              d2x: (18 + 5 + su * 9).toFixed(1), d2y: (14 - Math.sin(su * Math.PI) * 9).toFixed(1),
+              d3x: (18 + (i % 2 === 0 ? 1 : -1) * (2 + su * 4)).toFixed(1), d3y: (13 - Math.sin(su * Math.PI) * 13).toFixed(1),
+            });
+          }
+        } else {
+          yNum = baseY + Math.sin(t * 2 + p.phase) * 2;
+          tilt = Math.sin(t * 1.4 + p.phase) * 3;
+        }
+        coords.push({ x: xNum, y: yNum });
+        partyPeople.push({
+          x: xNum.toFixed(1) + '%', yNum, y: yNum.toFixed(1) + 'px',
+          flip: Math.cos(t * p.speed + p.phase) >= 0 ? '1' : '-1',
+          tilt: tilt.toFixed(1) + 'deg',
+          showPusherJump: false, showSwimmer,
+          ...this.floatFlags(p.kind, !showSwimmer),
+          cap: p.cap, skin: p.skin, suit: p.suit, ring: p.ring, mat: p.mat, toy: p.toy, hair: p.hair,
+        });
+      }
+    }
+
+    // Beach ball bouncing across the sea floaters
+    const totalN = coords.length;
+    // The beach ball moves in ballFrame; here it only learns where everyone is.
+    this._ballCoords = coords;
+    const ballVisible = this._ballCoords.length >= 1 && t >= 2.1;
+    const ballOp = Math.min(1, Math.max(0, (t - 2.1) / 0.4)).toFixed(2);
+    const ballX = '0px', ballY = '0px', ballRot = '0deg';
+    const bb = this._ballBump;
+    if (bb && bb.k < 1 && partyPeople[bb.idx]) {
+      partyPeople[bb.idx].y = (partyPeople[bb.idx].yNum + Math.sin(bb.k * Math.PI) * 3.6).toFixed(1) + 'px';
+    }
+    return {
+      partyActive: true, partyIdle: false, showPusher: false,
+      discoCord: Math.max(0, discoY + 1).toFixed(1) + 'px',
+      discoTop: discoY.toFixed(1) + 'px',
+      discoGlowY: ballCenterHeroY.toFixed(1) + 'px',
+      discoGlowOp,
+      discoF1: fAnim(0), discoF2: fAnim(1), discoF3: fAnim(2), discoF4: fAnim(3),
+      discoF5: fAnim(4), discoF6: fAnim(5), discoF7: fAnim(6), discoF8: fAnim(7),
+      discoSp1, discoSp2,
+      screenBeams, hillBeams, screenSpots, hillSpots,
+      partyPeople, partySplashes,
+      ballVisible, ballX, ballY, ballOp, ballRot, ballRef: this.ballRefFn,
+    };
+  }
+
+  particles(effect, L) {
+    const P = [], base = { left: '50%', bottom: L + 'px', w: '0px', h: '0px', radius: '50%', border: 'none', bg: 'transparent', anim: 'none', dx: '0px', rise: '0px' };
+    const add = (o) => P.push(Object.assign({}, base, o));
+    const S = 1.6, bx = 50 + ((((this.state.burst || 0) * 7) % 5) - 2) * 5;
+    const ring = (left, d, w) => add({ left, bottom: (L - 12) + 'px', border: '1.5px solid rgba(255,255,255,.65)', dx: w + 'px', rise: Math.round(w / 6.5) + 'px', anim: 'ght-ring 1.4s cubic-bezier(.2,.7,.3,1) ' + d + 's both' });
+    const wavelet = (left, dx, d, w, h) => add({ left, bottom: (L - 2) + 'px', w: w + 'px', h: h + 'px', radius: '0', bg: 'url(data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%2736%27%20height%3D%2710%27%20viewBox%3D%270%200%2036%2010%27%20preserveAspectRatio%3D%27none%27%3E%3Cpath%20d%3D%27M0%2010%20C9%2010%2011%201%2018%201%20C25%201%2027%2010%2036%2010%20Z%27%20fill%3D%27%232B6CB0%27%2F%3E%3Cpath%20d%3D%27M0%2010%20C9%2010%2011%201%2018%201%20C25%201%2027%2010%2036%2010%27%20fill%3D%27none%27%20stroke%3D%27rgba%28255%2C255%2C255%2C.9%29%27%20stroke-width%3D%271.4%27%2F%3E%3C%2Fsvg%3E) 0 0/100% 100% no-repeat', dx: dx + 'px', anim: 'ght-wl 1.1s ease-out ' + d + 's both' });
+    if (effect === 'Ripple') {
+      const x = bx + '%';
+      add({ left: x, bottom: (L + 2) + 'px', w: '6px', h: '6px', bg: 'rgba(255,255,255,.95)', anim: 'ght-plink .5s ease-out both' });
+      wavelet(x, 0, 0.05, 30, 10);
+      [[0.1, 9], [0.32, 6], [0.54, 4]].forEach(([d, h]) => { wavelet(x, -110 * S, d, 34, h); wavelet(x, 110 * S, d, 34, h); });
+      [0.05, 0.25, 0.45, 0.65].forEach((d, i) => ring(x, d, Math.round((170 - i * 30) * S)));
+    }
+    if (effect === 'Bubbles') {
+      const rise = -Math.max(L - 6 - 8, 24), span = 86 - 12;
+      for (let i = 0; i < 16; i++) {
+        const src = i % 3 === 2 ? 12 + ((i * 41) % span) : 12 + span * (i % 3 === 0 ? 0.3 : 0.7) + ((i * 13) % 7) - 3;
+        const sz = 3 + ((i * 5) % 9);
+        add({ left: src + '%', bottom: '6px', w: sz + 'px', h: sz + 'px', border: '1px solid rgba(255,255,255,.75)', bg: 'radial-gradient(circle at 32% 28%, rgba(255,255,255,.95) 0 14%, rgba(255,255,255,.18) 26%, rgba(255,255,255,.06) 62%, rgba(255,255,255,.35) 100%)', dx: ((((i * 7) % 9) - 4) * 2) + 'px', rise: rise + 'px', anim: 'ght-bub ' + (1.75 - sz * 0.05 + ((i * 3) % 5) * 0.08).toFixed(2) + 's linear ' + (((i * 5) % 8) * 0.09).toFixed(2) + 's both' });
+      }
+    }
+    if (effect === 'Splash') {
+      add({ w: '14px', h: '18px', radius: '50% 50% 50% 50% / 60% 60% 40% 40%', bg: '#4F8BCB', anim: 'ght-drop .55s linear both' });
+      add({ w: Math.round(64 * S) + 'px', h: '30px', radius: '0', bottom: (L - 3) + 'px', bg: 'url(data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%2764%27%20height%3D%2730%27%20viewBox%3D%270%200%2064%2030%27%20preserveAspectRatio%3D%27none%27%3E%3Cpath%20d%3D%27M2%2030%20C8%2028%2010%2018%2012%2010%20L14%203%20L17%2011%20C19%2016%2022%2018%2024%2014%20L27%204%20L30%2013%20C31%2016%2033%2016%2034%2013%20L37%204%20L40%2014%20C42%2018%2045%2016%2047%2011%20L50%203%20L52%2010%20C54%2018%2056%2028%2062%2030%20Z%27%20fill%3D%27%232B6CB0%27%2F%3E%3Cpath%20d%3D%27M2%2030%20C8%2028%2010%2018%2012%2010%20L14%203%20L17%2011%20C19%2016%2022%2018%2024%2014%20L27%204%20L30%2013%20C31%2016%2033%2016%2034%2013%20L37%204%20L40%2014%20C42%2018%2045%2016%2047%2011%20L50%203%20L52%2010%20C54%2018%2056%2028%2062%2030%27%20fill%3D%27none%27%20stroke%3D%27rgba%28255%2C255%2C255%2C.9%29%27%20stroke-width%3D%271.4%27%20stroke-linejoin%3D%27round%27%2F%3E%3Ccircle%20cx%3D%2714%27%20cy%3D%271.8%27%20r%3D%271.7%27%20fill%3D%27%238DB6E2%27%2F%3E%3Ccircle%20cx%3D%2727%27%20cy%3D%272.4%27%20r%3D%271.5%27%20fill%3D%27%238DB6E2%27%2F%3E%3Ccircle%20cx%3D%2737%27%20cy%3D%272.4%27%20r%3D%271.5%27%20fill%3D%27%238DB6E2%27%2F%3E%3Ccircle%20cx%3D%2750%27%20cy%3D%271.8%27%20r%3D%271.7%27%20fill%3D%27%238DB6E2%27%2F%3E%3C%2Fsvg%3E) 0 0/100% 100% no-repeat', anim: 'ght-crown .65s cubic-bezier(.2,.8,.3,1) .43s both' });
+      [[-1, 54, 7], [1, 50, 7], [-1, 34, 5], [1, 30, 5], [-1, 72, 4], [1, 76, 4], [-1, 20, 6], [1, 18, 6], [-1, 92, 3], [1, 88, 3]].forEach(([side, reach, sz], i) =>
+        add({ w: sz + 'px', h: sz + 'px', bg: '#8DB6E2', border: 'none', dx: Math.round(side * reach * S) + 'px', rise: -(26 + ((i * 17) % 30)) + 'px', anim: 'ght-drip ' + (0.6 + (i % 3) * 0.08).toFixed(2) + 's linear ' + (0.44 + (i % 4) * 0.02).toFixed(2) + 's both' }));
+      add({ w: '7px', h: '30px', radius: '4px 4px 0 0', bottom: (L - 3) + 'px', bg: 'linear-gradient(180deg, rgba(255,255,255,.95), #2B6CB0 45%)', anim: 'ght-jet .55s ease-in-out .85s both' });
+      add({ w: '7px', h: '7px', bg: '#8DB6E2', border: 'none', anim: 'ght-jdrop .75s linear 1.05s both' });
+      [0.47, 0.7].forEach((d, i) => ring('50%', d, Math.round((150 - i * 40) * S)));
+    }
+    if (effect === 'Tide') {
+      add({ left: '0', w: '100%', h: '20px', radius: '0', bottom: (L - 4) + 'px', bg: 'url(data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%2748%27%20height%3D%2710%27%20viewBox%3D%270%200%2048%2010%27%3E%3Cpath%20d%3D%27M0%205%20Q12%200%2024%205%20T48%205%20V10%20H0%20Z%27%20fill%3D%27%232B6CB0%27%2F%3E%3Cpath%20d%3D%27M0%205%20Q12%200%2024%205%20T48%205%27%20fill%3D%27none%27%20stroke%3D%27rgba%28255%2C255%2C255%2C.9%29%27%20stroke-width%3D%271.6%27%2F%3E%3C%2Fsvg%3E) 0 0/48px 10px repeat-x, linear-gradient(#2B6CB0, #2B6CB0) 0 9px/100% 100% no-repeat', anim: 'ght-swell 1.8s ease-in-out .25s both' });
+      add({ left: '0', w: '100%', h: '48px', radius: '0', bottom: (L - 48) + 'px', bg: 'linear-gradient(180deg, rgba(255,255,255,0), rgba(255,255,255,.32) 35%, rgba(255,255,255,0))', anim: 'ght-sheen 1.5s ease-out .3s both' });
+      [9, 22, 37, 51, 64, 78, 91].forEach((x, i) => add({ left: x + '%', bottom: (L + 10) + 'px', w: '4px', h: '4px', bg: 'rgba(255,255,255,.95)', anim: 'ght-fizz .8s ease-out ' + (0.5 + ((i * 3) % 7) * 0.05) + 's both' }));
+    }
+    return P;
+  }
+
+  geo() {
+    if (this._geo) return this._geo;
+    const x0 = 14, x1 = 316, base = 208, top = 56, R = 17;
+    const y = (x) => {
+      if (x >= x1) return top + (x - x1) * (x - x1) * 0.009;
+      const u = Math.max(0, (x - x0) / (x1 - x0));
+      return base - (base - top) * (u * u * u * (u * (u * 6 - 15) + 10));
+    };
+    const f = (n) => n.toFixed(1);
+    const hill = [], contour = [];
+    for (let x = 0; x <= 390; x += 5) {
+      hill.push(f(x) + ' ' + f(y(x)));
+      if (x >= 110 && x <= 390) contour.push(f(x) + ' ' + f(y(x) + 34));
+    }
+    const track = [], ridge = [];
+    let len = 0, ridgeLen = 0, prev = null, prevR = null;
+    for (let x = 58; x <= x1 + 0.01; x += 3) {
+      const dy = (y(x + 0.5) - y(x - 0.5)), n = Math.hypot(dy, 1);
+      const p = [x + (R * dy) / n, y(x) - R / n];
+      const rp = [x, y(x)];
+      if (prev) len += Math.hypot(p[0] - prev[0], p[1] - prev[1]);
+      if (prevR) ridgeLen += Math.hypot(rp[0] - prevR[0], rp[1] - prevR[1]);
+      prev = p; prevR = rp;
+      track.push(f(p[0]) + ' ' + f(p[1]));
+      ridge.push(f(rp[0]) + ' ' + f(rp[1]));
+    }
+    const wave = (mid, a, w) => { let d = 'M0 ' + mid + ' Q 19.5 ' + (mid + a) + ' 39 ' + mid; for (let x = 78; x <= w; x += 39) d += ' T ' + x + ' ' + mid; return d + ' V ' + (mid * 2) + ' H 0 Z'; };
+    const fy = y(348);
+    this._geo = {
+      hillD: 'M0 242 L' + hill.join(' L') + ' L390 242 Z',
+      contourD: 'M' + contour.join(' L'),
+      ridgeD: 'M' + hill.filter((p, i) => i * 5 >= 40 && i * 5 <= 390).join(' L'),
+      track: 'M' + track.join(' L'),
+      ridgeTrack: 'M' + ridge.join(' L'),
+      ridgeLen: Number(ridgeLen.toFixed(1)),
+      spinMax: (len / R) * (180 / Math.PI),
+      flagBase: f(fy), flagTop: f(fy - 32), flagLabelY: f(fy - 41),
+      waveBackD: wave(7, -7, 780), waveFrontD: wave(6, 6, 780),
+    };
+    return this._geo;
+  }
+
+  glassPaths(level) {
+    const y = 21 - level * 15;
+    const t = (y - 3) / 18;
+    const xl = (4 + 1.8 * t).toFixed(1), xr = (18 - 1.8 * t).toFixed(1), ys = y.toFixed(1);
+    return {
+      fillD: 'M' + xl + ' ' + ys + ' H ' + xr + ' L 16.2 21 H 5.8 Z',
+      lineD: 'M' + xl + ' ' + ys + ' H ' + xr,
+    };
+  }
+
+  static COLOURFUL = [['#E09F3E', 'rgba(224,159,62,.85)', 'rgba(224,159,62,.22)'], ['#C8553D', 'rgba(200,85,61,.8)', 'rgba(200,85,61,.20)'], ['#4D8B7A', 'rgba(77,139,122,.8)', 'rgba(77,139,122,.20)'], ['#2B6CB0', 'rgba(43,108,176,.8)', 'rgba(43,108,176,.20)'], ['#D97B66', 'rgba(217,123,102,.8)', 'rgba(217,123,102,.20)']];
+  static WARM = [['#E09F3E', 'rgba(224,159,62,.9)', 'rgba(224,159,62,.26)']];
+  static STRAND = { night: { wire: '#4A3E34', socket: '#3A312A', hi: '#FFFFFF' }, day: { wire: '#8C939B', socket: '#737A82', hi: 'rgba(255,255,255,.95)' } };
+
+  stringLights() {
+    const mode = this.state.lightsPick || this.props.lights || 'Colourful';
+    if (mode === 'Off') return { lightsOn: false, bulbs: [], wire: '' };
+    const phase = this.state.partyPhase;
+    const lit = phase !== 'idle';
+    const isBurst = phase === 'burst';
+    const strand = Component.STRAND[lit ? 'night' : 'day'];
+    const COLS = mode === 'Warm yellow' ? Component.WARM : Component.COLOURFUL;
+    const bulbs = [];
+    let i = 0;
+    for (const [a, b] of [[-10, 130], [130, 260], [260, 400]]) {
+      for (const t of [0.14, 0.32, 0.5, 0.68, 0.86]) {
+        const x = (1 - t) * (1 - t) * a + 2 * (1 - t) * t * ((a + b) / 2) + t * t * b;
+        const y = (1 - t) * (1 - t) * 1 + 2 * (1 - t) * t * 28 + t * t * 1;
+        const c = COLS[i % COLS.length];
+        const baseDur = (2.4 + ((i * 7) % 5) * 0.45).toFixed(2) + 's';
+        const baseDel = (-((i * 13) % 17) * 0.23).toFixed(2) + 's';
+        const anim = !lit ? 'none' : isBurst
+          ? 'sipFlashOn .55s ease-out ' + (i * 0.045).toFixed(2) + 's both, sipTwinkle 1.1s ease-in-out ' + (0.6 + i * 0.04).toFixed(2) + 's infinite'
+          : 'sipTwinkle ' + baseDur + ' ease-in-out ' + baseDel + ' infinite';
+        bulbs.push({ x: x.toFixed(1) + 'px', y: y.toFixed(1) + 'px', hi: strand.hi, socket: strand.socket,
+          c: lit ? c[0] : c[0] + '55', glow: lit ? c[1] : 'rgba(40,50,60,.10)', halo: lit ? c[2] : 'transparent', anim });
+        i++;
+      }
+    }
+    return { lightsOn: true, bulbs, wire: strand.wire };
+  }
+
+  _renderValsNoFish() { return Object.assign({}, this._baseVals(), this.stringLights()); }
+
+  _baseVals() {
+    const s = this.state, goal = 2500, effect = this.props.effect ?? 'Ripple', still = effect === 'Still';
+    const fmt = (n) => n.toLocaleString('en-US'), g = this.geo();
+    const p = Math.min(1, Math.max(0, s.total / goal)), summit = s.total >= goal;
+    const recentSlice = s.log.slice(0, 2);
+    const ppl = this.people();
+    const party = this.partyState(ppl.roster);
+    const presets = [
+      { ml: 250, lvl: 0.34 },
+      { ml: 330, lvl: 0.48 },
+      { ml: 500, lvl: 0.68 },
+      { ml: 750, lvl: 0.88 },
+    ];
+    return {
+      dateLine: new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' }),
+      totalText: fmt(s.total), goalText: fmt(goal) + ' ml', pctText: Math.round((s.total / goal) * 100) + '%',
+      statusLine: summit ? 'Summit. It rolls back down at midnight.' : fmt(goal - s.total) + ' ml to the top',
+      statusBg: summit ? '#A3401E' : '#F8E5D7',
+      statusFg: summit ? '#FFFFFF' : '#8A3316',
+      heroLabel: 'The boulder is ' + Math.round(p * 100) + '% of the way up the hill',
+      hillD: g.hillD, contourD: g.contourD, ridgeD: g.ridgeD, track: g.track, ridgeTrack: g.ridgeTrack,
+      ridgeLen: String(g.ridgeLen),
+      ridgeOffset: (g.ridgeLen * (1 - p)).toFixed(1),
+      flagBase: g.flagBase, flagTop: g.flagTop, flagLabelY: g.flagLabelY,
+      flagAnim: still ? 'none' : 'ght-flagWave 3.2s ease-in-out infinite',
+      waveBackD: g.waveBackD, waveFrontD: g.waveFrontD,
+      ticks: [0.25, 0.5, 0.75].map((v) => ({ at: Math.round(v * 100) + '%', bg: p >= v ? '#A3401E' : '#9C7F5C' })),
+      dist: (p * 100).toFixed(2) + '%',
+      pusherDist: Math.max(0, p * 100 - 8).toFixed(2) + '%',
+      spin: (p * g.spinMax).toFixed(1) + 'deg',
+      waveA: still ? 'none' : 'ght-waveA 7s linear infinite',
+      waveB: still ? 'none' : 'ght-waveB 11s linear infinite',
+      burstA: s.burst > 0 && s.burst % 2 === 1, burstB: s.burst > 0 && s.burst % 2 === 0,
+      swimmers: ppl.swimmers, floaters: ppl.floaters,
+      ...party,
+      parts: this.particles(effect, 34),
+      quick: presets.map((q) => Object.assign(this.glassPaths(q.lvl), {
+        num: String(q.ml), aria: 'Add ' + q.ml + ' ml', add: () => this.add(q.ml),
+      })),
+      recent: recentSlice.map((e, i) => ({
+        time: e.t, amount: '+' + fmt(e.ml) + ' ml', first: i === 0,
+        border: i < recentSlice.length - 1 ? '1px solid #EAE0CF' : 'none',
+      })),
+      noRecent: s.log.length === 0,
+      crossGoal: () => this.crossGoal(),
+      resetDemo: () => this.resetDemo(),
+      undo: () => this.undo(),
+      sheetOpen: s.sheetOpen, customVal: s.customVal,
+      openSheet: () => this.setState({ sheetOpen: true }),
+      closeSheet: () => this.setState({ sheetOpen: false }),
+      onCustom: (e) => this.setState({ customVal: e.target.value }),
+      addCustom: () => { const v = parseInt(this.state.customVal, 10); if (v >= 1 && v <= 5000) this.add(v); },
+    };
+  }
+  // Fish: a count from props (0 to 9); depth, size, colour, speed and direction differ per fish but stay put between renders.
+  fishList() {
+    const n = Math.max(0, Math.min(9, parseInt(this.props.fish ?? 3, 10) || 0));
+    const C = [['#F4C96B', '#F6D587'], ['#E8856A', '#F29E84'], ['#7DE0DD', '#9EEBE8'], ['#F28DB2', '#FFB3CC'], ['#A99BF0', '#C3B8FF'], ['#FFA552', '#FFC285']];
+    const out = [];
+    for (let i = 0; i < n; i++) {
+      const r = (k) => { const x = Math.sin((i + 1) * 12.9898 + k * 78.233) * 43758.5453; return x - Math.floor(x); };
+      const back = r(1) < 0.5, dur = 16 + r(2) * 14, sz = 0.75 + r(3) * 0.45, c = C[Math.floor(r(4) * C.length)];
+      out.push({ top: (15 + r(5) * 50).toFixed(1) + '%', swim: (back ? 'sipFishBack ' : 'sipFishGo ') + dur.toFixed(1) + 's linear -' + (r(6) * dur).toFixed(1) + 's infinite',
+        wig: (1.1 + r(7) * 0.8).toFixed(2) + 's', w: (24 * sz).toFixed(1), h: (12 * sz).toFixed(1), flip: back ? 'scaleX(-1)' : 'none', tail: c[0], body: c[1], op: (0.7 + r(8) * 0.25).toFixed(2) });
+    }
+    return out;
+  }
+  renderVals() { return Object.assign({}, this._renderValsNoFish(), { fishList: this.fishList() }); }
+}
+</script>
+</body>
+</html>
