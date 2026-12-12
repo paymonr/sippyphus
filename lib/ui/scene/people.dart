@@ -5,18 +5,18 @@ import 'package:material_ui/material_ui.dart';
 /// Swimmers and floaters on the water, ported from the mockups' `people()`.
 /// Positions are fractions of the lane: 0 is the left end, 1 the right.
 
-const _skin = [Color(0xFFF6D7B8), Color(0xFFE9B98F), Color(0xFFD49A6A), Color(0xFFA86B45), Color(0xFF7A4A2A), Color(0xFF5A3520)];
+const skinTones = [Color(0xFFF6D7B8), Color(0xFFE9B98F), Color(0xFFD49A6A), Color(0xFFA86B45), Color(0xFF7A4A2A), Color(0xFF5A3520)];
 const _bright = [
   Color(0xFFE5484D), Color(0xFFFFD23F), Color(0xFFFFFFFF), Color(0xFF2F6BFF), Color(0xFF14B8A6),
   Color(0xFFFF7AB6), Color(0xFFFF8A00), Color(0xFF7C3AED), Color(0xFF22C55E), Color(0xFF111827),
 ];
-const _ring = [
+const ringColours = [
   Color(0xFFFF5A5F), Color(0xFFFFD23F), Color(0xFF2F6BFF), Color(0xFF14B8A6), Color(0xFFFF7AB6),
   Color(0xFFFF8A00), Color(0xFF7C3AED), Color(0xFFFFFFFF), Color(0xFF22C55E),
 ];
-const _mat = [Color(0xFFFF7AB6), Color(0xFF14B8A6), Color(0xFFFFD23F), Color(0xFF60A5FA), Color(0xFFA78BFA), Color(0xFFFB923C), Color(0xFFF87171)];
+const matColours = [Color(0xFFFF7AB6), Color(0xFF14B8A6), Color(0xFFFFD23F), Color(0xFF60A5FA), Color(0xFFA78BFA), Color(0xFFFB923C), Color(0xFFF87171)];
 const _arm = [Color(0xFFFF8A00), Color(0xFFFF5A5F), Color(0xFFFFD23F), Color(0xFF22C55E), Color(0xFF3B82F6), Color(0xFFEC4899)];
-const _hair = [Color(0xFF2B1B10), Color(0xFF7A4A1E), Color(0xFFC9A227), Color(0xFF1A1A1A), Color(0xFFB5532A), Color(0xFFE8D8B0)];
+const hairColours = [Color(0xFF2B1B10), Color(0xFF7A4A1E), Color(0xFFC9A227), Color(0xFF1A1A1A), Color(0xFFB5532A), Color(0xFFE8D8B0)];
 const _shades = Color(0xFF1A1A1A);
 
 const maxPeople = 9;
@@ -86,8 +86,8 @@ const _fishColours = [
 ];
 const fishEye = Color(0xFF062D4F);
 
-/// mulberry32, seeded per person as in the mockups.
-double Function() _rng(int base, int i) {
+/// mulberry32, seeded per person as in the mockups: random numbers in 0–1.
+double Function() seededRandom(int base, int i) {
   const m = 0xFFFFFFFF;
   var t = (base + (i + 1) * 2654435761) & m;
   return () {
@@ -98,21 +98,22 @@ double Function() _rng(int base, int i) {
   };
 }
 
-T _pick<T>(double Function() r, List<T> a) => a[(r() * a.length).floor()];
+/// One of [a], chosen by [r].
+T pick<T>(double Function() r, List<T> a) => a[(r() * a.length).floor()];
 
 People generatePeople({required int seed, required int swimmers, required int floaters, int fish = 0}) {
   final base = seed & 0xFFFFFFFF;
   final nSwim = swimmers.clamp(0, maxPeople), nFloat = floaters.clamp(0, maxPeople), nFish = fish.clamp(0, maxPeople);
   return People(
-    swimmers: [for (var i = 0; i < nSwim; i++) _swimmer(_rng(base, i))],
-    floaters: [for (var i = 0; i < nFloat; i++) _floater(_rng(base, 100 + i))],
-    fish: [for (var i = 0; i < nFish; i++) _fish(_rng(base, 200 + i))],
+    swimmers: [for (var i = 0; i < nSwim; i++) _swimmer(seededRandom(base, i))],
+    floaters: [for (var i = 0; i < nFloat; i++) _floater(seededRandom(base, 100 + i))],
+    fish: [for (var i = 0; i < nFish; i++) _fish(seededRandom(base, 200 + i))],
   );
 }
 
 Fish _fish(double Function() r) {
   final back = r() < 0.5, seconds = 16 + r() * 14, scale = 0.75 + r() * 0.45;
-  final (tail, body) = _pick(r, _fishColours);
+  final (tail, body) = pick(r, _fishColours);
   return Fish(
       tail: tail, body: body, depth: 0.15 + r() * 0.5, seconds: seconds, phase: r(), facingRight: !back,
       scale: scale, wiggleSeconds: 1.1 + r() * 0.8, opacity: 0.7 + r() * 0.25);
@@ -128,7 +129,7 @@ double fishAt(Fish f, double t, {required double width}) {
 
 Swimmer _swimmer(double Function() r) {
   final stroke = 1 + r() * 0.4, strokePhase = r() * stroke, lap = 14 + r() * 16;
-  final cap = _pick(r, _bright), skin = _pick(r, _skin);
+  final cap = pick(r, _bright), skin = pick(r, skinTones);
   final phase = r();
   return Swimmer(skin: skin, cap: cap, lapSeconds: lap, phase: phase, strokeSeconds: stroke,
       strokePhase: strokePhase, bobSeconds: 1 + r() * 0.4);
@@ -148,8 +149,8 @@ Floater _floater(double Function() r) {
   final bob = kind == FloaterKind.kid ? 0.8 + r() * 0.4 : 3 + r() * 1.6;
   return Floater(
     kind: kind, waypoints: at, seconds: seconds, phase: phase, bobSeconds: bob,
-    skin: _pick(r, _skin), suit: _pick(r, _bright), ring: _pick(r, _ring), mat: _pick(r, _mat),
-    arm: _pick(r, _arm), hair: _pick(r, _hair), shades: r() < 0.5,
+    skin: pick(r, skinTones), suit: pick(r, _bright), ring: pick(r, ringColours), mat: pick(r, matColours),
+    arm: pick(r, _arm), hair: pick(r, hairColours), shades: r() < 0.5,
   );
 }
 
