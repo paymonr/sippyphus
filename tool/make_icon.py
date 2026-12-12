@@ -1,56 +1,46 @@
-"""Generates Sippyphus launcher icons: a water drop on an uphill slope.
+"""Renders Sippyphus launcher icons from the vector logo in assets/icon/:
+a figure pushing a glass of water up a hill.
 
-Run: python3 tool/make_icon.py  (needs Pillow). Writes Android mipmaps,
-adaptive-icon foreground layers, and assets/icon/icon.png (1024 px master).
+  uphill-glass.svg      the full logo (1024 viewBox); also the master PNG
+  icon-background.svg   adaptive-icon background: sky and hill, full bleed
+  icon-foreground.svg   adaptive-icon foreground: glass, water, ring, figure,
+                        scaled to 0.86 so the foot stays inside the 66dp safe circle
+  icon-monochrome.svg   themed-icon layer: glass, water and figure as one shape
+
+Run: CHROME=/path/to/chrome-headless-shell python3 tool/make_icon.py
+Needs Pillow and any headless Chrome/Chromium (it draws the SVGs exactly as a browser does).
+Writes Android mipmaps, the adaptive-icon XML and assets/icon/icon.png (1024 px).
 """
-import math
 import os
+import subprocess
+import tempfile
 
 from PIL import Image, ImageDraw
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
+ICON = os.path.join(ROOT, "assets/icon")
 RES = os.path.join(ROOT, "android/app/src/main/res")
-BG = (21, 101, 192)        # deep blue
-HILL = (144, 202, 249)     # light blue slope
-DROP = (255, 255, 255)
-SS = 4                     # supersampling factor
+CHROME = os.environ.get("CHROME", "chrome-headless-shell")
 
 
-def draw_art(size, scale=1.0, background=True):
-    """Art in a size x size canvas; `scale` shrinks it toward the centre."""
-    S = size * SS
-    img = Image.new("RGBA", (S, S), BG + (255,) if background else (0, 0, 0, 0))
-    d = ImageDraw.Draw(img)
-
-    def p(x, y):  # unit coords (0..1) -> pixels, scaled about the centre
-        return ((0.5 + (x - 0.5) * scale) * S, (0.5 + (y - 0.5) * scale) * S)
-
-    # Slope rising left->right, filled below.
-    d.polygon([p(-0.2, 0.92), p(1.2, 0.42), p(1.2, 1.3), p(-0.2, 1.3)], fill=HILL)
-    # Drop resting tangent on the slope, tip trailing downhill (it's being
-    # pushed uphill, forever).
-    cx, r = 0.47, 0.16
-    ax, ay, vx, vy = -0.2, 0.92, 1.4, -0.5          # slope line
-    nx, ny = 0.5 / math.hypot(vx, vy), 1.4 / math.hypot(vx, vy)
-    cy = ay + (-r * 1.0 - (cx - ax) * nx) / ny + 0.004
-    theta = math.radians(-22)
-    length = 1.85 * r
-    tip = (cx + length * math.sin(theta), cy - length * math.cos(theta))
-    dx, dy = tip[0] - cx, tip[1] - cy
-    dist = math.hypot(dx, dy)
-    base = math.atan2(dy, dx)
-    off = math.acos(r / dist)
-    t1 = (cx + r * math.cos(base + off), cy + r * math.sin(base + off))
-    t2 = (cx + r * math.cos(base - off), cy + r * math.sin(base - off))
-    d.polygon([p(*tip), p(*t1), p(*t2)], fill=DROP)
-    x0, y0 = p(cx - r, cy - r)
-    x1, y1 = p(cx + r, cy + r)
-    d.ellipse([x0, y0, x1, y1], fill=DROP)
-    return img.resize((size, size), Image.LANCZOS)
+def render(svg, size):
+    """The SVG drawn at size×size, transparent where the SVG is."""
+    with tempfile.TemporaryDirectory() as d:
+        page = os.path.join(d, "r.html")
+        out = os.path.join(d, "r.png")
+        with open(page, "w") as fh:
+            fh.write('<html><body style="margin:0;background:transparent">'
+                     f'<img src="file://{os.path.abspath(svg)}" width="{size}" height="{size}" style="display:block">'
+                     '</body></html>')
+        subprocess.run([CHROME, "--no-sandbox", "--hide-scrollbars", "--allow-file-access-from-files",
+                        "--default-background-color=00000000", f"--window-size={size},{size}",
+                        f"--screenshot={out}", f"file://{page}"],
+                       check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        return Image.open(out).convert("RGBA").copy()
 
 
 def rounded(img, radius_frac=0.22):
-    S = img.size[0] * SS
+    S = img.size[0] * 4
     mask = Image.new("L", (S, S), 0)
     ImageDraw.Draw(mask).rounded_rectangle([0, 0, S - 1, S - 1], radius=int(S * radius_frac), fill=255)
     mask = mask.resize(img.size, Image.LANCZOS)
@@ -60,28 +50,34 @@ def rounded(img, radius_frac=0.22):
 
 
 def main():
-    os.makedirs(os.path.join(ROOT, "assets/icon"), exist_ok=True)
-    draw_art(1024).save(os.path.join(ROOT, "assets/icon/icon.png"))
+    svg = lambda name: os.path.join(ICON, name)
+    render(svg("uphill-glass.svg"), 1024).save(os.path.join(ICON, "icon.png"))
+    # Legacy icons show what an adaptive launcher would: the middle 72 of 108dp.
+    big_bg = render(svg("icon-background.svg"), 1024)
+    big_fg = render(svg("icon-foreground.svg"), 1024)
+    legacy = Image.alpha_composite(big_bg, big_fg)
+    inset = round(1024 * 18 / 108)
+    legacy = legacy.crop((inset, inset, 1024 - inset, 1024 - inset))
     densities = {"mdpi": 1, "hdpi": 1.5, "xhdpi": 2, "xxhdpi": 3, "xxxhdpi": 4}
     for name, f in densities.items():
         folder = os.path.join(RES, f"mipmap-{name}")
         os.makedirs(folder, exist_ok=True)
-        rounded(draw_art(int(48 * f))).save(os.path.join(folder, "ic_launcher.png"))
-        # Adaptive foreground: 108dp canvas, art kept inside the 66dp safe zone.
-        draw_art(int(108 * f), scale=72 / 108, background=False).save(
-            os.path.join(folder, "ic_launcher_foreground.png"))
+        rounded(legacy.resize((int(48 * f), int(48 * f)), Image.LANCZOS)).save(os.path.join(folder, "ic_launcher.png"))
+        layer = int(108 * f)
+        for part in ["foreground", "background", "monochrome"]:
+            render(svg(f"icon-{part}.svg"), layer).save(os.path.join(folder, f"ic_launcher_{part}.png"))
     anydpi = os.path.join(RES, "mipmap-anydpi-v26")
     os.makedirs(anydpi, exist_ok=True)
     with open(os.path.join(anydpi, "ic_launcher.xml"), "w") as fh:
         fh.write('<?xml version="1.0" encoding="utf-8"?>\n'
                  '<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">\n'
-                 '    <background android:drawable="@color/ic_launcher_background"/>\n'
+                 '    <background android:drawable="@mipmap/ic_launcher_background"/>\n'
                  '    <foreground android:drawable="@mipmap/ic_launcher_foreground"/>\n'
-                 '    <monochrome android:drawable="@mipmap/ic_launcher_foreground"/>\n'
+                 '    <monochrome android:drawable="@mipmap/ic_launcher_monochrome"/>\n'
                  '</adaptive-icon>\n')
-    with open(os.path.join(RES, "values/ic_launcher_background.xml"), "w") as fh:
-        fh.write('<?xml version="1.0" encoding="utf-8"?>\n<resources>\n'
-                 '    <color name="ic_launcher_background">#%02X%02X%02X</color>\n</resources>\n' % BG)
+    colour = os.path.join(RES, "values/ic_launcher_background.xml")
+    if os.path.exists(colour):
+        os.remove(colour)
 
 
 if __name__ == "__main__":
