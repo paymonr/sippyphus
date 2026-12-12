@@ -4,12 +4,12 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sippyphus/fonts.dart';
 
-const families = ['Inter', 'SpaceGrotesk', 'Fraunces', 'PlusJakartaSans', 'BricolageGrotesque'];
+const families = ['Inter', 'SpaceGrotesk', 'Fraunces', 'PlusJakartaSans', 'BricolageGrotesque', 'ZillaSlab'];
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  test('pubspec declares the five font families and every listed file exists', () {
+  test('pubspec declares the six font families and every listed file exists', () {
     final pubspec = File('pubspec.yaml').readAsStringSync();
     for (final f in families) {
       expect(pubspec, contains('- family: $f'), reason: f);
