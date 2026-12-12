@@ -39,4 +39,24 @@ void main() {
     expect(tester.getTopLeft(find.text('128 oz')).dx,
         greaterThanOrEqualTo(tester.getTopLeft(find.byKey(const ValueKey('chart'))).dx));
   });
+
+  RenderObject oceanPlot(WidgetTester tester) =>
+      tester.renderObject(find.byWidgetPredicate((w) => w is CustomPaint && w.painter is OceanTides));
+
+  testWidgets('Ocean draws each day as a tide column, with a coral buoy on days that reached high tide', (tester) async {
+    final t = SipTheme.resolve(Look.ocean, Brightness.light);
+    final met = [for (var i = 6; i >= 0; i--) DaySummary(today.addDays(-i), i.isEven ? 2600 : 1200, 2500)];
+    await pumpChart(tester, met, look: Look.ocean);
+    expect(oceanPlot(tester), paints..circle(color: t.card)..circle(color: t.chartMet));
+    final short = [for (var i = 6; i >= 0; i--) DaySummary(today.addDays(-i), 1200, 2500)];
+    await pumpChart(tester, short, look: Look.ocean);
+    expect(oceanPlot(tester), isNot(paints..circle()));
+  });
+
+  testWidgets('Ocean\'s tide columns rise to the day\'s total on the axis labels\' scale', (tester) async {
+    final days = [for (var i = 6; i >= 0; i--) DaySummary(today.addDays(-i), 2000, 1500)];
+    await pumpChart(tester, days, look: Look.ocean);
+    const top = 2240;
+    expect(oceanTideTop(days.first, top, HistoryChart.plotHeight), moreOrLessEquals(labelMiddle(tester, '2L'), epsilon: .5));
+  });
 }

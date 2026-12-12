@@ -3,7 +3,8 @@ enum Look {
   deep('deep', 'Beaker'),
   hill('hill', 'Hill'),
   clear('clear', 'Flask'),
-  pool('pool', 'Pool');
+  pool('pool', 'Pool'),
+  ocean('ocean', 'Ocean');
 
   const Look(this.storageName, this.displayName);
 

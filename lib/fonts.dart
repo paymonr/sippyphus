@@ -8,6 +8,7 @@ const fontLicenceName = {
   'Fraunces': 'Fraunces font',
   'PlusJakartaSans': 'Plus Jakarta Sans font',
   'BricolageGrotesque': 'Bricolage Grotesque font',
+  'ZillaSlab': 'Zilla Slab font',
 };
 
 /// Adds each bundled font's SIL Open Font License to the app's licence page.

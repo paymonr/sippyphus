@@ -108,8 +108,14 @@ void main() {
     expect(WaterEffect.wavePool.storageName, 'wavePool');
   });
 
+  test('Ocean is stored as ocean, after Pool', () {
+    expect(Look.ocean.storageName, 'ocean');
+    expect(Look.fromStorageName('ocean', Look.deep), Look.ocean);
+    expect(Look.values.indexOf(Look.ocean), Look.values.indexOf(Look.pool) + 1);
+  });
+
   test('display names', () {
-    expect(Look.values.map((l) => l.displayName), ['Beaker', 'Hill', 'Flask', 'Pool']);
+    expect(Look.values.map((l) => l.displayName), ['Beaker', 'Hill', 'Flask', 'Pool', 'Ocean']);
     expect(BrightnessPref.values.map((b) => b.displayName), ['Follow phone', 'Light', 'Dark']);
     expect(StringLights.values.map((s) => s.displayName), ['Colourful', 'Warm yellow', 'Off']);
     expect(WaterEffect.values.map((e) => e.displayName), ['Tide', 'Ripple', 'Bubbles', 'Splash', 'Wave pool', 'Still']);

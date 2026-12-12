@@ -32,7 +32,7 @@ Future<void> pumpScene(WidgetTester tester,
         body: Center(
           child: SizedBox(
             width: 390,
-            height: look == Look.pool ? 760 : 300,
+            height: look == Look.pool || look == Look.ocean ? 760 : 300,
             child: TodayScene(
                 fraction: fraction, goalMl: goalMl, unit: unit, settings: s ?? settings(), burstCount: 0, seed: 5),
           ),
@@ -72,7 +72,7 @@ void main() {
     }
   }
 
-  for (final look in [Look.deep, Look.clear, Look.pool]) {
+  for (final look in [Look.deep, Look.clear, Look.pool, Look.ocean]) {
     testWidgets('over the goal fills to the top without overflow: $look', (tester) async {
       await pumpScene(tester, look: look, fraction: 1.6);
       expect(tester.takeException(), isNull);

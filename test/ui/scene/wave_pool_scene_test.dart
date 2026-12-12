@@ -62,6 +62,7 @@ void main() {
     expect(WaveStyle.hill.wavePoolAmp, 18);
     expect(WaveStyle.clear.wavePoolAmp, 24);
     expect(WaveStyle.pool.wavePoolAmp, 33);
+    expect(WaveStyle.ocean.wavePoolAmp, 33);
   });
 
   for (final look in Look.values) {
@@ -73,7 +74,7 @@ void main() {
       final w = wavesIn(tester);
       expect(w.wave, isNotNull);
       expect(w.waveT, closeTo(1.5, .05));
-      expect(w.wave!.amp, switch (look) { Look.deep => 30, Look.hill => 18, Look.clear => 24, Look.pool => 33 });
+      expect(w.wave!.amp, switch (look) { Look.deep => 30, Look.hill => 18, Look.clear => 24, Look.pool => 33, Look.ocean => 33 });
       expect(w.ambientOpacity, 0, reason: 'the gentle waves hide while it plays');
       expect(tester.takeException(), isNull);
       await tester.pump(Duration(milliseconds: (WavePool.totalSeconds * 1000).ceil() - 1900 + 50));
