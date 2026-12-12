@@ -8,17 +8,21 @@ import 'party.dart';
 import 'party_toys.dart';
 import 'people.dart';
 import 'scene_clock.dart';
+import 'wave_pool.dart';
 
 /// The party over a look's water: lights, everyone on their toys, the beach
 /// ball and the disco ball, drawn by one painter on the scene clock. It fills
 /// its parent; [surface] is the water's surface, px from the top.
 class PartyLayer extends StatefulWidget {
   const PartyLayer({super.key, required this.party, required this.placement, required this.people,
-      required this.surface});
+      required this.surface, this.wave});
   final Party party;
   final PartyPlacement placement;
   final People people;
   final double surface;
+
+  /// The wave pool, if this water has one: while it plays, everyone on a toy rides it.
+  final WavePool? wave;
 
   @override
   State<PartyLayer> createState() => _PartyLayerState();
@@ -50,18 +54,24 @@ class _PartyLayerState extends State<PartyLayer> {
       return SceneTimeBuilder(builder: (context, t) {
         final frame = partyFrame(widget.placement,
             size: size, surface: widget.surface, guests: _guests, elapsed: widget.party.elapsedAt(t), rally: _rally);
-        return CustomPaint(size: size, painter: PartyPainter(widget.party, frame, widget.placement, cord));
+        return WaveTimeBuilder(
+            builder: (context, wt) => CustomPaint(
+                size: size,
+                painter: PartyPainter(widget.party, frame, widget.placement, cord, wave: widget.wave, waveT: wt)));
       });
     });
   }
 }
 
-/// Paints one [PartyFrame].
+/// Paints one [PartyFrame]. While a [wave] plays ([waveT] s in), everyone on
+/// a toy, their splashes and the beach ball ride it, as the swimmers do.
 class PartyPainter extends CustomPainter {
-  PartyPainter(this.party, this.frame, this.placement, this.cord);
+  PartyPainter(this.party, this.frame, this.placement, this.cord, {this.wave, this.waveT});
   final Party party;
   final PartyFrame frame;
   final PartyPlacement placement;
+  final WavePool? wave;
+  final double? waveT;
 
   /// The disco ball's cord where it leaves the top.
   final Color cord;
@@ -156,6 +166,7 @@ class PartyPainter extends CustomPainter {
     final k = swimmer ? 1.5 : placement.toyScale;
     final w = box.width * k, h = box.height * k;
     canvas.save();
+    _ride(canvas, Offset(g.x, g.bottom));
     canvas.translate(g.x, g.bottom - h / 2);
     if (!g.facingRight) canvas.scale(-1, 1);
     canvas.rotate(g.tilt);
@@ -169,10 +180,20 @@ class PartyPainter extends CustomPainter {
     canvas.restore();
   }
 
+  /// Lifts and tips what follows about [pivot] on the surface, as the wave pool says.
+  void _ride(Canvas canvas, Offset pivot) {
+    final pool = wave;
+    if (pool == null || !pool.playing(waveT)) return;
+    canvas.translate(pivot.dx, pivot.dy - pool.heightAt(pivot.dx, waveT!));
+    canvas.rotate(pool.tiltAt(pivot.dx, waveT!));
+    canvas.translate(-pivot.dx, -pivot.dy);
+  }
+
   void _splash(Canvas canvas, SplashFrame s) {
     final u = s.progress, a = 1 - u, rise = math.sin(u * math.pi), side = s.flip ? -1 : 1;
     const k = 48 / 38;
     canvas.save();
+    _ride(canvas, Offset(s.x, s.surface));
     canvas.translate(s.x - 19 * k, s.surface + 2 - 18 * k);
     canvas.scale(k);
     canvas.drawOval(
@@ -209,6 +230,8 @@ class PartyPainter extends CustomPainter {
     final fading = b.opacity < 1;
     if (fading) canvas.saveLayer(b.rect.inflate(4), Paint()..color = Color.fromRGBO(0, 0, 0, b.opacity));
     canvas.save();
+    final pool = wave;
+    if (pool != null && pool.playing(waveT)) canvas.translate(0, -pool.heightAt(c.dx, waveT!));
     canvas.translate(c.dx, c.dy);
     canvas.scale(1 + .16 * b.squash, 1 - .16 * b.squash);
     canvas.rotate(b.angle);
@@ -311,5 +334,6 @@ class PartyPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(PartyPainter old) =>
-      old.frame != frame || old.placement != placement || old.cord != cord || old.party != party;
+      old.frame != frame || old.placement != placement || old.cord != cord || old.party != party ||
+      old.wave != wave || old.waveT != waveT;
 }

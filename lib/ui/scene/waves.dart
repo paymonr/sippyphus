@@ -258,7 +258,8 @@ class WaterLayers extends StatelessWidget {
             ),
           if (party.on && partyPlacement != null)
             Positioned.fill(
-              child: PartyLayer(party: party, placement: partyPlacement!, people: people, surface: h - surface),
+              child: PartyLayer(
+                  party: party, placement: partyPlacement!, people: people, surface: h - surface, wave: pool),
             )
           else
             Positioned(
